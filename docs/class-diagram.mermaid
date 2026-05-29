@@ -1,0 +1,248 @@
+classDiagram
+    class Tenant {
+        +string id
+        +string name
+        +string contactName
+        +string contactPhone
+        +int status
+        +int auditStatus
+        +string plan
+        +DateTime trialStart
+        +DateTime trialEnd
+    }
+
+    class Product {
+        +int id
+        +string tenantId
+        +string name
+        +int categoryId
+        +Decimal price
+        +Decimal originalPrice
+        +Decimal costPrice
+        +int tryonEnabled
+        +int status
+        +int soldCount
+    }
+
+    class ProductSku {
+        +int id
+        +int productId
+        +string color
+        +string size
+        +Decimal price
+        +int stock
+        +int version
+    }
+
+    class Order {
+        +int id
+        +string orderNo
+        +string tenantId
+        +int userId
+        +string status
+        +Decimal totalAmount
+        +Decimal discountAmount
+        +Decimal finalAmount
+        +string payMethod
+    }
+
+    class OrderItem {
+        +int id
+        +int orderId
+        +int productId
+        +int skuId
+        +string productName
+        +Decimal unitPrice
+        +int quantity
+    }
+
+    class CartItem {
+        +int id
+        +int userId
+        +int productId
+        +int skuId
+        +int quantity
+        +int checked
+    }
+
+    class NumberPlate {
+        +int id
+        +string tenantId
+        +string plateCode
+        +int productId
+        +int skuId
+        +int status
+    }
+
+    class POSOrder {
+        +int id
+        +string tenantId
+        +string orderNo
+        +Decimal totalAmount
+        +Decimal finalAmount
+        +string payMethod
+        +int payStatus
+    }
+
+    class POSOrderItem {
+        +int id
+        +int posOrderId
+        +int plateId
+        +int productId
+        +int skuId
+        +Decimal price
+        +int quantity
+    }
+
+    class StockLog {
+        +int id
+        +string tenantId
+        +int productId
+        +int skuId
+        +string type
+        +int quantity
+        +string remark
+    }
+
+    class User {
+        +int id
+        +string phone
+        +string nickname
+        +string membership
+        +int tryonCredits
+    }
+
+    class Address {
+        +int id
+        +int userId
+        +string name
+        +string phone
+        +string province
+        +string city
+        +string district
+        +string detail
+        +int isDefault
+    }
+
+    class Supplier {
+        +int id
+        +string tenantId
+        +string name
+        +string contactName
+        +string contactPhone
+        +int status
+    }
+
+    class Coupon {
+        +int id
+        +string tenantId
+        +string name
+        +string type
+        +Decimal value
+        +Decimal minAmount
+        +int totalCount
+    }
+
+    class UserCoupon {
+        +int id
+        +int userId
+        +int couponId
+        +int status
+    }
+
+    class Review {
+        +int id
+        +int userId
+        +int productId
+        +int rating
+        +string content
+    }
+
+    class Refund {
+        +int id
+        +int orderId
+        +string type
+        +string reason
+        +Decimal amount
+        +string status
+    }
+
+    class Category {
+        +int id
+        +string tenantId
+        +string name
+        +int parentId
+        +int sort
+        +int status
+    }
+
+    class Ad {
+        +int id
+        +string tenantId
+        +string title
+        +string type
+        +string position
+        +int status
+    }
+
+    class Activity {
+        +int id
+        +string tenantId
+        +string name
+        +string type
+        +Json config
+        +int pushStatus
+        +int status
+    }
+
+    class Staff {
+        +int id
+        +string tenantId
+        +string name
+        +string phone
+        +string role
+        +int status
+    }
+
+    class Admin {
+        +int id
+        +string username
+        +string password
+        +string name
+        +string role
+    }
+
+    class Announcement {
+        +int id
+        +string title
+        +string content
+        +int status
+    }
+
+    Tenant "1" --> "*" Product : has
+    Tenant "1" --> "*" Supplier : has
+    Tenant "1" --> "*" NumberPlate : has
+    Tenant "1" --> "*" Order : receives
+    Tenant "1" --> "*" POSOrder : creates
+    Tenant "1" --> "*" Coupon : issues
+    Tenant "1" --> "*" Staff : employs
+    Tenant "1" --> "*" Category : owns
+    Tenant "1" --> "*" Ad : manages
+    Tenant "1" --> "*" Activity : runs
+    Product "1" --> "*" ProductSku : has
+    Product "1" --> "*" NumberPlate : assigned
+    Product "1" --> "*" StockLog : tracks
+    Product "1" --> "*" Review : receives
+    ProductSku "1" --> "*" StockLog : tracks
+    Category "1" --> "*" Category : children
+    Order "1" --> "*" OrderItem : contains
+    Order "1" --> "0..1" Refund : may have
+    User "1" --> "*" CartItem : has
+    User "1" --> "*" Address : has
+    User "1" --> "*" Order : places
+    User "1" --> "*" Review : writes
+    User "1" --> "*" UserCoupon : holds
+    User "1" --> "*" Favorite : collects
+    POSOrder "1" --> "*" POSOrderItem : contains
+    Supplier "1" --> "*" StockLog : supplies
+    Coupon "1" --> "*" UserCoupon : claimed

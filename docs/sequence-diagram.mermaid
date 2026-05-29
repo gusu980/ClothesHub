@@ -1,0 +1,88 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    participant MW as Auth Middleware
+    participant JWT as JWT Utils
+    participant DB as Prisma/MySQL
+
+    Note over C,DB: ========== 登录认证流程 ==========
+    C->>S: POST /api/merchant/auth/login {phone, password}
+    S->>DB: prisma.tenant.findUnique({where: {phone}})
+    DB-->>S: tenant record
+    S->>JWT: bcrypt.compare(password, tenant.password)
+    JWT-->>S: true
+    S->>JWT: jwt.sign({id, role: "merchant", tenantId})
+    JWT-->>S: token
+    S-->>C: {code: 0, data: {token, user}}
+
+    Note over C: 保存 token 到 localStorage
+
+    C->>S: GET /api/merchant/products (Authorization: Bearer token)
+    S->>MW: authMiddleware 校验
+    MW->>JWT: jwt.verify(token)
+    JWT-->>MW: {id, role, tenantId}
+    MW->>MW: tenantMiddleware 注入 ctx.state.tenantId
+    MW-->>S: next()
+    S->>DB: prisma.product.findMany({where: {tenantId: ctx.state.tenantId}})
+    DB-->>S: products[]
+    S-->>C: {code: 0, data: {list, total}}
+
+    Note over C,DB: ========== 商品创建流程 ==========
+    C->>S: POST /api/merchant/products {name, categoryId, price, skus[]}
+    S->>S: productController.create(ctx)
+    S->>DB: prisma.$transaction([
+        S->>DB: prisma.product.create({data: {..., tenantId}}),
+        S->>DB: prisma.productSku.createMany({data: skus.map(...)}),
+        S->>DB: prisma.stockLog.createMany({data: skus.map(s => ({type:"purchase", quantity:s.stock}))})
+    ])
+    DB-->>S: product with skus
+    S-->>C: {code: 0, data: product}
+
+    Note over C,DB: ========== 用户下单流程 ==========
+    C->>S: POST /api/user/orders {items[], addressId, couponId}
+    S->>S: orderController.create(ctx)
+    S->>DB: prisma.$transaction([
+        Note over S: 1. 预扣库存（乐观锁）
+        S->>DB: prisma.productSku.updateMany({where:{id, stock:{gte:qty}, version}, data:{stock:{decrement:qty}, version:{increment:1}}})
+        Note over S: 检查 affected rows，不足则回滚
+        Note over S: 2. 计算优惠
+        S->>DB: prisma.userCoupon.findFirst({where:{id:couponId, userId, status:0}})
+        Note over S: 3. 创建订单
+        S->>DB: prisma.order.create({data: {orderNo, tenantId, userId, items:{create:[...]}}})
+        Note over S: 4. 清除购物车
+        S->>DB: prisma.cartItem.deleteMany({where:{userId, skuId:{in:skuIds}}})
+    ])
+    DB-->>S: order
+    S-->>C: {code: 0, data: order}
+
+    Note over C: 跳转支付页
+    C->>S: POST /api/user/orders/:id/pay {payMethod: "mock"}
+    S->>DB: prisma.order.update({where:{id}, data:{status:"paid", payTime:now()}})
+    DB-->>S: order
+    S-->>C: {code: 0, data: {message: "支付成功"}}
+
+    Note over C,DB: ========== POS 收银流程 ==========
+    Note over C: 1. 扫描号码牌
+    C->>S: POST /api/merchant/pos/scan {plateCode}
+    S->>DB: prisma.numberPlate.findUnique({where:{plateCode}})
+    DB-->>S: plate
+    S->>DB: prisma.product.findUnique({where:{id:plate.productId}})
+    DB-->>S: product
+    S-->>C: {code: 0, data: {plate, product}}
+
+    Note over C: 2. 加入本地购物车（可多次扫码）
+    Note over C: 3. 结算
+    C->>S: POST /api/merchant/pos/checkout {items[], payMethod, discountAmount}
+    S->>S: posController.checkout(ctx)
+    S->>DB: prisma.$transaction([
+        Note over S: 1. 扣减库存（乐观锁）
+        S->>DB: prisma.productSku.updateMany({where:{id, stock:{gte:qty}, version}, data:{stock:{decrement:qty}, version:{increment:1}}})
+        Note over S: 2. 标记号码牌已售
+        S->>DB: prisma.numberPlate.updateMany({where:{id:{in:plateIds}}, data:{status:1}})
+        Note over S: 3. 写库存流水
+        S->>DB: prisma.stockLog.createMany({data: items.map(i => ({type:"sale", quantity:-i.quantity}))})
+        Note over S: 4. 创建 POS 订单
+        S->>DB: prisma.pOSOrder.create({data: {orderNo, items:{create:[...]}}})
+    ])
+    DB-->>S: posOrder
+    S-->>C: {code: 0, data: posOrder}

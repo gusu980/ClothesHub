@@ -1,0 +1,5 @@
+{
+  "name": "clotheshub",
+  "private": true,
+  "workspaces": ["admin-web", "merchant-miniapp", "user-miniapp", "server", "shared"]
+}

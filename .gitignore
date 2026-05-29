@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment files (keep .env.example)
+.env
+.env.local
+.env.production
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Vite
+.vite/
+
+# Logs
+*.log
+logs/
+
+# Runtime
+pid
+*.pid
+seed.js
+
+# WorkBuddy (local AI assistant)
+.workbuddy/
+
+# Uploads
+uploads/
+
+# Coverage
+coverage/
+
+# Temp
+tmp/
+temp/

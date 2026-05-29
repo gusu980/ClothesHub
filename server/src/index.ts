@@ -1,0 +1,131 @@
+import Koa from 'koa';
+import cors from '@koa/cors';
+import bodyParser from 'koa-bodyparser';
+import serve from 'koa-static';
+import path from 'path';
+import { errorMiddleware } from './middleware/error';
+import { env } from './config';
+
+// ---- Admin 路由 ----
+import { adminAuthRouter } from './modules/admin/auth.route';
+import { adminTenantRouter } from './modules/admin/tenant.route';
+import { adminDashboardRouter } from './modules/admin/dashboard.route';
+import { adminPlanRouter } from './modules/admin/plan.route';
+
+// ---- Merchant 路由 ----
+import { merchantAuthRouter } from './modules/merchant/auth.route';
+import { merchantProductRouter } from './modules/merchant/product.route';
+import { merchantCategoryRouter } from './modules/merchant/category.route';
+import { merchantInventoryRouter } from './modules/merchant/inventory.route';
+import { merchantPlateRouter } from './modules/merchant/plate.route';
+import { merchantPOSRouter } from './modules/merchant/pos.route';
+import { merchantOrderRouter } from './modules/merchant/order.route';
+import { merchantSupplierRouter } from './modules/merchant/supplier.route';
+import { merchantAdRouter } from './modules/merchant/ad.route';
+import { merchantActivityRouter } from './modules/merchant/activity.route';
+import { merchantStaffRouter } from './modules/merchant/staff.route';
+import { merchantDashboardRouter } from './modules/merchant/dashboard.route';
+
+// ---- User 路由 ----
+import { userAuthRouter } from './modules/user/auth.route';
+import { userProductRouter } from './modules/user/product.route';
+import { userCartRouter } from './modules/user/cart.route';
+import { userOrderRouter } from './modules/user/order.route';
+import { userAddressRouter } from './modules/user/address.route';
+import { userFavoriteRouter } from './modules/user/favorite.route';
+import { userCouponRouter } from './modules/user/coupon.route';
+import { userReviewRouter } from './modules/user/review.route';
+import { userHomeRouter } from './modules/user/home.route';
+import { userBannerRouter } from './modules/user/banner.route';
+import { userActivityRouter } from './modules/user/activity.route';
+import { userTryonRouter } from './modules/user/tryon.route';
+
+const app = new Koa();
+
+// ---- 全局中间件 ----
+app.use(cors());
+app.use(bodyParser());
+app.use(errorMiddleware);
+
+// 静态文件服务：uploads 目录
+app.use(serve(path.resolve(process.cwd(), env.UPLOAD_DIR)));
+
+// ---- 路由挂载 ----
+
+// Admin
+app.use(adminAuthRouter.routes());
+app.use(adminAuthRouter.allowedMethods());
+app.use(adminTenantRouter.routes());
+app.use(adminTenantRouter.allowedMethods());
+app.use(adminDashboardRouter.routes());
+app.use(adminDashboardRouter.allowedMethods());
+app.use(adminPlanRouter.routes());
+app.use(adminPlanRouter.allowedMethods());
+
+// Merchant
+app.use(merchantAuthRouter.routes());
+app.use(merchantAuthRouter.allowedMethods());
+app.use(merchantProductRouter.routes());
+app.use(merchantProductRouter.allowedMethods());
+app.use(merchantCategoryRouter.routes());
+app.use(merchantCategoryRouter.allowedMethods());
+app.use(merchantInventoryRouter.routes());
+app.use(merchantInventoryRouter.allowedMethods());
+app.use(merchantPlateRouter.routes());
+app.use(merchantPlateRouter.allowedMethods());
+app.use(merchantPOSRouter.routes());
+app.use(merchantPOSRouter.allowedMethods());
+app.use(merchantOrderRouter.routes());
+app.use(merchantOrderRouter.allowedMethods());
+app.use(merchantSupplierRouter.routes());
+app.use(merchantSupplierRouter.allowedMethods());
+app.use(merchantAdRouter.routes());
+app.use(merchantAdRouter.allowedMethods());
+app.use(merchantActivityRouter.routes());
+app.use(merchantActivityRouter.allowedMethods());
+app.use(merchantStaffRouter.routes());
+app.use(merchantStaffRouter.allowedMethods());
+app.use(merchantDashboardRouter.routes());
+app.use(merchantDashboardRouter.allowedMethods());
+
+// User
+app.use(userAuthRouter.routes());
+app.use(userAuthRouter.allowedMethods());
+app.use(userProductRouter.routes());
+app.use(userProductRouter.allowedMethods());
+app.use(userCartRouter.routes());
+app.use(userCartRouter.allowedMethods());
+app.use(userOrderRouter.routes());
+app.use(userOrderRouter.allowedMethods());
+app.use(userAddressRouter.routes());
+app.use(userAddressRouter.allowedMethods());
+app.use(userFavoriteRouter.routes());
+app.use(userFavoriteRouter.allowedMethods());
+app.use(userCouponRouter.routes());
+app.use(userCouponRouter.allowedMethods());
+app.use(userReviewRouter.routes());
+app.use(userReviewRouter.allowedMethods());
+app.use(userHomeRouter.routes());
+app.use(userHomeRouter.allowedMethods());
+app.use(userBannerRouter.routes());
+app.use(userBannerRouter.allowedMethods());
+app.use(userActivityRouter.routes());
+app.use(userActivityRouter.allowedMethods());
+app.use(userTryonRouter.routes());
+app.use(userTryonRouter.allowedMethods());
+
+// 健康检查
+app.use(async (ctx) => {
+  if (ctx.path === '/health' || ctx.path === '/') {
+    ctx.body = { code: 0, data: { status: 'ok', timestamp: new Date().toISOString() }, message: 'success' };
+  }
+});
+
+// ---- 启动 ----
+app.listen(env.PORT, () => {
+  console.log(`🚀 ClothesHub API Server running on http://localhost:${env.PORT}`);
+  console.log(`📋 API Base: http://localhost:${env.PORT}/api`);
+  console.log(`🔑 Admin login: POST /api/admin/auth/login { username: "admin", password: "admin123" }`);
+});
+
+export default app;
