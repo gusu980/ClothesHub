@@ -1,3 +1,4 @@
+import { View, Text, Button } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { orderService } from '../../services/order.service';
@@ -49,50 +50,52 @@ export default function OrderListPage() {
   };
 
   if (loading) {
-    return <div className="empty"><div className="icon">⏳</div>加载中...</div>;
+    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</button>
-        <h2 style={{ marginTop: 8 }}>我的订单</h2>
-      </div>
+    <View>
+      <View className="page-header">
+        <Button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</Button>
+        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>我的订单</Text>
+      </View>
       {orders.length === 0 ? (
-        <div className="empty"><div className="icon">📋</div>暂无订单</div>
+        <View className="empty"><View className="icon"><Text>📋</Text></View><Text>暂无订单</Text></View>
       ) : (
         orders.map(o => (
-          <div key={o.id} className="card" style={{ cursor: 'pointer' }} onClick={() => navigate(`/orders/${o.id}`)}>
-            <div className="flex-between" style={{ marginBottom: 8 }}>
-              <span style={{ fontSize: 12, color: '#999' }}>{o.orderNo}</span>
-              <span className={`order-status status-${o.status === 'completed' ? 'shipped' : o.status === 'cancelled' ? 'closed' : o.status}`}>{statusMap[o.status] || o.status}</span>
-            </div>
+          <View key={o.id} className="card" onClick={() => navigate(`/orders/${o.id}`)}>
+            <View className="flex-between" style={{ marginBottom: 8 }}>
+              <Text style={{ fontSize: 12, color: '#999' }}>{o.orderNo}</Text>
+              <Text className={`order-status status-${o.status === 'completed' ? 'shipped' : o.status === 'cancelled' ? 'closed' : o.status}`}>{statusMap[o.status] || o.status}</Text>
+            </View>
             {o.items?.map((it, i) => (
-              <div key={i} style={{ fontSize: 12, margin: '2px 0' }}>{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</div>
+              <View key={i} style={{ fontSize: 12, margin: '2px 0' }}>
+                <Text>{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
+              </View>
             ))}
-            <div className="flex-between" style={{ marginTop: 8 }}>
-              <span style={{ fontSize: 16, fontWeight: 700 }}>¥{o.finalAmount}</span>
-            </div>
+            <View className="flex-between" style={{ marginTop: 8 }}>
+              <Text style={{ fontSize: 16, fontWeight: 700 }}>¥{o.finalAmount}</Text>
+            </View>
             {o.status === 'pending' && (
-              <div className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }} onClick={(e) => e.stopPropagation()}>
-                <button className="btn btn-outline btn-small" onClick={() => handleCancel(o.id)}>取消</button>
-                <button className="btn btn-primary btn-small" onClick={() => navigate(`/order/payment/${o.id}`)}>去支付</button>
-              </div>
+              <View className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }} onClick={(e: any) => e.stopPropagation()}>
+                <Button className="btn btn-outline btn-small" onClick={() => handleCancel(o.id)}>取消</Button>
+                <Button className="btn btn-primary btn-small" onClick={() => navigate(`/order/payment/${o.id}`)}>去支付</Button>
+              </View>
             )}
-          </div>
+          </View>
         ))
       )}
 
       {/* Toast */}
       {toast && (
-        <div style={{
+        <View style={{
           position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
           borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
         }}>
-          {toast}
-        </div>
+          <Text>{toast}</Text>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

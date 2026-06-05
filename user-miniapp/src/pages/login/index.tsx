@@ -1,3 +1,4 @@
+import { View, Text, Input, Button } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useUserStore } from '../../store/userStore';
@@ -36,7 +37,7 @@ export default function LoginPage() {
     try {
       const res = await authService.login({ phone: phone.trim(), password });
       const { token: loginToken, user } = res.data;
-      storeLogin(loginToken, user);
+      storeLogin(loginToken, user as any);
       navigate('/home', { replace: true });
     } catch (err: any) {
       showToast(err.message || '登录失败');
@@ -52,53 +53,53 @@ export default function LoginPage() {
   if (token) return null;
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg,#ff4d8f,#ff8a65)', padding: 20 }}>
-      <div style={{ width: '100%', maxWidth: 360, background: '#fff', borderRadius: 12, padding: '32px 24px', textAlign: 'center' }}>
-        <h1 style={{ fontSize: 22, color: '#333', marginBottom: 4 }}>ClothesHub</h1>
-        <p style={{ fontSize: 12, color: '#999', marginBottom: 24 }}>你的在线试衣间</p>
+    <View style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'linear-gradient(135deg,#ff4d8f,#ff8a65)', padding: 20 }}>
+      <View style={{ width: '100%', maxWidth: 360, background: '#fff', borderRadius: 12, padding: '32px 24px', textAlign: 'center' }}>
+        <Text style={{ fontSize: 22, color: '#333', marginBottom: 4 }}>ClothesHub</Text>
+        <Text style={{ fontSize: 12, color: '#999', marginBottom: 24 }}>你的在线试衣间</Text>
 
-        <div style={{ marginBottom: 12 }}>
-          <input
+        <View style={{ marginBottom: 12 }}>
+          <Input
             className="input"
             placeholder="手机号"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onInput={(e: any) => setPhone(e.detail.value)}
             style={{ marginBottom: 8 }}
           />
-          <input
+          <Input
             className="input"
             type="password"
             placeholder="密码"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onInput={(e: any) => setPassword(e.detail.value)}
           />
-        </div>
+        </View>
 
-        <button className="btn btn-primary" onClick={handleLogin} disabled={loading}>
+        <Button className="btn btn-primary" onClick={handleLogin} disabled={loading}>
           {loading ? '登录中...' : '登录'}
-        </button>
+        </Button>
 
-        <div style={{ margin: '16px 0', borderBottom: '1px solid #f0f0f0', position: 'relative' }}>
-          <span style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', background: '#fff', padding: '0 8px', fontSize: 12, color: '#ccc' }}>或</span>
-        </div>
+        <View style={{ margin: '16px 0', borderBottom: '1px solid #f0f0f0', position: 'relative' }}>
+          <Text style={{ position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)', background: '#fff', padding: '0 8px', fontSize: 12, color: '#ccc' }}>或</Text>
+        </View>
 
-        <button className="btn btn-outline" style={{ width: '100%', borderColor: '#ff4d8f', color: '#ff4d8f' }} onClick={handleQuickLogin}>
+        <Button className="btn btn-outline" style={{ width: '100%', borderColor: '#ff4d8f', color: '#ff4d8f' }} onClick={handleQuickLogin}>
           微信授权登录
-        </button>
+        </Button>
 
-        <p style={{ fontSize: 10, color: '#bbb', marginTop: 12 }}>登录即表示同意《用户协议》和《隐私政策》</p>
-      </div>
+        <Text style={{ fontSize: 10, color: '#bbb', marginTop: 12 }}>登录即表示同意《用户协议》和《隐私政策》</Text>
+      </View>
 
       {/* Toast */}
       {toast && (
-        <div style={{
+        <View style={{
           position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
           borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
         }}>
           {toast}
-        </div>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

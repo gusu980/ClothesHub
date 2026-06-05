@@ -1,5 +1,17 @@
 {
   "name": "clotheshub",
   "private": true,
-  "workspaces": ["admin-web", "merchant-miniapp", "user-miniapp", "server", "shared"]
+  "workspaces": [
+    "admin-web",
+    "merchant-miniapp",
+    "user-miniapp",
+    "server",
+    "shared"
+  ],
+  "devDependencies": {
+    "@babel/preset-react": "^7.29.7",
+    "@babel/preset-typescript": "^7.29.7",
+    "@tarojs/taro-loader": "^4.2.0",
+    "webpack": "^5.91.0"
+  }
 }

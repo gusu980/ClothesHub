@@ -1,4 +1,5 @@
-import { Outlet, NavLink } from 'react-router-dom';
+import { View, Text } from '@tarojs/components'
+import { Outlet, NavLink } from 'react-router-dom'
 
 const tabs = [
   { path: '/products', label: '商品', icon: '📦' },
@@ -6,26 +7,26 @@ const tabs = [
   { path: '/orders', label: '订单', icon: '📝' },
   { path: '/pos', label: '收银', icon: '💳' },
   { path: '/settings', label: '我的', icon: '⚙️' },
-];
+]
 
 export default function Layout() {
   return (
-    <div className="app-container">
-      <div className="app-content">
+    <View className="app-container">
+      <View className="app-content">
         <Outlet />
-      </div>
-      <div className="bottom-tab">
+      </View>
+      <View className="bottom-tab">
         {tabs.map((t) => (
           <NavLink
             key={t.path}
             to={t.path}
             className={({ isActive }: { isActive: boolean }) => `tab-item ${isActive ? 'active' : ''}`}
           >
-            <div className="tab-icon">{t.icon}</div>
-            <div>{t.label}</div>
+            <Text className="tab-icon">{t.icon}</Text>
+            <Text>{t.label}</Text>
           </NavLink>
         ))}
-      </div>
-    </div>
-  );
+      </View>
+    </View>
+  )
 }

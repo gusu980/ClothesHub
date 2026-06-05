@@ -1,3 +1,4 @@
+import { View, Text, Input, Button } from '@tarojs/components';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '../../services/product.service';
@@ -30,7 +31,7 @@ function clearSearchHistory(): void {
 
 export default function SearchPage() {
   const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<any>(null);
   const [keyword, setKeyword] = useState('');
   const [history, setHistory] = useState<string[]>(getSearchHistory());
   const [results, setResults] = useState<IProduct[]>([]);
@@ -38,7 +39,7 @@ export default function SearchPage() {
   const [searched, setSearched] = useState(false);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    inputRef.current?.focus?.();
   }, []);
 
   const handleSearch = async (kw: string) => {
@@ -70,111 +71,111 @@ export default function SearchPage() {
   };
 
   return (
-    <div>
+    <View>
       {/* 搜索栏 */}
-      <div style={{ padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #f0f0f0' }}>
-        <div style={{ flex: 1, position: 'relative' }}>
-          <input
+      <View style={{ padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #f0f0f0' }}>
+        <View style={{ flex: 1, position: 'relative' }}>
+          <Input
             ref={inputRef}
             className="input"
             placeholder="搜索商品"
             value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') handleSearch(keyword); }}
+            onInput={(e: any) => setKeyword(e.detail.value)}
+            onConfirm={() => handleSearch(keyword)}
             style={{ borderRadius: 20, background: '#f0f0f0', border: 'none', paddingRight: 40 }}
           />
           {keyword && (
-            <span
+            <Text
               onClick={() => { setKeyword(''); setSearched(false); setResults([]); }}
-              style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#999', cursor: 'pointer', fontSize: 16 }}
+              style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#999', fontSize: 16 }}
             >
               ✕
-            </span>
+            </Text>
           )}
-        </div>
-        <button
+        </View>
+        <Button
           onClick={() => handleSearch(keyword)}
-          style={{ background: 'linear-gradient(135deg,#ff4d8f,#ff6b9d)', color: '#fff', border: 'none', borderRadius: 20, padding: '8px 16px', fontSize: 14, cursor: 'pointer', whiteSpace: 'nowrap' }}
+          style={{ background: 'linear-gradient(135deg,#ff4d8f,#ff6b9d)', color: '#fff', border: 'none', borderRadius: 20, padding: '8px 16px', fontSize: 14, whiteSpace: 'nowrap' }}
         >
           搜索
-        </button>
-      </div>
+        </Button>
+      </View>
 
       {/* 搜索结果 */}
       {searched ? (
         loading ? (
-          <div className="empty" style={{ padding: 40 }}>
-            <div style={{ fontSize: 24 }}>⏳</div>
-            <div style={{ marginTop: 8, color: '#999' }}>搜索中...</div>
-          </div>
+          <View className="empty" style={{ padding: 40 }}>
+            <View style={{ fontSize: 24 }}><Text>⏳</Text></View>
+            <View style={{ marginTop: 8, color: '#999' }}><Text>搜索中...</Text></View>
+          </View>
         ) : results.length === 0 ? (
-          <div className="empty">
-            <div className="icon">🔍</div>
-            未找到相关商品
-          </div>
+          <View className="empty">
+            <View className="icon"><Text>🔍</Text></View>
+            <Text>未找到相关商品</Text>
+          </View>
         ) : (
-          <div className="product-grid" style={{ marginTop: 8 }}>
+          <View className="product-grid" style={{ marginTop: 8 }}>
             {results.map((p) => (
-              <div key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-                <div className="img-placeholder">{p.tryonEnabled ? '✨' : '👗'}</div>
-                <div className="info">
-                  <div className="name">{p.name}</div>
-                  <div className="price-row">
-                    <span className="price">¥{p.price}</span>
-                    {p.originalPrice && <span className="original">¥{p.originalPrice}</span>}
-                  </div>
-                  <div className="sold">已售{p.soldCount}</div>
-                </div>
-              </div>
+              <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
+                <View className="img-placeholder"><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
+                <View className="info">
+                  <View className="name"><Text>{p.name}</Text></View>
+                  <View className="price-row">
+                    <Text className="price">¥{p.price}</Text>
+                    {p.originalPrice && <Text className="original">¥{p.originalPrice}</Text>}
+                  </View>
+                  <View className="sold"><Text>已售{p.soldCount}</Text></View>
+                </View>
+              </View>
             ))}
-          </div>
+          </View>
         )
       ) : (
         <>
           {/* 搜索历史 */}
           {history.length > 0 && (
-            <div style={{ padding: '12px' }}>
-              <div className="flex-between" style={{ marginBottom: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>搜索历史</span>
-                <span style={{ fontSize: 12, color: '#999', cursor: 'pointer' }} onClick={handleClearHistory}>清空</span>
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <View style={{ padding: '12px' }}>
+              <View className="flex-between" style={{ marginBottom: 8 }}>
+                <Text style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>搜索历史</Text>
+                <Text style={{ fontSize: 12, color: '#999' }} onClick={handleClearHistory}>清空</Text>
+              </View>
+              <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {history.map((kw) => (
-                  <span
+                  <Text
                     key={kw}
                     onClick={() => handleSearch(kw)}
-                    style={{ padding: '4px 12px', background: '#f5f5f5', borderRadius: 16, fontSize: 13, color: '#666', cursor: 'pointer', position: 'relative', paddingRight: 28 }}
+                    style={{ padding: '4px 12px', background: '#f5f5f5', borderRadius: 16, fontSize: 13, color: '#666', position: 'relative', paddingRight: 28 }}
                   >
                     {kw}
-                    <span
-                      onClick={(e) => { e.stopPropagation(); handleRemoveHistoryItem(kw); }}
+                    <Text
+                      onClick={(e: any) => { e.stopPropagation(); handleRemoveHistoryItem(kw); }}
                       style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', fontSize: 10, color: '#ccc' }}
                     >
                       ✕
-                    </span>
-                  </span>
+                    </Text>
+                  </Text>
                 ))}
-              </div>
-            </div>
+              </View>
+            </View>
           )}
 
           {/* 热门搜索 */}
-          <div style={{ padding: '12px' }}>
-            <div style={{ fontSize: 14, fontWeight: 600, color: '#333', marginBottom: 8 }}>🔥 热门搜索</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ padding: '12px' }}>
+            <View style={{ fontSize: 14, fontWeight: 600, color: '#333', marginBottom: 8 }}><Text>🔥 热门搜索</Text></View>
+            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {HOT_KEYWORDS.map((kw) => (
-                <span
+                <Text
                   key={kw}
                   onClick={() => handleSearch(kw)}
-                  style={{ padding: '6px 14px', background: '#fff0f5', borderRadius: 16, fontSize: 13, color: '#ff4d8f', cursor: 'pointer' }}
+                  style={{ padding: '6px 14px', background: '#fff0f5', borderRadius: 16, fontSize: 13, color: '#ff4d8f' }}
                 >
                   {kw}
-                </span>
+                </Text>
               ))}
-            </div>
-          </div>
+            </View>
+          </View>
         </>
       )}
-    </div>
+    </View>
   );
 }

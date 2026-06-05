@@ -1,3 +1,4 @@
+import { View, Text, Button, Textarea } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { productService } from '../../services/product.service';
@@ -63,7 +64,6 @@ export default function ReviewPage() {
       showToast('评价成功！');
       setContent('');
       setShowForm(false);
-      // Refresh reviews
       const reviewRes = await reviewService.getList(productId, { page: 1, pageSize: 50 });
       setReviews(reviewRes.data || []);
     } catch {
@@ -74,62 +74,65 @@ export default function ReviewPage() {
   };
 
   if (loading) {
-    return <div className="empty"><div className="icon">⏳</div>加载中...</div>;
+    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</button>
-        <h2 style={{ marginTop: 8 }}>商品评价 - {product?.name || '未知商品'}</h2>
-      </div>
-      <div style={{ padding: '0 12px' }}>
-        <button className="btn btn-primary" onClick={() => setShowForm(true)}>✏️ 写评价</button>
-      </div>
+    <View>
+      <View className="page-header">
+        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</Button>
+        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>商品评价 - {product?.name || '未知商品'}</Text>
+      </View>
+      <View style={{ padding: '0 12px' }}>
+        <Button className="btn btn-primary" onClick={() => setShowForm(true)}>✏️ 写评价</Button>
+      </View>
       {showForm && (
-        <div className="card">
-          <div style={{ marginBottom: 12 }}>
-            <span style={{ fontSize: 13 }}>评分：</span>
+        <View className="card">
+          <View style={{ marginBottom: 12 }}>
+            <Text style={{ fontSize: 13 }}>评分：</Text>
             {[1, 2, 3, 4, 5].map(s => (
-              <span key={s} onClick={() => setRating(s)} style={{ fontSize: 24, cursor: 'pointer', color: s <= rating ? '#fa8c16' : '#ddd' }}>
+              <Text key={s} onClick={() => setRating(s)} style={{ fontSize: 24, color: s <= rating ? '#fa8c16' : '#ddd' }}>
                 {s <= rating ? '★' : '☆'}
-              </span>
+              </Text>
             ))}
-          </div>
-          <textarea className="input" rows={4} placeholder="分享你的使用体验..." value={content} onChange={e => setContent(e.target.value)} style={{ height: 80 }} />
-          <div className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }}>
-            <button className="btn btn-outline btn-small" onClick={() => setShowForm(false)}>取消</button>
-            <button className="btn btn-primary btn-small" onClick={handleSubmit} disabled={submitting}>
+          </View>
+          <Textarea className="input" placeholder="分享你的使用体验..." value={content} onInput={(e: any) => setContent(e.detail.value)} style={{ height: 80 }} />
+          <View className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }}>
+            <Button className="btn btn-outline btn-small" onClick={() => setShowForm(false)}>取消</Button>
+            <Button className="btn btn-primary btn-small" onClick={handleSubmit} disabled={submitting}>
               {submitting ? '发布中...' : '发布'}
-            </button>
-          </div>
-        </div>
+            </Button>
+          </View>
+        </View>
       )}
       {reviews.length === 0 ? (
-        <div className="empty" style={{ padding: 20 }}><div style={{ fontSize: 32 }}>📝</div><div style={{ marginTop: 8, color: '#999' }}>暂无评价</div></div>
+        <View className="empty" style={{ padding: 20 }}>
+          <View style={{ fontSize: 32 }}><Text>📝</Text></View>
+          <View style={{ marginTop: 8, color: '#999' }}><Text>暂无评价</Text></View>
+        </View>
       ) : (
         reviews.map(r => (
-          <div key={r.id} className="card">
-            <div className="flex-row" style={{ marginBottom: 4 }}>
-              <span style={{ fontSize: 13, fontWeight: 500 }}>{r.user?.nickname || '用户'}</span>
-              <span style={{ fontSize: 12, color: '#fa8c16' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
-            </div>
-            <p style={{ fontSize: 13, color: '#333' }}>{r.content}</p>
-            <div style={{ fontSize: 11, color: '#999', marginTop: 4 }}>{r.createdAt}</div>
-          </div>
+          <View key={r.id} className="card">
+            <View className="flex-row" style={{ marginBottom: 4 }}>
+              <Text style={{ fontSize: 13, fontWeight: 500 }}>{r.user?.nickname || '用户'}</Text>
+              <Text style={{ fontSize: 12, color: '#fa8c16' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</Text>
+            </View>
+            <Text style={{ fontSize: 13, color: '#333' }}>{r.content}</Text>
+            <View style={{ fontSize: 11, color: '#999', marginTop: 4 }}><Text>{r.createdAt}</Text></View>
+          </View>
         ))
       )}
 
       {/* Toast */}
       {toast && (
-        <div style={{
+        <View style={{
           position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
           borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
         }}>
-          {toast}
-        </div>
+          <Text>{toast}</Text>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

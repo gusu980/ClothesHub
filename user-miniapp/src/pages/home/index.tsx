@@ -1,3 +1,4 @@
+import { View, Text } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { homeService } from '../../services/home.service';
@@ -31,7 +32,6 @@ export default function HomePage() {
         setHotProducts(data.hotProducts || []);
         setNewProducts(data.newProducts || []);
       } catch {
-        // Fallback: load products directly
         try {
           const hotRes = await productService.getList({ page: 1, pageSize: 4 });
           setHotProducts(hotRes.data.list);
@@ -48,86 +48,85 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div>
-      <div className="page-header">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <h2>ClothesHub</h2>
-          {/* 搜索入口 */}
-          <div
+    <View>
+      <View className="page-header">
+        <View style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text style={{ fontSize: 18, color: '#333', fontWeight: 700 }}>ClothesHub</Text>
+          <View
             onClick={() => navigate('/search')}
             style={{
               flex: 1, margin: '0 12px', padding: '8px 16px', background: '#f0f0f0',
-              borderRadius: 20, fontSize: 13, color: '#999', cursor: 'pointer',
+              borderRadius: 20, fontSize: 13, color: '#999',
             }}
           >
-            🔍 搜索商品
-          </div>
-        </div>
-      </div>
+            <Text>🔍 搜索商品</Text>
+          </View>
+        </View>
+      </View>
 
       {loading ? (
-        <div className="empty" style={{ padding: 40 }}>
-          <div style={{ fontSize: 24 }}>⏳</div>
-          <div style={{ marginTop: 8, color: '#999' }}>加载中...</div>
-        </div>
+        <View className="empty" style={{ padding: 40 }}>
+          <View style={{ fontSize: 24 }}><Text>⏳</Text></View>
+          <View style={{ marginTop: 8, color: '#999' }}><Text>加载中...</Text></View>
+        </View>
       ) : (
         <>
-          <div style={{ padding: '0 12px' }}>
-            <div className="banner" onClick={() => navigate('/activity')}>
-              {banners[0]?.title || '618年中大促'}
-            </div>
-          </div>
+          <View style={{ padding: '0 12px' }}>
+            <View className="banner" onClick={() => navigate('/activity')}>
+              <Text>{banners[0]?.title || '618年中大促'}</Text>
+            </View>
+          </View>
 
-          <div className="section">
-            <div className="section-header"><h3>分类导航</h3></div>
-            <div className="category-scroll">
+          <View className="section">
+            <View className="section-header"><Text style={{ fontSize: 16, color: '#333', fontWeight: 700 }}>分类导航</Text></View>
+            <View className="category-scroll">
               {categories.map(c => (
-                <div key={c.id} className="category-item" onClick={() => navigate(`/products?categoryId=${c.id}`)}>
-                  <div className="cat-icon">{c.icon}</div>
-                  <div className="cat-name">{c.name}</div>
-                </div>
+                <View key={c.id} className="category-item" onClick={() => navigate(`/products?categoryId=${c.id}`)}>
+                  <View className="cat-icon"><Text>{c.icon}</Text></View>
+                  <View className="cat-name"><Text>{c.name}</Text></View>
+                </View>
               ))}
-            </div>
-          </div>
+            </View>
+          </View>
 
-          <div className="section">
-            <div className="section-header">
-              <h3>🔥 热销爆款</h3>
-              <span style={{ cursor: 'pointer' }} onClick={() => navigate('/products')}>更多 ›</span>
-            </div>
-            <div className="product-grid">
+          <View className="section">
+            <View className="section-header">
+              <Text style={{ fontSize: 16, color: '#333', fontWeight: 700 }}>🔥 热销爆款</Text>
+              <Text style={{ fontSize: 12, color: '#999' }} onClick={() => navigate('/products')}>更多 ›</Text>
+            </View>
+            <View className="product-grid">
               {hotProducts.map(p => (
-                <div key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-                  <div className="img-placeholder">{p.tryonEnabled ? '✨' : '👗'}</div>
-                  <div className="info">
-                    <div className="name">{p.name}</div>
-                    <div className="price-row">
-                      <span className="price">¥{p.price}</span>
-                      {p.originalPrice && <span className="original">¥{p.originalPrice}</span>}
-                    </div>
-                    <div className="sold">已售{p.soldCount}</div>
-                  </div>
-                </div>
+                <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
+                  <View className="img-placeholder"><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
+                  <View className="info">
+                    <View className="name"><Text>{p.name}</Text></View>
+                    <View className="price-row">
+                      <Text className="price">¥{p.price}</Text>
+                      {p.originalPrice && <Text className="original">¥{p.originalPrice}</Text>}
+                    </View>
+                    <View className="sold"><Text>已售{p.soldCount}</Text></View>
+                  </View>
+                </View>
               ))}
-            </div>
-          </div>
+            </View>
+          </View>
 
-          <div className="section">
-            <div className="section-header"><h3>🆕 新品上架</h3></div>
-            <div className="product-grid">
+          <View className="section">
+            <View className="section-header"><Text style={{ fontSize: 16, color: '#333', fontWeight: 700 }}>🆕 新品上架</Text></View>
+            <View className="product-grid">
               {newProducts.map(p => (
-                <div key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-                  <div className="img-placeholder">🆕</div>
-                  <div className="info">
-                    <div className="name">{p.name}</div>
-                    <div className="price-row"><span className="price">¥{p.price}</span></div>
-                  </div>
-                </div>
+                <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
+                  <View className="img-placeholder"><Text>🆕</Text></View>
+                  <View className="info">
+                    <View className="name"><Text>{p.name}</Text></View>
+                    <View className="price-row"><Text className="price">¥{p.price}</Text></View>
+                  </View>
+                </View>
               ))}
-            </div>
-          </div>
+            </View>
+          </View>
         </>
       )}
-    </div>
+    </View>
   );
 }

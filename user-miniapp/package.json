@@ -2,15 +2,27 @@
   "name": "user-miniapp",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "taro:dev": "taro build --type weapp --watch",
+    "taro:build": "taro build --type weapp",
+    "taro:dev:h5": "taro build --type h5 --watch",
+    "taro:build:h5": "taro build --type h5"
   },
   "dependencies": {
     "@clotheshub/shared": "*",
+    "@tarojs/components": "^4.2.0",
+    "@tarojs/plugin-framework-react": "^4.2.0",
+    "@tarojs/plugin-html": "^4.2.0",
+    "@tarojs/plugin-platform-h5": "^4.2.0",
+    "@tarojs/plugin-platform-weapp": "^4.2.0",
+    "@tarojs/react": "^4.2.0",
+    "@tarojs/runtime": "^4.2.0",
+    "@tarojs/taro": "^4.2.0",
+    "@tarojs/webpack5-runner": "^4.2.0",
     "axios": "^1.16.1",
     "dayjs": "^1.11.21",
     "react": "^19.2.6",
@@ -20,16 +32,19 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tarojs/cli": "^4.2.0",
     "@types/node": "^24.12.3",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "babel-preset-taro": "^4.2.0",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.6.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "webpack": "^5.91.0"
   }
 }

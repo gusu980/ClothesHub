@@ -1,3 +1,4 @@
+import { View, Text } from '@tarojs/components';
 import { useState, useEffect, useCallback } from 'react';
 import { Outlet, NavLink } from 'react-router-dom';
 import { cartService } from '../services/cart.service';
@@ -29,21 +30,21 @@ export default function Layout() {
   }, [fetchCartCount]);
 
   return (
-    <div className="app-container">
-      <div className="app-content">
+    <View className="app-container">
+      <View className="app-content">
         <Outlet />
-      </div>
-      <div className="bottom-tab">
+      </View>
+      <View className="bottom-tab">
         {tabs.map((t) => (
           <NavLink
             key={t.path}
             to={t.path}
             className={({ isActive }: { isActive: boolean }) => `tab-item ${isActive ? 'active' : ''}`}
           >
-            <div className="tab-icon">
-              {t.icon}
+            <View className="tab-icon">
+              <Text>{t.icon}</Text>
               {t.path === '/cart' && cartCount > 0 && (
-                <span style={{
+                <Text style={{
                   position: 'absolute',
                   top: -4,
                   right: -8,
@@ -55,13 +56,13 @@ export default function Layout() {
                   minWidth: 16,
                   textAlign: 'center',
                   lineHeight: '16px',
-                }}>{cartCount}</span>
+                }}>{cartCount}</Text>
               )}
-            </div>
-            <div>{t.label}</div>
+            </View>
+            <View><Text>{t.label}</Text></View>
           </NavLink>
         ))}
-      </div>
-    </div>
+      </View>
+    </View>
   );
 }

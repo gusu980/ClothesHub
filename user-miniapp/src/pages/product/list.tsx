@@ -1,3 +1,4 @@
+import { View, Text, Button } from '@tarojs/components';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { productService } from '../../services/product.service';
@@ -83,107 +84,107 @@ export default function ProductListPage() {
   };
 
   return (
-    <div>
+    <View>
       {/* 顶部导航 */}
-      <div style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>←</button>
-        <span style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>商品列表</span>
-        <span style={{ fontSize: 13, color: '#999' }} onClick={() => setShowFilter(!showFilter)}>🔧 筛选</span>
-      </div>
+      <View style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
+        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>←</Button>
+        <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>商品列表</Text>
+        <Text style={{ fontSize: 13, color: '#999' }} onClick={() => setShowFilter(!showFilter)}>🔧 筛选</Text>
+      </View>
 
       {/* 筛选面板 */}
       {showFilter && (
-        <div style={{ padding: '12px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-          <div style={{ marginBottom: 8 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}>分类</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              <span
+        <View style={{ padding: '12px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
+          <View style={{ marginBottom: 8 }}>
+            <View style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}><Text>分类</Text></View>
+            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              <Text
                 onClick={() => setCategoryId(0)}
-                style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', background: categoryId === 0 ? '#fff0f5' : '#fff', color: categoryId === 0 ? '#ff4d8f' : '#666', border: categoryId === 0 ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: categoryId === 0 ? '#fff0f5' : '#fff', color: categoryId === 0 ? '#ff4d8f' : '#666', border: categoryId === 0 ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
               >
                 全部
-              </span>
+              </Text>
               {categories.map((c) => (
-                <span
+                <Text
                   key={c.id}
                   onClick={() => setCategoryId(c.id)}
-                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', background: categoryId === c.id ? '#fff0f5' : '#fff', color: categoryId === c.id ? '#ff4d8f' : '#666', border: categoryId === c.id ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: categoryId === c.id ? '#fff0f5' : '#fff', color: categoryId === c.id ? '#ff4d8f' : '#666', border: categoryId === c.id ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
                 >
                   {c.name}
-                </span>
+                </Text>
               ))}
-            </div>
-          </div>
-          <div style={{ marginBottom: 8 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}>价格区间</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            </View>
+          </View>
+          <View style={{ marginBottom: 8 }}>
+            <View style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}><Text>价格区间</Text></View>
+            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {PRICE_RANGES.map((r, i) => (
-                <span
+                <Text
                   key={i}
                   onClick={() => setPriceRange(i)}
-                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, cursor: 'pointer', background: priceRange === i ? '#fff0f5' : '#fff', color: priceRange === i ? '#ff4d8f' : '#666', border: priceRange === i ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: priceRange === i ? '#fff0f5' : '#fff', color: priceRange === i ? '#ff4d8f' : '#666', border: priceRange === i ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
                 >
                   {r.label}
-                </span>
+                </Text>
               ))}
-            </div>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <button className="btn btn-outline btn-small" onClick={() => { setCategoryId(0); setSort(''); setPriceRange(0); }}>重置</button>
-            <button className="btn btn-primary btn-small" onClick={() => setShowFilter(false)}>确定</button>
-          </div>
-        </div>
+            </View>
+          </View>
+          <View style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+            <Button className="btn btn-outline btn-small" onClick={() => { setCategoryId(0); setSort(''); setPriceRange(0); }}>重置</Button>
+            <Button className="btn btn-primary btn-small" onClick={() => setShowFilter(false)}>确定</Button>
+          </View>
+        </View>
       )}
 
       {/* 排序栏 */}
-      <div style={{ display: 'flex', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', background: '#fff' }}>
+      <View style={{ display: 'flex', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', background: '#fff' }}>
         {SORT_OPTIONS.map((opt) => (
-          <span
+          <Text
             key={opt.value}
             onClick={() => setSort(opt.value)}
-            style={{ flex: 1, textAlign: 'center', fontSize: 13, color: sort === opt.value ? '#ff4d8f' : '#666', cursor: 'pointer', fontWeight: sort === opt.value ? 600 : 400 }}
+            style={{ flex: 1, textAlign: 'center', fontSize: 13, color: sort === opt.value ? '#ff4d8f' : '#666', fontWeight: sort === opt.value ? 600 : 400 }}
           >
             {opt.label}
-          </span>
+          </Text>
         ))}
-      </div>
+      </View>
 
       {/* 商品网格 */}
       {products.length === 0 && !loading ? (
-        <div className="empty">
-          <div className="icon">📦</div>
-          暂无商品
-        </div>
+        <View className="empty">
+          <View className="icon"><Text>📦</Text></View>
+          <Text>暂无商品</Text>
+        </View>
       ) : (
-        <div className="product-grid" style={{ marginTop: 8 }}>
+        <View className="product-grid" style={{ marginTop: 8 }}>
           {products.map((p) => (
-            <div key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-              <div className="img-placeholder">{p.tryonEnabled ? '✨' : '👗'}</div>
-              <div className="info">
-                <div className="name">{p.name}</div>
-                <div className="price-row">
-                  <span className="price">¥{p.price}</span>
-                  {p.originalPrice && <span className="original">¥{p.originalPrice}</span>}
-                </div>
-                <div className="sold">已售{p.soldCount}</div>
-              </div>
-            </div>
+            <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
+              <View className="img-placeholder"><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
+              <View className="info">
+                <View className="name"><Text>{p.name}</Text></View>
+                <View className="price-row">
+                  <Text className="price">¥{p.price}</Text>
+                  {p.originalPrice && <Text className="original">¥{p.originalPrice}</Text>}
+                </View>
+                <View className="sold"><Text>已售{p.soldCount}</Text></View>
+              </View>
+            </View>
           ))}
-        </div>
+        </View>
       )}
 
       {/* 加载更多 */}
       {loading && (
-        <div style={{ textAlign: 'center', padding: '16px', color: '#999', fontSize: 13 }}>加载中...</div>
+        <View style={{ textAlign: 'center', padding: '16px', color: '#999', fontSize: 13 }}><Text>加载中...</Text></View>
       )}
       {!loading && hasMore && products.length > 0 && (
-        <div style={{ textAlign: 'center', padding: '16px' }}>
-          <button className="btn btn-outline btn-small" onClick={handleLoadMore}>加载更多</button>
-        </div>
+        <View style={{ textAlign: 'center', padding: '16px' }}>
+          <Button className="btn btn-outline btn-small" onClick={handleLoadMore}>加载更多</Button>
+        </View>
       )}
       {!loading && !hasMore && products.length > 0 && (
-        <div style={{ textAlign: 'center', padding: '16px', color: '#ccc', fontSize: 12 }}>没有更多了</div>
+        <View style={{ textAlign: 'center', padding: '16px', color: '#ccc', fontSize: 12 }}><Text>没有更多了</Text></View>
       )}
-    </div>
+    </View>
   );
 }

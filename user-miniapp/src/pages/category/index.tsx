@@ -1,3 +1,4 @@
+import { View, Text } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '../../services/product.service';
@@ -35,55 +36,55 @@ export default function CategoryPage() {
   }, [activeCat]);
 
   return (
-    <div>
-      <div className="search-bar" style={{ padding: '12px' }}>
-        <div
+    <View>
+      <View className="search-bar" style={{ padding: '12px' }}>
+        <View
           onClick={() => navigate('/search')}
-          style={{ padding: '10px 12px', background: '#f0f0f0', borderRadius: 20, fontSize: 14, color: '#999', cursor: 'pointer' }}
+          style={{ padding: '10px 12px', background: '#f0f0f0', borderRadius: 20, fontSize: 14, color: '#999' }}
         >
-          🔍 搜索商品
-        </div>
-      </div>
-      <div style={{ display: 'flex', height: 'calc(100vh - 170px)' }}>
-        <div style={{ width: 80, background: '#f8f8f8', overflowY: 'auto' }}>
+          <Text>🔍 搜索商品</Text>
+        </View>
+      </View>
+      <View style={{ display: 'flex', height: 'calc(100vh - 170px)' }}>
+        <View style={{ width: 80, background: '#f8f8f8', overflowY: 'auto' }}>
           {allCategories.map(c => (
-            <div
+            <View
               key={c.id}
               onClick={() => setActiveCat(c.id)}
               style={{
-                padding: '14px 8px', textAlign: 'center', fontSize: 13, cursor: 'pointer',
+                padding: '14px 8px', textAlign: 'center', fontSize: 13,
                 color: activeCat === c.id ? '#ff4d8f' : '#666',
                 background: activeCat === c.id ? '#fff' : 'transparent',
                 borderLeft: activeCat === c.id ? '3px solid #ff4d8f' : '3px solid transparent',
               }}
             >
-              {c.icon} {c.name}
-            </div>
+              <Text>{c.icon} {c.name}</Text>
+            </View>
           ))}
-        </div>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
+        </View>
+        <View style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
           {loading ? (
-            <div className="empty" style={{ padding: 40 }}>
-              <div style={{ fontSize: 24 }}>⏳</div>
-              <div style={{ marginTop: 8, color: '#999' }}>加载中...</div>
-            </div>
+            <View className="empty" style={{ padding: 40 }}>
+              <View style={{ fontSize: 24 }}><Text>⏳</Text></View>
+              <View style={{ marginTop: 8, color: '#999' }}><Text>加载中...</Text></View>
+            </View>
           ) : products.length === 0 ? (
-            <div className="empty"><div className="icon">📦</div>暂无商品</div>
+            <View className="empty"><View className="icon"><Text>📦</Text></View><Text>暂无商品</Text></View>
           ) : (
-            <div className="product-grid" style={{ gridTemplateColumns: 'repeat(2,1fr)', padding: 0 }}>
+            <View className="product-grid" style={{ gridTemplateColumns: 'repeat(2,1fr)', padding: 0 }}>
               {products.map(p => (
-                <div key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-                  <div className="img-placeholder" style={{ height: 150 }}>{p.tryonEnabled ? '✨' : '👗'}</div>
-                  <div className="info">
-                    <div className="name">{p.name}</div>
-                    <div className="price-row"><span className="price">¥{p.price}</span></div>
-                  </div>
-                </div>
+                <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
+                  <View className="img-placeholder" style={{ height: 150 }}><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
+                  <View className="info">
+                    <View className="name"><Text>{p.name}</Text></View>
+                    <View className="price-row"><Text className="price">¥{p.price}</Text></View>
+                  </View>
+                </View>
               ))}
-            </div>
+            </View>
           )}
-        </div>
-      </div>
-    </div>
+        </View>
+      </View>
+    </View>
   );
 }

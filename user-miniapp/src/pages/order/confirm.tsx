@@ -1,3 +1,4 @@
+import { View, Text, Button } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cartService } from '../../services/cart.service';
@@ -85,86 +86,92 @@ export default function OrderConfirmPage() {
   };
 
   if (loading) {
-    return <div className="empty"><div className="icon">⏳</div>加载中...</div>;
+    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
   }
 
   if (selectedItems.length === 0) {
-    return <div className="empty"><div className="icon">🛒</div>购物车为空<button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => navigate('/home')}>返回</button></div>;
+    return (
+      <View className="empty">
+        <View className="icon"><Text>🛒</Text></View>
+        <Text>购物车为空</Text>
+        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => navigate('/home')}>返回</Button>
+      </View>
+    );
   }
 
   const selectedAddress = addresses.find(a => a.id === addrId);
 
   return (
-    <div>
-      <div className="page-header">
-        <button className="btn btn-outline btn-small" onClick={() => navigate('/cart')}>← 返回</button>
-        <h2 style={{ marginTop: 8 }}>确认订单</h2>
-      </div>
+    <View>
+      <View className="page-header">
+        <Button className="btn btn-outline btn-small" onClick={() => navigate('/cart')}>← 返回</Button>
+        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>确认订单</Text>
+      </View>
 
-      <div className="card" onClick={() => navigate('/profile/address')}>
-        <div className="flex-between">
-          <h3 style={{ fontSize: 14 }}>收货地址</h3>
-          <span style={{ color: '#ccc' }}>›</span>
-        </div>
+      <View className="card" onClick={() => navigate('/profile/address')}>
+        <View className="flex-between">
+          <Text style={{ fontSize: 14, fontWeight: 700 }}>收货地址</Text>
+          <Text style={{ color: '#ccc' }}>›</Text>
+        </View>
         {selectedAddress ? (
-          <div>
-            <div style={{ fontSize: 13 }}>{selectedAddress.name} {selectedAddress.phone}</div>
-            <div style={{ fontSize: 12, color: '#999' }}>{selectedAddress.province}{selectedAddress.city}{selectedAddress.district} {selectedAddress.detail}</div>
-          </div>
+          <View>
+            <View style={{ fontSize: 13 }}><Text>{selectedAddress.name} {selectedAddress.phone}</Text></View>
+            <View style={{ fontSize: 12, color: '#999' }}><Text>{selectedAddress.province}{selectedAddress.city}{selectedAddress.district} {selectedAddress.detail}</Text></View>
+          </View>
         ) : (
-          <div style={{ fontSize: 13, color: '#999' }}>请选择收货地址</div>
+          <View style={{ fontSize: 13, color: '#999' }}><Text>请选择收货地址</Text></View>
         )}
-      </div>
+      </View>
 
-      <div className="card">
-        <h3 style={{ fontSize: 14, marginBottom: 8 }}>商品信息</h3>
+      <View className="card">
+        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>商品信息</Text>
         {selectedItems.map(i => (
-          <div key={i.id} className="flex-between" style={{ padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <span style={{ fontSize: 13 }}>{i.product?.name || '商品'}</span>
-            <span style={{ fontSize: 12, color: '#999' }}>{i.sku?.color || ''}/{i.sku?.size || ''} ×{i.quantity}</span>
-            <span style={{ fontSize: 13, color: '#ff4d8f' }}>¥{((i.sku?.price || 0) * i.quantity).toFixed(2)}</span>
-          </div>
+          <View key={i.id} className="flex-between" style={{ padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}>
+            <Text style={{ fontSize: 13 }}>{i.product?.name || '商品'}</Text>
+            <Text style={{ fontSize: 12, color: '#999' }}>{i.sku?.color || ''}/{i.sku?.size || ''} ×{i.quantity}</Text>
+            <Text style={{ fontSize: 13, color: '#ff4d8f' }}>¥{((i.sku?.price || 0) * i.quantity).toFixed(2)}</Text>
+          </View>
         ))}
-      </div>
+      </View>
 
-      <div className="card" onClick={() => navigate('/profile/coupons')}>
-        <div className="flex-between">
-          <h3 style={{ fontSize: 14 }}>优惠券</h3>
-          <span style={{ color: '#ccc' }}>›</span>
-        </div>
+      <View className="card" onClick={() => navigate('/profile/coupons')}>
+        <View className="flex-between">
+          <Text style={{ fontSize: 14, fontWeight: 700 }}>优惠券</Text>
+          <Text style={{ color: '#ccc' }}>›</Text>
+        </View>
         {selectedCoupon ? (
-          <span className="tag tag-pink">优惠¥{discount}</span>
+          <Text className="tag tag-pink">优惠¥{discount}</Text>
         ) : (
-          <span style={{ fontSize: 12, color: '#999' }}>未选择</span>
+          <Text style={{ fontSize: 12, color: '#999' }}>未选择</Text>
         )}
-      </div>
+      </View>
 
-      <div className="card">
-        <div className="flex-between" style={{ marginBottom: 4 }}><span style={{ fontSize: 13 }}>商品总额</span><span>¥{total.toFixed(2)}</span></div>
-        <div className="flex-between" style={{ marginBottom: 4 }}><span style={{ fontSize: 13 }}>优惠</span><span style={{ color: '#ff4d8f' }}>-¥{discount.toFixed(2)}</span></div>
-        <div className="flex-between" style={{ marginBottom: 4 }}><span style={{ fontSize: 13 }}>运费</span><span>免运费</span></div>
-        <div className="flex-between" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #f0f0f0' }}>
-          <span style={{ fontSize: 16, fontWeight: 600 }}>实付</span>
-          <span style={{ fontSize: 20, fontWeight: 700, color: '#ff4d8f' }}>¥{(total - discount).toFixed(2)}</span>
-        </div>
-      </div>
+      <View className="card">
+        <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>商品总额</Text><Text>¥{total.toFixed(2)}</Text></View>
+        <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>优惠</Text><Text style={{ color: '#ff4d8f' }}>-¥{discount.toFixed(2)}</Text></View>
+        <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>运费</Text><Text>免运费</Text></View>
+        <View className="flex-between" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #f0f0f0' }}>
+          <Text style={{ fontSize: 16, fontWeight: 600 }}>实付</Text>
+          <Text style={{ fontSize: 20, fontWeight: 700, color: '#ff4d8f' }}>¥{(total - discount).toFixed(2)}</Text>
+        </View>
+      </View>
 
-      <div style={{ padding: '0 12px' }}>
-        <button className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
+      <View style={{ padding: '0 12px' }}>
+        <Button className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
           {submitting ? '提交中...' : '提交订单'}
-        </button>
-      </div>
+        </Button>
+      </View>
 
       {/* Toast */}
       {toast && (
-        <div style={{
+        <View style={{
           position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
           borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
         }}>
-          {toast}
-        </div>
+          <Text>{toast}</Text>
+        </View>
       )}
-    </div>
+    </View>
   );
 }

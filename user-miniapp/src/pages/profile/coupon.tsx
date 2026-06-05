@@ -1,3 +1,4 @@
+import { View, Text, Button } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { couponService } from '../../services/coupon.service';
@@ -36,31 +37,31 @@ export default function CouponPage() {
   };
 
   if (loading) {
-    return <div className="empty"><div className="icon">⏳</div>加载中...</div>;
+    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
   }
 
   return (
-    <div>
-      <div className="page-header">
-        <button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</button>
-        <h2 style={{ marginTop: 8 }}>优惠券</h2>
-      </div>
+    <View>
+      <View className="page-header">
+        <Button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</Button>
+        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>优惠券</Text>
+      </View>
       {coupons.length === 0 ? (
-        <div className="empty"><div className="icon">🎫</div>暂无优惠券</div>
+        <View className="empty"><View className="icon"><Text>🎫</Text></View><Text>暂无优惠券</Text></View>
       ) : (
         coupons.map(c => (
-          <div key={c.id} className="card">
-            <div className="flex-row">
-              <div style={{ fontSize: 28, fontWeight: 700, color: '#ff4d8f' }}>¥{c.coupon?.value || 0}</div>
-              <div>
-                <div style={{ fontSize: 14 }}>{c.coupon?.name || '优惠券'}</div>
-                <div style={{ fontSize: 11, color: '#999' }}>满{c.coupon?.minAmount || 0}元可用</div>
-              </div>
-            </div>
-            <span className={`tag ${getStatusClass(c.status)}`}>{getStatusLabel(c.status)}</span>
-          </div>
+          <View key={c.id} className="card">
+            <View className="flex-row">
+              <View style={{ fontSize: 28, fontWeight: 700, color: '#ff4d8f' }}><Text>¥{c.coupon?.value || 0}</Text></View>
+              <View>
+                <View style={{ fontSize: 14 }}><Text>{c.coupon?.name || '优惠券'}</Text></View>
+                <View style={{ fontSize: 11, color: '#999' }}><Text>满{c.coupon?.minAmount || 0}元可用</Text></View>
+              </View>
+            </View>
+            <Text className={`tag ${getStatusClass(c.status)}`}>{getStatusLabel(c.status)}</Text>
+          </View>
         ))
       )}
-    </div>
+    </View>
   );
 }
