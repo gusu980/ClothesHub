@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Table, Card, Button, Tag, Space, Modal, Input, Form, message, Popconfirm, Descriptions } from 'antd';
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { adminService } from '../../services/admin.service';
+import { getErrorMessage } from '../../services/apiError';
 import { useAuthStore } from '../../store/authStore';
 
 /** 本地公告类型 - 后端无对应 API，暂时使用本地状态 */
@@ -17,8 +19,8 @@ interface Announcement {
 
 const { TextArea } = Input;
 
-/** 本地公告数据（后端无公告 API，暂用本地状态） */
-let localAnnouncements: Announcement[] = [
+/** 本地公告初始数据（后端无公告 API，组件内 useState 管理，仅本地演示） */
+const INITIAL_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 1,
     title: '关于五一劳动节期间平台服务调整通知',
@@ -55,58 +57,56 @@ let localAnnouncements: Announcement[] = [
 
 export default function SettingsPage() {
   const { user, logout } = useAuthStore();
-  const [data, setData] = useState<Announcement[]>([]);
+  const navigate = useNavigate();
+  const [data, setData] = useState<Announcement[]>([...INITIAL_ANNOUNCEMENTS]);
   const [modalVisible, setModalVisible] = useState(false);
   const [editing, setEditing] = useState<Announcement | null>(null);
+  // 发布状态受控 state（Button.Group 的 setFieldValue 不会触发重渲染）
+  const [publishStatus, setPublishStatus] = useState<0 | 1>(1);
   const [form] = Form.useForm();
   const [changePwdVisible, setChangePwdVisible] = useState(false);
   const [pwdForm] = Form.useForm();
 
-  useEffect(() => {
-    setData([...localAnnouncements]);
-  }, []);
-
   const handleCreate = () => {
     setEditing(null);
+    setPublishStatus(1);
     form.resetFields();
     setModalVisible(true);
   };
 
   const handleEdit = (record: Announcement) => {
     setEditing(record);
+    setPublishStatus(record.status);
     form.setFieldsValue(record);
     setModalVisible(true);
   };
 
   const handleSubmit = async () => {
     const values = await form.validateFields();
+    // 发布状态由受控 state 提供（不再走 form 字段）
+    const finalValues = { ...values, status: publishStatus };
     if (editing) {
-      const idx = localAnnouncements.findIndex(a => a.id === editing.id);
-      if (idx !== -1) {
-        localAnnouncements[idx] = {
-          ...localAnnouncements[idx],
-          ...values,
-          updatedAt: new Date().toLocaleString(),
-        };
-      }
+      setData(prev => prev.map(a =>
+        a.id === editing.id
+          ? { ...a, ...finalValues, updatedAt: new Date().toLocaleString() }
+          : a
+      ));
       message.success('公告更新成功');
     } else {
       const newAnn: Announcement = {
-        id: Math.max(...localAnnouncements.map(a => a.id), 0) + 1,
-        ...values,
+        id: Math.max(...data.map(a => a.id), 0) + 1,
+        ...finalValues,
         createdAt: new Date().toLocaleString(),
         updatedAt: new Date().toLocaleString(),
       };
-      localAnnouncements.unshift(newAnn);
+      setData(prev => [newAnn, ...prev]);
       message.success('公告发布成功');
     }
     setModalVisible(false);
-    setData([...localAnnouncements]);
   };
 
   const handleDelete = (id: number) => {
-    localAnnouncements = localAnnouncements.filter(a => a.id !== id);
-    setData([...localAnnouncements]);
+    setData(prev => prev.filter(a => a.id !== id));
     message.success('公告已删除');
   };
 
@@ -120,8 +120,8 @@ export default function SettingsPage() {
       message.success('密码修改成功');
       setChangePwdVisible(false);
       pwdForm.resetFields();
-    } catch (err: any) {
-      message.error(err.message || '密码修改失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '密码修改失败'));
     }
   };
 
@@ -172,7 +172,7 @@ export default function SettingsPage() {
         </Descriptions>
         <Space style={{ marginTop: 8 }}>
           <Button onClick={() => setChangePwdVisible(true)}>修改密码</Button>
-          <Button danger onClick={() => { logout(); window.location.href = '/login'; }}>退出登录</Button>
+          <Button danger onClick={() => { logout(); navigate('/login'); }}>退出登录</Button>
         </Space>
       </Card>
 
@@ -180,11 +180,14 @@ export default function SettingsPage() {
         title="平台公告"
         extra={
           <Space>
-            <Button icon={<ReloadOutlined />} onClick={() => setData([...localAnnouncements])}>刷新</Button>
+            <Button icon={<ReloadOutlined />} onClick={() => setData([...INITIAL_ANNOUNCEMENTS])}>重置为初始数据</Button>
             <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>新建公告</Button>
           </Space>
         }
       >
+        <p style={{ marginBottom: 12, color: '#999' }}>
+          当前为本地演示数据，未持久化（刷新页面后将恢复初始状态）。
+        </p>
         <Table
           columns={columns}
           dataSource={data}
@@ -210,10 +213,10 @@ export default function SettingsPage() {
           <Form.Item name="content" label="公告内容" rules={[{ required: true, message: '请输入公告内容' }]}>
             <TextArea rows={6} placeholder="请输入公告内容" maxLength={2000} showCount />
           </Form.Item>
-          <Form.Item name="status" label="发布状态" initialValue={1}>
+          <Form.Item label="发布状态">
             <Button.Group>
-              <Button onClick={() => form.setFieldValue('status', 1)} type={form.getFieldValue('status') === 1 ? 'primary' : 'default'}>发布</Button>
-              <Button onClick={() => form.setFieldValue('status', 0)} type={form.getFieldValue('status') === 0 ? 'primary' : 'default'}>草稿</Button>
+              <Button onClick={() => setPublishStatus(1)} type={publishStatus === 1 ? 'primary' : 'default'}>发布</Button>
+              <Button onClick={() => setPublishStatus(0)} type={publishStatus === 0 ? 'primary' : 'default'}>草稿</Button>
             </Button.Group>
           </Form.Item>
         </Form>

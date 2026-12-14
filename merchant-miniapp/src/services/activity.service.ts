@@ -1,23 +1,24 @@
 import api from './api';
+import type { IPaginatedResponse } from '../types/shared';
 import type {
   IApiResponse,
   IActivity,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const activityService = {
   /** 获取活动列表 */
   getList: () =>
-    api.get<any, IApiResponse<IActivity[]>>('/activities'),
+    api.get<IPaginatedResponse<IActivity>>('/activities'),
 
   /** 创建活动 */
   create: (data: Partial<IActivity>) =>
-    api.post<any, IApiResponse<IActivity>>('/activities', data),
+    api.post<IApiResponse<IActivity>>('/activities', data),
 
   /** 更新活动 */
   update: (id: number, data: Partial<IActivity>) =>
-    api.put<any, IApiResponse<IActivity>>(`/activities/${id}`, data),
+    api.put<IApiResponse<IActivity>>(`/activities/${id}`, data),
 
   /** 推送活动消息 */
   push: (id: number) =>
-    api.post<any, IApiResponse<null>>(`/activities/${id}/push`),
+    api.post<IApiResponse<null>>(`/activities/${id}/push`),
 };

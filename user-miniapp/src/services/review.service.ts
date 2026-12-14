@@ -3,7 +3,7 @@ import type {
   IApiResponse,
   IReview,
   ICreateReviewDTO,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const reviewService = {
   /** 获取商品评价列表 */

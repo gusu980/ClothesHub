@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Button } from '@tarojs/components'
+import { View, Text, Button, Image } from '@tarojs/components'
+import Taro from '@tarojs/taro'
 import { adService } from '../../services/ad.service'
-import type { IAd } from '@clotheshub/shared'
+import type { IAd } from '../../types/shared'
+import adIcon from '../../assets/icons/ad.svg'
+import PageHeader from '../../components/PageHeader';
 
 export default function AdPage() {
   const [ads, setAds] = useState<IAd[]>([])
@@ -17,7 +20,8 @@ export default function AdPage() {
     setError('')
     try {
       const res = await adService.getList()
-      setAds(res.data || [])
+      const adList = res?.data?.list || res?.data
+      setAds(Array.isArray(adList) ? adList : [])
     } catch (err: any) {
       setError(err.message || '加载广告失败')
     } finally {
@@ -28,35 +32,37 @@ export default function AdPage() {
   const handleToggle = async (id: number, current: number) => {
     try {
       await adService.updateStatus(id, current === 1 ? 0 : 1)
+      Taro.showToast({ title: '操作成功', icon: 'success' })
       loadAds()
     } catch (err: any) {
-      alert(err.message || '操作失败')
+      Taro.showToast({ title: err.message || '操作失败', icon: 'none' })
     }
   }
 
   return (
-    <View>
-      <View className="page-header">
-        <Text style={{ fontSize: 18, color: '#333', marginBottom: 2, fontWeight: 'bold' }}>广告位管理</Text>
-        <Text style={{ fontSize: 12, color: '#999' }}>{ads.length} 个广告位</Text>
-      </View>
+    <View className="dashboard-container">
+      <PageHeader title="广告位管理" subtitle={`共 {ads.length} 个广告位`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
-      {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
+      {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 
-      {loading ? <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View> : (
+      {loading ? (
+        <View className="loading-container"><Text>加载中...</Text></View>
+      ) : (
         <>
           {ads.map(a => (
-            <View key={a.id} className="card">
+            <View key={a.id} className="card" style={{ marginBottom: 12 }}>
               <View className="flex-between">
-                <Text style={{ fontSize: 14, fontWeight: 'bold' }}>{a.title}</Text>
+                <Text style={{ fontSize: 16, fontWeight: '600', color: '#1a1a2e' }}>{a.title}</Text>
                 <Text className={`tag ${a.status === 1 ? 'tag-green' : 'tag-gray'}`}>{a.status === 1 ? '投放中' : '已暂停'}</Text>
               </View>
-              <Text className="meta">类型：{a.type} · 位置：{a.position || '-'}</Text>
-              <Text className="meta">有效期：{a.startTime} ~ {a.endTime}</Text>
-              <Button className={`btn btn-small ${a.status === 1 ? 'btn-danger' : 'btn-primary'}`} style={{ marginTop: 8 }} onClick={() => handleToggle(a.id, a.status)}>{a.status === 1 ? '暂停投放' : '开始投放'}</Button>
+              <Text style={{ fontSize: 13, color: '#666', marginTop: 8 }}>类型：{a.type} · 位置：{a.position || '-'}</Text>
+              <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>有效期：{a.startTime} ~ {a.endTime}</Text>
+              <Button className={`btn btn-small ${a.status === 1 ? 'btn-danger' : 'btn-primary'}`} style={{ marginTop: 12 }} onClick={() => handleToggle(a.id, a.status)}>
+                {a.status === 1 ? '暂停投放' : '开始投放'}
+              </Button>
             </View>
           ))}
-          {ads.length === 0 && <View className="empty"><Text className="icon">📢</Text>暂无广告</View>}
+          {ads.length === 0 && <View className="empty"><Image className="icon" src={adIcon} mode="aspectFit" /><Text>暂无广告</Text></View>}
         </>
       )}
     </View>

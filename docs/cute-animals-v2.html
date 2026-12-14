@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClothesHub · 全身动物伙伴 v2（分类专属 · 动物本色）</title>
+<style>
+  :root{
+    --ink:#16130F; --brand:#FF5470; --lemon:#FFD23F; --mint:#3DDC97;
+    --sky:#2EC4F1; --grape:#9B5DE5; --cream:#FFF6E9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+    background:var(--cream);color:var(--ink);padding:38px 20px 64px}
+  .wrap{max-width:860px;margin:0 auto}
+  .hero{background:var(--mint);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:22px 28px;margin-bottom:26px}
+  .hero h1{font-size:23px;font-weight:900;letter-spacing:-.5px}
+  .hero p{margin-top:8px;font-size:13.5px;font-weight:600;line-height:1.6;max-width:760px}
+  .hint{display:inline-block;background:var(--ink);color:var(--cream);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;margin-bottom:10px}
+  .card{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:22px;margin-bottom:24px}
+  .card h2{font-size:15px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .card h2 .t{background:var(--brand);color:#fff;border:2px solid var(--ink);border-radius:6px;font-size:10px;padding:2px 8px;box-shadow:2px 2px 0 var(--ink)}
+  .card .sub{font-size:12px;font-weight:600;opacity:.7;margin-bottom:14px}
+  #zoo{width:100%;display:block;border:3px solid var(--ink);border-radius:14px;background:var(--cream);
+    box-shadow:inset 3px 3px 0 rgba(22,19,15,.07);cursor:pointer;touch-action:manipulation}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .legend .chip{display:flex;align-items:center;gap:8px;background:var(--cream);border:2.5px solid var(--ink);border-radius:12px;padding:7px 12px;font-size:12px;font-weight:800;box-shadow:2px 2px 0 var(--ink)}
+  .legend .sw{width:16px;height:16px;border:2px solid var(--ink);border-radius:5px}
+  .note{font-size:12px;font-weight:600;line-height:1.7;margin-top:14px;background:var(--lemon);border:2.5px solid var(--ink);border-radius:12px;padding:12px 14px}
+  .note b{font-weight:900}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--ink);color:var(--cream);padding:2px 6px;border-radius:5px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="hint">UI  redesign · 动物伙伴 v2</span>
+    <h1>每个分类一只全身动物 · 动物本色</h1>
+    <p>按你的反馈重做：① 胶囊分类、② 白描边占位已定档不改；③ 可爱动物改成 <b>全身形态、画小一点</b>，
+       <b>每个分类一只不同的动物</b>（卡皮巴拉 / 猫 / 狗 / 熊 / 兔），<b>用动物本色</b>而非糖果色。
+       保留新粗野的粗墨描边 + 硬偏移阴影。点一下会开心蹦跳并飘出爱心/星星。</p>
+  </div>
+
+  <div class="card">
+    <h2><span class="t">Canvas 实时</span> 分类专属动物伙伴</h2>
+    <div class="sub">点击任意一只 → 蹦跳 + 飘心/星（纯 canvas 绘制，非图片）</div>
+    <canvas id="zoo"></canvas>
+    <div class="legend">
+      <span class="chip"><span class="sw" style="background:#B5835A"></span>童装 · 卡皮巴拉</span>
+      <span class="chip"><span class="sw" style="background:#F2A33C"></span>裙装 · 猫</span>
+      <span class="chip"><span class="sw" style="background:#E2B07A"></span>裤装 · 狗</span>
+      <span class="chip"><span class="sw" style="background:#9C6B43"></span>外套 · 熊</span>
+      <span class="chip"><span class="sw" style="background:#CFC9C0"></span>上衣 · 兔</span>
+    </div>
+    <div class="note">
+      <b>落地说明：</b>微信小程序同样可用。把 <span class="code">&lt;Canvas type="2d"&gt;</span> 接
+      <span class="code">Taro.createSelectorQuery()</span> 取节点 → <span class="code">getContext('2d')</span>，
+      同一套 <span class="code">drawAnimal()</span> 逻辑直接复用；点击用 <span class="code">onTouchStart</span> 做命中检测触发蹦跳，
+      动画用 <span class="code">canvas.requestAnimationFrame</span> 驱动。最合适落点：① 首页分类胶囊左侧的小动物 companion；
+      ② 空状态插画（购物车空 / 收藏空）。
+    </div>
+  </div>
+</div>
+
+<script>
+const INK = '#16130F';
+const canvas = document.getElementById('zoo');
+const ctx = canvas.getContext('2d');
+let W = 720, H = 300, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function resize(){
+  const cssW = canvas.clientWidth || 720;
+  const ratio = H / W;                 // 保持 720:300
+  canvas.style.height = (cssW * ratio) + 'px';
+  canvas.width = cssW * DPR;
+  canvas.height = cssW * ratio * DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  W = cssW; H = cssW * ratio;
+}
+window.addEventListener('resize', resize);
+
+// ---- 形状工具 ----
+function shape(pathFn, color, mode, sw){
+  ctx.beginPath(); pathFn();
+  if(mode==='shadow'){ ctx.fillStyle=INK; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=sw+2; ctx.stroke(); }
+  else { ctx.fillStyle=color; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=sw; ctx.stroke(); }
+}
+const ell = (x,y,rx,ry)=>{ ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); };
+function rrectPath(x,y,w,h,r){
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function eyes(y, dx, mode, blink){
+  if(mode==='shadow') return;
+  ctx.fillStyle = INK;
+  if(blink){
+    ctx.lineWidth=2; ctx.strokeStyle=INK;
+    ctx.beginPath(); ctx.moveTo(-dx-3,y); ctx.lineTo(-dx+3,y);
+    ctx.moveTo(dx-3,y); ctx.lineTo(dx+3,y); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(-dx,y,2,0,7); ctx.arc(dx,y,2,0,7); ctx.fill();
+  }
+}
+function blush(y, dx, mode){
+  if(mode==='shadow') return;
+  ctx.fillStyle='rgba(255,120,150,.35)';
+  ctx.beginPath(); ctx.ellipse(-dx,y,3.4,2.2,0,0,7); ctx.ellipse(dx,y,3.4,2.2,0,0,7); ctx.fill();
+}
+
+// ---- 每只动物的画法（脚在 y=0，向上为负）----
+const PALETTES = {
+  capybara:{ body:'#B5835A', belly:'#CBA074', dark:'#6E4B2A' },
+  cat:     { body:'#F2A33C', stripe:'#D9821F', belly:'#FBD9A8' },
+  dog:     { body:'#E2B07A', ear:'#C58E54', belly:'#F3D9B8' },
+  bear:    { body:'#9C6B43', dark:'#6E4B2A', muzzle:'#C99B72' },
+  rabbit:  { body:'#CFC9C0', inner:'#F2C2C2', belly:'#EDE8E1' },
+};
+
+function paint(type, mode, t, phase){
+  const c = PALETTES[type];
+  const blink = Math.sin(t*1.6 + phase) > 0.94;
+
+  if(type==='capybara'){
+    // 后腿
+    shape(()=>rrectPath(-13,-12,7,12,3), c.body, mode, 3);
+    shape(()=>rrectPath(6,-12,7,12,3),  c.body, mode, 3);
+    // 身体
+    shape(()=>ell(0,-22,19,15), c.body, mode, 3);
+    shape(()=>ell(0,-18,12,10), c.belly, mode, 2.4);
+    // 前爪
+    shape(()=>ell(-9,-6,4.5,6), c.body, mode, 2.6);
+    shape(()=>ell(9,-6,4.5,6),  c.body, mode, 2.6);
+    // 头（大、钝）
+    shape(()=>ell(0,-41,14,12.5), c.body, mode, 3);
+    // 耳
+    shape(()=>ell(-11,-51,3.4,4.6), c.body, mode, 2.4);
+    shape(()=>ell(11,-51,3.4,4.6),  c.body, mode, 2.4);
+    // 鼻
+    if(mode!=='shadow'){ ctx.fillStyle=c.dark; ctx.beginPath(); ctx.ellipse(0,-37,4,3,0,0,7); ctx.fill(); }
+    eyes(-43, 6, mode, blink);
+    blush(-40, 11, mode);
+  }
+
+  if(type==='cat'){
+    // 尾巴
+    shape(()=>{ ctx.moveTo(12,-10); ctx.quadraticCurveTo(26,-14,22,-30); ctx.quadraticCurveTo(20,-20,12,-16); ctx.closePath(); }, c.body, mode, 3);
+    // 身体（坐姿水滴）
+    shape(()=>ell(0,-18,14,17), c.body, mode, 3);
+    shape(()=>ell(0,-14,8,11), c.belly, mode, 2.2);
+    // 前爪
+    shape(()=>ell(-6,-3,4,5), c.body, mode, 2.4);
+    shape(()=>ell(6,-3,4,5),  c.body, mode, 2.4);
+    // 头
+    shape(()=>ell(0,-40,13,12.5), c.body, mode, 3);
+    // 耳（三角）
+    shape(()=>{ ctx.moveTo(-12,-49); ctx.lineTo(-5,-51); ctx.lineTo(-9,-41); ctx.closePath(); }, c.body, mode, 2.6);
+    shape(()=>{ ctx.moveTo(12,-49);  ctx.lineTo(5,-51);  ctx.lineTo(9,-41);  ctx.closePath(); }, c.body, mode, 2.6);
+    // 条纹
+    if(mode!=='shadow'){ ctx.strokeStyle=c.stripe; ctx.lineWidth=2.2; ctx.lineCap='round';
+      [[-4,-50],[4,-50],[0,-52]].forEach(([sx,sy])=>{ ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx,sy+5); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(-6,-26); ctx.lineTo(-3,-22); ctx.moveTo(6,-26); ctx.lineTo(3,-22); ctx.stroke(); }
+    // 鼻 + 嘴
+    if(mode!=='shadow'){ ctx.fillStyle=c.dark; ctx.beginPath(); ctx.moveTo(-2,-36); ctx.lineTo(2,-36); ctx.lineTo(0,-33); ctx.closePath(); ctx.fill(); }
+    eyes(-42, 5.5, mode, blink);
+    blush(-39, 10, mode);
+    // 胡须
+    if(mode!=='shadow'){ ctx.strokeStyle=INK; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(-6,-35); ctx.lineTo(-15,-37); ctx.moveTo(-6,-33); ctx.lineTo(-15,-32);
+      ctx.moveTo(6,-35); ctx.lineTo(15,-37); ctx.moveTo(6,-33); ctx.lineTo(15,-32); ctx.stroke(); }
+  }
+
+  if(type==='dog'){
+    // 尾巴
+    shape(()=>{ ctx.moveTo(13,-12); ctx.quadraticCurveTo(24,-16,20,-26); ctx.quadraticCurveTo(18,-18,12,-16); ctx.closePath(); }, c.body, mode, 3);
+    // 身体
+    shape(()=>ell(0,-17,15,16), c.body, mode, 3);
+    shape(()=>ell(0,-13,9,11), c.belly, mode, 2.2);
+    // 前爪
+    shape(()=>ell(-6,-3,4,5), c.body, mode, 2.4);
+    shape(()=>ell(6,-3,4,5),  c.body, mode, 2.4);
+    // 头
+    shape(()=>ell(0,-38,13,12.5), c.body, mode, 3);
+    // 垂耳
+    shape(()=>ell(-12,-33,5,12), c.ear, mode, 2.6);
+    shape(()=>ell(12,-33,5,12),  c.ear, mode, 2.6);
+    // 口鼻
+    shape(()=>ell(0,-33,7,5.5), c.belly, mode, 2);
+    if(mode!=='shadow'){ ctx.fillStyle=INK; ctx.beginPath(); ctx.ellipse(0,-35,3,2.2,0,0,7); ctx.fill(); }
+    eyes(-40, 5.5, mode, blink);
+    blush(-37, 10, mode);
+  }
+
+  if(type==='bear'){
+    // 后腿
+    shape(()=>ell(-9,-2,6,6), c.body, mode, 2.6);
+    shape(()=>ell(9,-2,6,6),  c.body, mode, 2.6);
+    // 身体
+    shape(()=>ell(0,-16,17,18), c.body, mode, 3);
+    // 手臂
+    shape(()=>ell(-16,-17,5,9), c.body, mode, 2.6);
+    shape(()=>ell(16,-17,5,9),  c.body, mode, 2.6);
+    // 肚皮
+    shape(()=>ell(0,-12,10,13), c.muzzle, mode, 2.2);
+    // 头
+    shape(()=>ell(0,-40,14,13.5), c.body, mode, 3);
+    // 耳
+    shape(()=>ell(-12,-51,5,5), c.body, mode, 2.6);
+    shape(()=>ell(12,-51,5,5),  c.body, mode, 2.6);
+    // 口鼻
+    shape(()=>ell(0,-36,7,5), c.muzzle, mode, 2);
+    if(mode!=='shadow'){ ctx.fillStyle=INK; ctx.beginPath(); ctx.ellipse(0,-38,3,2.2,0,0,7); ctx.fill(); }
+    eyes(-42, 5.5, mode, blink);
+    blush(-39, 10, mode);
+  }
+
+  if(type==='rabbit'){
+    // 尾巴
+    shape(()=>ell(13,-3,5,5), c.body, mode, 2.4);
+    // 身体
+    shape(()=>ell(0,-16,12,17), c.body, mode, 3);
+    shape(()=>ell(0,-13,7,11), c.belly, mode, 2.2);
+    // 前爪
+    shape(()=>ell(-5,-3,3.6,5), c.body, mode, 2.2);
+    shape(()=>ell(5,-3,3.6,5),  c.body, mode, 2.2);
+    // 头
+    shape(()=>ell(0,-37,11,11), c.body, mode, 3);
+    // 长耳
+    shape(()=>{ ctx.ellipse(-5,-58,4,18,0.12,0,7); }, c.body, mode, 2.6);
+    shape(()=>{ ctx.ellipse(5,-58,4,18,-0.12,0,7); }, c.body, mode, 2.6);
+    if(mode!=='shadow'){ ctx.fillStyle=c.inner; ctx.beginPath(); ctx.ellipse(-5,-58,2,13,0.12,0,7); ctx.ellipse(5,-58,2,13,-0.12,0,7); ctx.fill(); }
+    if(mode!=='shadow'){ ctx.fillStyle=INK; ctx.beginPath(); ctx.ellipse(0,-34,2.4,1.8,0,0,7); ctx.fill(); }
+    eyes(-39, 4.6, mode, blink);
+    blush(-36, 8.5, mode);
+  }
+}
+
+function drawAnimal(a, now){
+  const t = now/1000;
+  const bounce = a.tapT>0 ? Math.sin((1-a.tapT)*Math.PI)*16 : 0;
+  const breathe = 1 + 0.025*Math.sin(t*2 + a.phase);
+  ctx.save();
+  ctx.translate(a.x, 232 - bounce);
+  ctx.scale(0.92, 0.92*breathe);
+  // 硬偏移阴影
+  ctx.save(); ctx.translate(4,5); paint(a.type,'shadow',t,a.phase); ctx.restore();
+  // 彩色本体
+  paint(a.type,'color',t,a.phase);
+  ctx.restore();
+  // 标签
+  ctx.fillStyle=INK; ctx.font='900 13px PingFang SC, sans-serif'; ctx.textAlign='center';
+  ctx.fillText(a.label, a.x, 264);
+  ctx.font='800 10px PingFang SC, sans-serif'; ctx.fillStyle='#6b6358';
+  ctx.fillText(a.en, a.x, 278);
+}
+
+// ---- 飘心 / 星 ----
+function drawHeart(c,x,y,s){c.beginPath();c.moveTo(x,y+s*0.3);c.bezierCurveTo(x,y,x-s,y-s*0.4,x-s,y+s*0.1);c.bezierCurveTo(x-s,y+s*0.6,x,y+s*0.9,x,y+s*1.2);c.bezierCurveTo(x,y+s*0.9,x+s,y+s*0.6,x+s,y+s*0.1);c.bezierCurveTo(x+s,y-s*0.4,x,y,x,y+s*0.3);c.closePath();c.fill();}
+function drawStar(c,x,y,s){c.beginPath();for(let i=0;i<5;i++){const a1=-Math.PI/2+i*2*Math.PI/5,a2=a1+Math.PI/5;c.lineTo(x+Math.cos(a1)*s,y+Math.sin(a1)*s);c.lineTo(x+Math.cos(a2)*s*0.45,y+Math.sin(a2)*s*0.45);}c.closePath();c.fill();}
+
+// ---- 数据 ----
+const animals = [
+  {type:'capybara', label:'童装', en:'Capybara', x:72,  phase:0.0, tapT:0},
+  {type:'cat',      label:'裙装', en:'Cat',      x:216, phase:1.1, tapT:0},
+  {type:'dog',      label:'裤装', en:'Dog',      x:360, phase:2.2, tapT:0},
+  {type:'bear',     label:'外套', en:'Bear',     x:504, phase:3.3, tapT:0},
+  {type:'rabbit',   label:'上衣', en:'Rabbit',   x:648, phase:4.4, tapT:0},
+];
+let particles = [];
+
+canvas.addEventListener('pointerdown', e=>{
+  const rect = canvas.getBoundingClientRect();
+  const px = (e.clientX-rect.left) * (W/rect.width);
+  const py = (e.clientY-rect.top) * (H/rect.height);
+  if(py>285) return;
+  let best=null, bd=1e9;
+  animals.forEach(a=>{ const d=Math.abs(px-a.x); if(d<bd){bd=d;best=a;} });
+  if(best && bd<70){
+    best.tapT = 1;
+    for(let i=0;i<4;i++){
+      particles.push({x:best.x+(Math.random()*24-12), y:180, vy:-(1.1+Math.random()*0.7),
+        life:1, kind:i%2, dx:(Math.random()*0.6-0.3)});
+    }
+  }
+});
+
+let last = performance.now();
+function loop(now){
+  const dt = (now-last)/1000; last = now;
+  ctx.clearRect(0,0,W,H);
+  // 地面线
+  ctx.strokeStyle='rgba(22,19,15,.16)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(24,238); ctx.lineTo(W-24,238); ctx.stroke();
+  animals.forEach(a=>{
+    if(a.tapT>0) a.tapT = Math.max(0, a.tapT - dt/0.5);
+    drawAnimal(a, now);
+  });
+  particles.forEach(p=>{
+    p.y += p.vy*dt*60; p.life -= dt*0.9; p.x += p.dx;
+    ctx.save(); ctx.globalAlpha=Math.max(0,p.life);
+    if(p.kind){ ctx.fillStyle='#FF5470'; drawHeart(ctx,p.x,p.y,7); }
+    else { ctx.fillStyle='#FFD23F'; drawStar(ctx,p.x,p.y,7); }
+    ctx.restore();
+  });
+  particles = particles.filter(p=>p.life>0);
+  requestAnimationFrame(loop);
+}
+
+resize();
+// 初始触发一次呼吸位置
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

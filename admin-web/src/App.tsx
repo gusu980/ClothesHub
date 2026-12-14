@@ -14,7 +14,10 @@ import SettingsPage from './pages/settings';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
   state = { error: null as string | null };
-  static getDerivedStateFromError(err: Error) { return { error: err.message + '\n' + err.stack }; }
+  static getDerivedStateFromError(err: Error) {
+    // 仅开发环境展示错误堆栈，生产环境只展示 message
+    return { error: import.meta.env.DEV ? err.message + '\n' + err.stack : err.message };
+  }
   render() {
     if (this.state.error) {
       return <pre style={{ padding: 20, color: 'red', whiteSpace: 'pre-wrap' }}>React Error: {this.state.error}</pre>;

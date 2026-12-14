@@ -1,8 +1,10 @@
-import { View, Text, Input, Button, Textarea } from '@tarojs/components';
+import { View, Text, Input, Button, Textarea, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { addressService } from '../../services/address.service';
-import type { IAddress, ICreateAddressDTO } from '@clotheshub/shared';
+import type { IAddress, ICreateAddressDTO } from '../../types/shared';
+import clockIcon from '../../assets/icons/clock.svg';
+import locationIcon from '../../assets/icons/location.svg';
+import PageHeader from '../../components/PageHeader';
 
 const EMPTY_FORM: ICreateAddressDTO = {
   name: '',
@@ -15,7 +17,6 @@ const EMPTY_FORM: ICreateAddressDTO = {
 };
 
 export default function AddressPage() {
-  const navigate = useNavigate();
   const [addresses, setAddresses] = useState<IAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -111,19 +112,20 @@ export default function AddressPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>收货地址</Text>
-      </View>
+      <PageHeader
+        title="收货地址"
+        fallbackUrl="/pages/profile/index"
+        fallbackIsTab
+      />
 
       {addresses.length === 0 ? (
         <View className="empty">
-          <View className="icon"><Text>📍</Text></View>
+          <View className="icon"><Image src={locationIcon} className="icon-img" mode="aspectFit" /></View>
           <Text>暂无收货地址</Text>
         </View>
       ) : (
@@ -140,7 +142,7 @@ export default function AddressPage() {
               {a.isDefault !== 1 && (
                 <Text style={{ fontSize: 12, color: '#ff4d8f' }} onClick={() => handleSetDefault(a.id)}>设为默认</Text>
               )}
-              <Text style={{ fontSize: 12, color: '#1890ff' }} onClick={() => openEditModal(a)}>编辑</Text>
+              <Text style={{ fontSize: 12, color: 'var(--brand, #FF5470)' }} onClick={() => openEditModal(a)}>编辑</Text>
               <Text style={{ fontSize: 12, color: '#ff4d4f' }} onClick={() => setConfirmDelete(a.id)}>删除</Text>
             </View>
 

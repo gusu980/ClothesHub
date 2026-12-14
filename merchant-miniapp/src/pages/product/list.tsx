@@ -1,20 +1,26 @@
 import { useState, useEffect, useCallback } from 'react'
-import { View, Text, Button, Input } from '@tarojs/components'
-import { useNavigate } from 'react-router-dom'
+import { View, Text, Button, Input, Image } from '@tarojs/components'
+import Taro from '@tarojs/taro'
 import { productService } from '../../services/product.service'
-import type { IProduct, ICategory } from '@clotheshub/shared'
+import type { IProduct, ICategory } from '../../types/shared'
+import emptyBoxIcon from '../../assets/icons/empty-box.svg'
+import { getNavBarPaddingTop, getNavBarRightPadding } from '../../utils/safeArea'
+import PageHeader from '../../components/PageHeader';
 
 export default function ProductListPage() {
-  const navigate = useNavigate()
   const [keyword, setKeyword] = useState('')
-  const [statusFilter, setStatusFilter] = useState<number | ''>('')
-  const [catFilter, setCatFilter] = useState<number>(0)
+  const [statusFilter] = useState<number | ''>('')
+  const [catFilter] = useState<number>(0)
   const [categories, setCategories] = useState<ICategory[]>([])
   const [products, setProducts] = useState<IProduct[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [page, setPage] = useState(1)
+  const [page] = useState(1)
+
+  const navigateTo = (url: string) => {
+    Taro.navigateTo({ url })
+  }
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -30,9 +36,13 @@ export default function ProductListPage() {
         }),
         categories.length === 0 ? productService.getCategories() : Promise.resolve(null),
       ])
-      setProducts(productRes.data?.list || [])
-      setTotal(productRes.data?.total || 0)
-      if (catRes) setCategories(catRes.data || [])
+      const productList = productRes?.data?.list
+      setProducts(Array.isArray(productList) ? productList : [])
+      setTotal(productRes?.data?.total || 0)
+      if (catRes) {
+        const catData = catRes?.data
+        setCategories(Array.isArray(catData) ? catData : [])
+      }
     } catch (err: any) {
       setError(err.message || '加载商品失败')
     } finally {
@@ -47,54 +57,63 @@ export default function ProductListPage() {
   const toggleStatus = async (id: number, current: number) => {
     try {
       await productService.updateStatus(id, current === 1 ? 0 : 1)
+      Taro.showToast({ title: '操作成功', icon: 'success' })
       loadData()
     } catch (err: any) {
-      alert(err.message || '操作失败')
+      Taro.showToast({ title: err.message || '操作失败', icon: 'none' })
     }
   }
 
-  const topCategories = categories.filter(c => !c.parentId || c.parentId === 0)
-
   return (
-    <View>
-      <View className="page-header">
-        <Text style={{ fontSize: 18, color: '#333', marginBottom: 2, fontWeight: 'bold' }}>商品管理</Text>
-        <View style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Text style={{ fontSize: 12, color: '#999' }}>{total} 个商品</Text>
-          <Button className="btn btn-small btn-primary" onClick={() => navigate('/products/new')}>+ 新建</Button>
-        </View>
-      </View>
-      <View className="search-bar">
+    <View className="dashboard-container">
+      <PageHeader
+        title="商品管理"
+        subtitle={`共 ${total} 个商品`}
+        showBack={false}
+        extra={
+          <Text className="ph-action" onClick={() => navigateTo('/pages/product/edit')}>+ 新建</Text>
+        }
+      />
+
+      {/* 搜索栏 */}
+      <View className="search-bar" style={{ '--sbh': getNavBarPaddingTop(44), '--sbr': getNavBarRightPadding() }}>
         <Input className="input" placeholder="搜索商品名称/SKU" value={keyword} onInput={e => setKeyword(e.detail.value)} />
-        <select className="input" style={{ width: 100 }} value={catFilter} onChange={e => setCatFilter(Number(e.target.value))}>
-          <option value={0}>全部分类</option>
-          {topCategories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-      </View>
-      <View className="flex-row" style={{ marginBottom: 12 }}>
-        {[{ v: '', l: '全部' }, { v: 1, l: '在售' }, { v: 0, l: '已下架' }].map(s => (
-          <Text key={s.v} className={`tag ${statusFilter === s.v ? 'tag-blue' : 'tag-gray'}`} style={{ cursor: 'pointer' }} onClick={() => { setStatusFilter(s.v === '' ? '' : Number(s.v)); setPage(1); }}>{s.l}</Text>
-        ))}
       </View>
 
-      {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
+      {/* 错误提示 */}
+      {error && <View className="error-card mb-4"><Text>{error}</Text></View>}
 
-      {loading ? <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View> : (
-        <>
+      {/* 商品列表 */}
+      {loading ? (
+        <View className="loading-container"><Text>加载中...</Text></View>
+      ) : (
+        <View>
           {products.map(p => (
-            <View key={p.id} className="card flex-between" onClick={() => navigate(`/products/${p.id}`)}>
-              <View style={{ flex: 1 }}>
-                <View className="flex-row">
-                  <Text className="title">{p.name}</Text>
-                  <Text className={`tag ${p.status === 1 ? 'tag-green' : 'tag-gray'}`}>{p.status === 1 ? '在售' : '下架'}</Text>
+            <View key={p.id} className="card" onClick={() => navigateTo('/pages/product/detail?id=' + p.id)}>
+              <View className="flex-between" style={{ alignItems: 'flex-start' }}>
+                <View style={{ flex: 1 }}>
+                  <View className="flex-row" style={{ marginBottom: 8 }}>
+                    <Text className="list-item-title">{p.name}</Text>
+                    <Text className={`tag ${p.status === 1 ? 'tag-success' : 'tag-neutral'}`}>{p.status === 1 ? '在售' : '下架'}</Text>
+                  </View>
+                  <Text className="list-item-desc">
+                    ¥{p.price} · {p.categoryId ? `分类ID:${p.categoryId}` : ''} · 已售{p.soldCount}
+                  </Text>
                 </View>
-                <Text className="meta">¥{p.price} · 分类ID:{p.categoryId} · 已售{p.soldCount}</Text>
+                <Button className={`btn btn-sm ${p.status === 1 ? 'btn-danger' : 'btn-primary'}`} onClick={e => { e.stopPropagation(); toggleStatus(p.id, p.status); }}>
+                  {p.status === 1 ? '下架' : '上架'}
+                </Button>
               </View>
-              <Button className={`btn btn-small ${p.status === 1 ? 'btn-danger' : 'btn-primary'}`} onClick={e => { e.stopPropagation(); toggleStatus(p.id, p.status); }}>{p.status === 1 ? '下架' : '上架'}</Button>
             </View>
           ))}
-          {products.length === 0 && <View className="empty"><Text className="icon">📦</Text>暂无商品</View>}
-        </>
+          {products.length === 0 && (
+            <View className="empty-state">
+              <Image className="empty-icon" src={emptyBoxIcon} mode="aspectFit" />
+              <Text className="empty-title">暂无商品</Text>
+              <Text className="empty-desc">点击右上角按钮创建第一个商品</Text>
+            </View>
+          )}
+        </View>
       )}
     </View>
   )

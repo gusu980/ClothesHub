@@ -33,9 +33,15 @@ export class MerchantStaffService {
     if (!existing) {
       throw new BusinessError('员工不存在', 404);
     }
+    // 逐字段白名单构造更新数据，防止请求体透传注入（如 tenantId / id）
+    const data: { name?: string; phone?: string; role?: string; status?: number } = {};
+    if (body.name !== undefined) data.name = body.name;
+    if (body.phone !== undefined) data.phone = body.phone;
+    if (body.role !== undefined) data.role = body.role;
+    if (body.status !== undefined) data.status = body.status;
     return prisma.staff.update({
       where: { id },
-      data: body,
+      data,
     });
   }
 }

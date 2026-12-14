@@ -12,11 +12,20 @@ export class AdminTenantController {
   /** GET /api/admin/tenants */
   list: Koa.Middleware = async (ctx) => {
     const { page, pageSize, skip, take } = parsePagination(ctx.query);
-    const { status, keyword } = ctx.query as { status?: string; keyword?: string };
+    const { status, keyword, auditStatus } = ctx.query as {
+      status?: string;
+      keyword?: string;
+      auditStatus?: string;
+    };
 
     const where: any = {};
     if (status !== undefined && status !== '') {
-      where.status = parseInt(status as string, 10);
+      const parsed = parseInt(status as string, 10);
+      if (!Number.isNaN(parsed)) where.status = parsed;
+    }
+    if (auditStatus !== undefined && auditStatus !== '') {
+      const parsed = parseInt(auditStatus as string, 10);
+      if (!Number.isNaN(parsed)) where.auditStatus = parsed;
     }
     if (keyword) {
       where.OR = [
@@ -51,11 +60,12 @@ export class AdminTenantController {
   /** POST /api/admin/tenants/:id/reject */
   reject: Koa.Middleware = async (ctx) => {
     const { id } = ctx.params;
-    const { auditRemark } = ctx.request.body as { auditRemark?: string };
-    if (!auditRemark) {
+    const { auditRemark, remark } = ctx.request.body as { auditRemark?: string; remark?: string };
+    const reason = auditRemark ?? remark;
+    if (!reason) {
       throw new BusinessError('请填写驳回原因', 400);
     }
-    const tenant = await service.reject(id, auditRemark);
+    const tenant = await service.reject(id, reason);
     ctx.body = ok(tenant, '已驳回');
   };
 
@@ -135,9 +145,16 @@ export class AdminTenantController {
     if (!existing) {
       throw new BusinessError('供应商不存在', 404);
     }
+    // 逐字段白名单构造更新数据，防止请求体透传注入（如 tenantId / id）
+    const data: { name?: string; contactName?: string; contactPhone?: string; address?: string; status?: number } = {};
+    if (body.name !== undefined) data.name = body.name;
+    if (body.contactName !== undefined) data.contactName = body.contactName;
+    if (body.contactPhone !== undefined) data.contactPhone = body.contactPhone;
+    if (body.address !== undefined) data.address = body.address;
+    if (body.status !== undefined) data.status = body.status;
     const supplier = await prisma.supplier.update({
       where: { id: parseInt(supplierId, 10) },
-      data: body,
+      data,
     });
     ctx.body = ok(supplier, '供应商更新成功');
   };

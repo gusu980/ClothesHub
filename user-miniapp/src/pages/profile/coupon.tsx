@@ -1,11 +1,12 @@
-import { View, Text, Button } from '@tarojs/components';
+import { View, Text, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { couponService } from '../../services/coupon.service';
-import type { IUserCoupon } from '@clotheshub/shared';
+import type { IUserCoupon } from '../../types/shared';
+import clockIcon from '../../assets/icons/clock.svg';
+import ticketIcon from '../../assets/icons/ticket.svg';
+import PageHeader from '../../components/PageHeader';
 
 export default function CouponPage() {
-  const navigate = useNavigate();
   const [coupons, setCoupons] = useState<IUserCoupon[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -37,17 +38,18 @@ export default function CouponPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>优惠券</Text>
-      </View>
+      <PageHeader
+        title="优惠券"
+        fallbackUrl="/pages/profile/index"
+        fallbackIsTab
+      />
       {coupons.length === 0 ? (
-        <View className="empty"><View className="icon"><Text>🎫</Text></View><Text>暂无优惠券</Text></View>
+        <View className="empty"><View className="icon"><Image src={ticketIcon} className="icon-img" mode="aspectFit" /></View><Text>暂无优惠券</Text></View>
       ) : (
         coupons.map(c => (
           <View key={c.id} className="card">

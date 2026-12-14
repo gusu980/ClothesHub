@@ -1,25 +1,24 @@
-import api from './api';
+import { request } from './api';
 import type {
-  IApiResponse,
   IAdminLoginPayload,
   IAdminLoginResult,
   IAdminDashboard,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const adminService = {
   /** 管理员登录 */
   login: (data: IAdminLoginPayload) =>
-    api.post<any, IApiResponse<IAdminLoginResult>>('/auth/login', data),
+    request<IAdminLoginResult>({ method: 'post', url: '/auth/login', data }),
 
   /** 获取管理员看板数据 */
   getDashboard: () =>
-    api.get<any, IApiResponse<IAdminDashboard>>('/dashboard'),
+    request<IAdminDashboard>({ method: 'get', url: '/dashboard' }),
 
   /** 获取当前管理员信息 */
   getProfile: () =>
-    api.get<any, IApiResponse<IAdminLoginResult>>('/auth/profile'),
+    request<IAdminLoginResult>({ method: 'get', url: '/auth/profile' }),
 
   /** 修改密码 */
   changePassword: (data: { oldPassword: string; newPassword: string }) =>
-    api.post<any, IApiResponse<null>>('/auth/change-password', data),
+    request<null>({ method: 'post', url: '/auth/change-password', data }),
 };

@@ -1,4 +1,7 @@
 import { prisma } from '../../config';
+import { UserCategoryService } from './category.service';
+
+const categoryService = new UserCategoryService();
 
 /** 用户-商品服务 */
 export class UserProductService {
@@ -10,7 +13,12 @@ export class UserProductService {
   ) {
     const where: any = { status: 1 };
     if (filter.categoryId) {
-      where.categoryId = parseInt(filter.categoryId, 10);
+      const categoryId = parseInt(filter.categoryId, 10);
+      if (!Number.isNaN(categoryId)) {
+        // 一级分类时同时包含其子分类的商品（点「女装」应看到裙装/裤装/上装/外套）
+        const ids = await categoryService.descendantIds(categoryId);
+        where.categoryId = { in: ids };
+      }
     }
     if (filter.tenantId) {
       where.tenantId = filter.tenantId;

@@ -1,33 +1,12 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Table, Card, Input, Select, Button, Tag, Space, Popconfirm, message } from 'antd';
 import { SearchOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { tenantService } from '../../services/tenant.service';
-import type { ITenant } from '@clotheshub/shared';
-
-/** 租户状态映射 */
-const TenantStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '正常', color: 'success' },
-  2: { label: '已禁用', color: 'error' },
-  3: { label: '到期冻结', color: 'warning' },
-  4: { label: '已注销', color: 'default' },
-};
-
-/** 审核状态映射 */
-const AuditStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '已通过', color: 'success' },
-  2: { label: '已驳回', color: 'error' },
-};
-
-const PlanMap: Record<string, { label: string; color: string }> = {
-  trial: { label: '试用版', color: 'blue' },
-  free: { label: '免费版', color: 'green' },
-  standard: { label: '标准版', color: 'purple' },
-  premium: { label: '高级版', color: 'gold' },
-};
+import { getErrorMessage } from '../../services/apiError';
+import { TenantStatusMap, AuditStatusMap, PlanMap } from '../../constants/statusMaps';
+import type { ITenant } from '../../types/shared';
 
 export default function TenantListPage() {
   const navigate = useNavigate();
@@ -39,35 +18,63 @@ export default function TenantListPage() {
   const [statusFilter, setStatusFilter] = useState<number | ''>('');
   const [keyword, setKeyword] = useState('');
 
-  const fetchData = useCallback(async () => {
+  // keyword 用 ref 保存，避免每次输入都触发 fetchData 导致请求风暴
+  const keywordRef = useRef(keyword);
+  // 请求序号：防止旧响应覆盖新结果（竞态）
+  const requestIdRef = useRef(0);
+  // mounted flag：组件卸载后不再 setState
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const fetchData = useCallback(async (searchKeyword?: string) => {
+    // 传入新关键词时（搜索/回车触发）更新 ref；否则沿用当前值
+    if (searchKeyword !== undefined) keywordRef.current = searchKeyword;
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     try {
       const res = await tenantService.getList({
         status: statusFilter !== '' ? statusFilter : undefined,
-        keyword: keyword || undefined,
+        keyword: keywordRef.current || undefined,
         page,
         pageSize,
       });
+      if (requestId !== requestIdRef.current || !mountedRef.current) return;
       setData(res.data?.list || []);
       setTotal(res.data?.total || 0);
-    } catch (err: any) {
-      message.error(err.message || '加载商家列表失败');
+    } catch (err) {
+      if (requestId !== requestIdRef.current || !mountedRef.current) return;
+      message.error(getErrorMessage(err, '加载商家列表失败'));
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current && mountedRef.current) setLoading(false);
     }
-  }, [statusFilter, keyword, page, pageSize]);
+  }, [statusFilter, page, pageSize]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  /** 搜索：仅在确认搜索时更新 keyword ref 并重新请求 */
+  const handleSearch = (value: string) => {
+    keywordRef.current = value;
+    // 页码由状态变化触发 fetchData（携带最新 keywordRef）
+    if (page === 1) {
+      fetchData(value);
+    } else {
+      setPage(1);
+    }
+  };
 
   const handleDisable = async (id: string) => {
     try {
       await tenantService.updateStatus(id, { status: 2 });
       message.success('已禁用该商家');
       fetchData();
-    } catch (err: any) {
-      message.error(err.message || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 
@@ -76,8 +83,8 @@ export default function TenantListPage() {
       await tenantService.updateStatus(id, { status: 1 });
       message.success('已启用该商家');
       fetchData();
-    } catch (err: any) {
-      message.error(err.message || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 
@@ -210,12 +217,9 @@ export default function TenantListPage() {
             prefix={<SearchOutlined />}
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            onSearch={() => {
-              setPage(1);
-              fetchData();
-            }}
+            onSearch={handleSearch}
           />
-          <Button icon={<ReloadOutlined />} onClick={fetchData}>
+          <Button icon={<ReloadOutlined />} onClick={() => fetchData()}>
             刷新
           </Button>
         </Space>

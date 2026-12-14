@@ -1,0 +1,84 @@
+/* ===== 搜索页样式 ===== */
+
+/* 搜索输入框（去除默认边框） */
+.search-input {
+  border: none;
+  background: transparent;
+  width: 100%;
+}
+
+/* 区块标题行 */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 'var(--space-3)';
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: '8PX';
+  font-size: '15PX';
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.section-action {
+  font-size: '13PX';
+  color: #999;
+}
+
+/* 标签列表 */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: '12PX';
+}
+
+/* 历史标签 */
+.history-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: '8PX 14PX';
+  padding-right: '30PX';
+  background: #FFFFFF;
+  border-radius: '16PX';
+  border: 1PX solid #EDEDED;
+}
+
+.tag-text {
+  font-size: '13PX';
+  color: #444;
+  line-height: 1.4;
+}
+
+.tag-close {
+  position: absolute;
+  right: '6PX';
+  top: 50%;
+  transform: translateY(-50%);
+  width: '18PX';
+  height: '18PX';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.5;
+}
+
+/* 热门标签 */
+.hot-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8PX 16PX;
+  background: var(--brand-3);
+  border: var(--border-neo-sm);
+  border-radius: 16PX;
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.hot-text {
+  color: var(--ink);
+  font-weight: 700;
+}

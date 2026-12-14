@@ -6,22 +6,22 @@ import type {
   IStockInDTO,
   IStockOutDTO,
   IStockLogQuery,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const inventoryService = {
   /** 获取库存流水列表 */
   getLogs: (params?: IStockLogQuery) =>
-    api.get<any, IPaginatedResponse<IStockLog>>('/inventory/logs', { params }),
+    api.get<IPaginatedResponse<IStockLog>>('/inventory/logs', { params }),
 
   /** 入库 */
   stockIn: (data: IStockInDTO) =>
-    api.post<any, IApiResponse<IStockLog>>('/inventory/stock-in', data),
+    api.post<IApiResponse<IStockLog>>('/inventory/stock-in', data),
 
   /** 出库 */
   stockOut: (data: IStockOutDTO) =>
-    api.post<any, IApiResponse<IStockLog>>('/inventory/stock-out', data),
+    api.post<IApiResponse<IStockLog>>('/inventory/stock-out', data),
 
   /** 获取库存概览（各 SKU 当前库存） */
   getStockOverview: () =>
-    api.get<any, IApiResponse<unknown[]>>('/inventory/overview'),
+    api.get<IApiResponse<unknown[]>>('/inventory/overview'),
 };

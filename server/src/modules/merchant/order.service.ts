@@ -81,7 +81,25 @@ export class MerchantOrderService {
     }
 
     return prisma.$transaction(async (tx) => {
-      // 恢复库存
+      // 原子状态迁移：仅当订单仍处于 refunding 时才置为 refunded，防并发重复审批
+      const transitioned = await tx.order.updateMany({
+        where: { id, tenantId, status: 'refunding' },
+        data: { status: 'refunded' },
+      });
+      if (transitioned.count === 0) {
+        throw new BusinessError('订单状态已变更，请刷新后重试', 400);
+      }
+
+      // 更新退款记录状态（条件更新，防重复审批）
+      const refundUpdated = await tx.refund.updateMany({
+        where: { id: order.refund!.id, status: 'pending' },
+        data: { status: 'approved' },
+      });
+      if (refundUpdated.count === 0) {
+        throw new BusinessError('退款记录已处理，请刷新后重试', 400);
+      }
+
+      // 恢复库存（与状态更新同一事务，抛错时一并回滚）
       for (const item of order.items) {
         await tx.productSku.update({
           where: { id: item.skuId },
@@ -90,24 +108,8 @@ export class MerchantOrderService {
             version: { increment: 1 },
           },
         });
-      }
 
-      // 如果是 POS 订单关联的退款，POS 库存恢复已在 POS 退款流程中处理，此处无需重复操作
-
-      // 更新订单状态为 refunded
-      await tx.order.update({
-        where: { id },
-        data: { status: 'refunded' },
-      });
-
-      // 更新退款记录状态
-      await tx.refund.update({
-        where: { id: order.refund!.id },
-        data: { status: 'approved' },
-      });
-
-      // 记录退货流水
-      for (const item of order.items) {
+        // 记录退货流水
         await tx.stockLog.create({
           data: {
             tenantId,
@@ -119,6 +121,8 @@ export class MerchantOrderService {
           },
         });
       }
+
+      // 如果是 POS 订单关联的退款，POS 库存恢复已在 POS 退款流程中处理，此处无需重复操作
 
       return { orderId: id, status: 'refunded' };
     });

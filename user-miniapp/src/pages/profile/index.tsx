@@ -1,51 +1,79 @@
-import { View, Text, Button } from '@tarojs/components';
-import { useNavigate } from 'react-router-dom';
+import { View, Text, Button, Image } from '@tarojs/components';
+import Taro from '@tarojs/taro';
 import { useUserStore } from '../../store/userStore';
+import avatarIcon from '../../assets/icons/avatar.svg';
+import PageHeader from '../../components/PageHeader';
 
 const menus = [
-  { label: '我的订单', icon: '📋', path: '/orders' },
-  { label: '优惠券', icon: '🎫', path: '/profile/coupons' },
-  { label: '我的收藏', icon: '❤️', path: '/profile/favorites' },
-  { label: '浏览足迹', icon: '👣', path: '/profile/history' },
-  { label: '收货地址', icon: '📍', path: '/profile/address' },
-  { label: '联系客服', icon: '💬', path: '' },
-  { label: '在线试衣', icon: '✨', path: '/tryon' },
+  { label: '我的订单', color: '#FF5470', path: '/pages/order/list' },
+  { label: '优惠券', color: '#FFD23F', path: '/pages/profile/coupon' },
+  { label: '我的收藏', color: '#FF4D6D', path: '/pages/profile/favorites' },
+  { label: '浏览足迹', color: '#25D0A0', path: '/pages/profile/history' },
+  { label: '收货地址', color: '#3DA5FF', path: '/pages/profile/address' },
+  { label: '联系客服', color: '#A66BFF', path: '' },
+  { label: '在线试衣', color: '#FF8A3D', path: '/pages/tryon/entry' },
 ];
 
+const TAB_PATHS = ['/pages/home/index', '/pages/product/list', '/pages/cart/index', '/pages/profile/index'];
+
 export default function ProfilePage() {
-  const navigate = useNavigate();
   const { user, logout } = useUserStore();
 
+  const handleNavigate = (path: string) => {
+    if (!path) return;
+    if (TAB_PATHS.includes(path)) {
+      Taro.switchTab({ url: path });
+    } else {
+      Taro.navigateTo({ url: path });
+    }
+  };
+
   return (
-    <View>
-      <View className="page-header"><Text style={{ fontSize: 18, color: '#333', fontWeight: 700 }}>我的</Text></View>
-      <View className="card" style={{ textAlign: 'center', padding: 20 }}>
-        <View style={{ width: 64, height: 64, borderRadius: '50%', background: 'linear-gradient(135deg,#ff4d8f,#ff8a65)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 28, margin: '0 auto 8px' }}>
-          <Text>👤</Text>
+    <View className="page profile-page">
+      <PageHeader title="我的" showBack={false} />
+
+      {/* User info card */}
+      <View className="card profile-card">
+        <View className="profile-avatar">
+          <Image className="profile-avatar-img" src={avatarIcon} mode="aspectFit" />
         </View>
-        <View style={{ fontSize: 16, fontWeight: 600 }}><Text>{user?.nickname || '用户'}</Text></View>
-        <View style={{ fontSize: 12, color: '#999' }}><Text>{user?.phone || ''}</Text></View>
+        <Text className="profile-name">{user?.nickname || '用户'}</Text>
+        <Text className="profile-phone">{user?.phone || ''}</Text>
       </View>
 
-      <View className="card">
-        {menus.map(m => (
+      {/* Menu list */}
+      <View className="card profile-menu">
+        {menus.map((m, i) => (
           <View
             key={m.label}
-            className="flex-between"
-            style={{ padding: '12px 0', borderBottom: '1px solid #f5f5f5' }}
-            onClick={() => { if (m.path) navigate(m.path); }}
+            className="profile-menu-item"
+            style={{ borderBottom: i < menus.length - 1 ? '1px solid var(--color-border-subtle)' : 'none' }}
+            onClick={() => handleNavigate(m.path)}
           >
-            <View className="flex-row">
-              <Text style={{ fontSize: 18 }}>{m.icon}</Text>
-              <Text style={{ fontSize: 14 }}>{m.label}</Text>
+            <View className="flex-row" style={{ gap: 14, alignItems: 'center' }}>
+              <View className="profile-menu-icon" style={{ background: m.color }} />
+              <Text style={{ fontSize: 16, color: 'var(--color-text)' }}>{m.label}</Text>
             </View>
-            <Text style={{ color: '#ccc' }}>›</Text>
+            <Text style={{ color: 'var(--color-text-muted)', fontSize: 18 }}>›</Text>
           </View>
         ))}
       </View>
 
-      <Button className="btn btn-outline" style={{ width: 'calc(100% - 24px)', margin: '0 12px', color: '#ff4d4f', borderColor: '#ff4d4f' }} onClick={() => { logout(); window.location.reload(); }}>退出登录</Button>
-      <Text style={{ textAlign: 'center', fontSize: 10, color: '#ccc', marginTop: 16 }}>ClothesHub 用户端 v1.0</Text>
+      {/* Logout */}
+      <View style={{ margin: 'var(--space-4) var(--space-4) 0' }}>
+        <Button
+          className="btn btn-danger btn-block"
+          onClick={() => { logout(); Taro.reLaunch({ url: '/pages/login/index' }); }}
+        >
+          退出登录
+        </Button>
+      </View>
+
+      <Text style={{ textAlign: 'center', fontSize: 12, color: 'var(--color-text-muted)', marginTop: 20, display: 'block' }}>
+        ClothesHub v1.0
+      </Text>
+
+      <View style={{ height: 20 }} />
     </View>
   );
 }

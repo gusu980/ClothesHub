@@ -1,11 +1,14 @@
-import { View, Text, Button } from '@tarojs/components';
+import { View, Text, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Taro from '@tarojs/taro';
 import { favoriteService } from '../../services/favorite.service';
-import type { IFavorite } from '@clotheshub/shared';
+import type { IFavorite } from '../../types/shared';
+import clockIcon from '../../assets/icons/clock.svg';
+import heartIcon from '../../assets/icons/heart.svg';
+import boxIcon from '../../assets/icons/box.svg';
+import PageHeader from '../../components/PageHeader';
 
 export default function FavoritesPage() {
-  const navigate = useNavigate();
   const [favorites, setFavorites] = useState<IFavorite[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -13,7 +16,9 @@ export default function FavoritesPage() {
     const fetchFavorites = async () => {
       try {
         const res = await favoriteService.getList();
-        setFavorites(res.data || []);
+        // 兼容两种返回格式：直接数组 或 分页对象 { list: [...] }
+        const data = res.data as any;
+        setFavorites(Array.isArray(data) ? data : (data?.list || []));
       } catch {
         setFavorites([]);
       } finally {
@@ -24,22 +29,23 @@ export default function FavoritesPage() {
   }, []);
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>我的收藏</Text>
-      </View>
+      <PageHeader
+        title="我的收藏"
+        fallbackUrl="/pages/profile/index"
+        fallbackIsTab
+      />
       {favorites.length === 0 ? (
-        <View className="empty"><View className="icon"><Text>❤️</Text></View><Text>暂无收藏</Text></View>
+        <View className="empty"><View className="icon"><Image src={heartIcon} className="icon-img" mode="aspectFit" /></View><Text>暂无收藏</Text></View>
       ) : (
         favorites.map(f => (
-          <View key={f.id} className="card flex-row" onClick={() => navigate(`/products/${f.productId}`)}>
-            <View style={{ width: 80, height: 80, background: '#f0f0f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 30 }}>
-              <Text>👗</Text>
+          <View key={f.id} className="card flex-row" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + f.productId })}>
+            <View style={{ width: 80, height: 80, background: '#f0f0f0', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Image src={boxIcon} style={{ width: 40, height: 40 }} mode="aspectFit" />
             </View>
             <View style={{ flex: 1 }}>
               <View style={{ fontSize: 13, fontWeight: 500 }}><Text>商品 #{f.productId}</Text></View>

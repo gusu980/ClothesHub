@@ -1,118 +1,478 @@
-import { View, Text, Button } from '@tarojs/components';
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { getProduct, getTryonCredits, watchAdForCredit, useTryonCredit } from '../../mock/data';
+import { View, Text, Button, Image, Input } from '@tarojs/components';
+import { useState, useEffect, useCallback } from 'react';
+import Taro from '@tarojs/taro';
+import { tryonService } from '../../services/tryon.service';
+import { productService } from '../../services/product.service';
+import { showRewardedAd } from '../../utils/ad';
+import { pickAndUpload } from '../../utils/upload';
+import { resolveImageUrl } from '../../utils/image';
+import type { IProduct } from '../../types/shared';
+import searchIcon from '../../assets/icons/search.svg';
+import sparkleIcon from '../../assets/icons/sparkle.svg';
+import videoIcon from '../../assets/icons/video.svg';
+import modelIcon from '../../assets/icons/model.svg';
+import cameraIcon from '../../assets/icons/camera.svg';
+import wandIcon from '../../assets/icons/wand.svg';
+import PageHeader from '../../components/PageHeader';
+
+/**
+ * 在线试衣入口页
+ *
+ * 两种进入模式：
+ *   A. 不带 productId（从"我的-在线试衣"入口进入）→ 显示商品选择网格
+ *   B. 带 productId（从商品详情"在线试衣"按钮进入）→ 直接进入试衣流程
+ *
+ * 内部通过 productId state 切换：选完商品后 setProductId 触发重渲染，无需 navigateTo
+ *
+ * 数据来源：全部走真实 API（tryonService / product.service），
+ * 在线试衣 AI 服务尚未接入三方模型（见 docs/feasibility-ad-tryon.html），
+ * generate 会返回 503，此处已做降级提示且不扣额度。
+ */
 
 export default function TryonEntryPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const productId = Number(searchParams.get('productId')) || 0;
-  const [credits, setCredits] = useState(getTryonCredits());
-  const [step, setStep] = useState(0);
+  const router = Taro.useRouter();
+  const initialProductId = Number(router.params.productId) || 0;
+
+  const [productId, setProductId] = useState<number>(initialProductId);
+  const [credits, setCredits] = useState(0);
+  const [adRemaining, setAdRemaining] = useState(0);
+  const [product, setProduct] = useState<IProduct | null>(null);
+  const [step, setStep] = useState(0); // 0:选模特 1:生成中 2:结果
   const [modelType, setModelType] = useState('preset');
+  const [modelImage, setModelImage] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [resultReady, setResultReady] = useState(false);
 
-  const product = productId ? getProduct(productId) : null;
+  /** 拉取试衣额度 */
+  const loadCredits = useCallback(async () => {
+    try {
+      const res = await tryonService.getCredits();
+      setCredits(res.data?.credits ?? 0);
+      setAdRemaining(res.data?.adRemaining ?? 0);
+    } catch {
+      // 未登录时静默处理，页面仍可浏览
+    }
+  }, []);
 
-  if (!product && productId) {
+  /** 拉取商品详情（仅试衣支持的商品） */
+  useEffect(() => {
+    if (!productId) {
+      setProduct(null);
+      return;
+    }
+    let cancelled = false;
+    const fetchProduct = async () => {
+      try {
+        const res = await productService.getDetail(productId);
+        if (!cancelled) setProduct(res.data as IProduct);
+      } catch {
+        if (!cancelled) setProduct(null);
+      }
+    };
+    fetchProduct();
+    return () => {
+      cancelled = true;
+    };
+  }, [productId]);
+
+  useEffect(() => {
+    loadCredits();
+  }, [loadCredits]);
+
+  /**
+   * 看广告领次数
+   * 必须真实看完激励视频才发放（服务端另有每日频次上限兜底）
+   */
+  const handleWatchAd = useCallback(async () => {
+    if (adRemaining <= 0) {
+      Taro.showToast({ title: '今日领取次数已用完', icon: 'none' });
+      return;
+    }
+    const res = await showRewardedAd();
+    if (!res.completed) {
+      Taro.showToast({ title: '未看完广告，本次不发放次数', icon: 'none' });
+      return;
+    }
+    try {
+      const r = await tryonService.watchAd();
+      setCredits(r.data?.credits ?? 0);
+      setAdRemaining(r.data?.adRemaining ?? 0);
+      Taro.showToast({ title: res.mocked ? '开发模式：已发放1次' : '获得1次试衣机会', icon: 'none' });
+    } catch (err: any) {
+      Taro.showToast({ title: err?.message || '领取失败', icon: 'none' });
+    }
+  }, [adRemaining]);
+
+  /**
+   * 选择并上传本人照片（在线试衣的模特图）
+   * 真实调用 chooseMedia + uploadFile，不再是只切选中态的假交互
+   */
+  const handlePickModel = useCallback(async () => {
+    if (uploading) return;
+    setUploading(true);
+    try {
+      const url = await pickAndUpload();
+      setModelImage(url);
+      setModelType('upload');
+      Taro.showToast({ title: '照片已上传', icon: 'none' });
+    } catch (err: any) {
+      // 用户取消选择时 chooseMedia 会 reject，无需打扰
+      const msg = err?.errMsg || err?.message || '';
+      if (!msg.includes('cancel')) {
+        Taro.showToast({ title: msg || '上传失败，请重试', icon: 'none' });
+      }
+    } finally {
+      setUploading(false);
+    }
+  }, [uploading]);
+
+  /* ─── 模式 A：无 productId → 商品选择入口 ─── */
+  if (!productId) {
     return (
-      <View className="empty">
-        <View className="icon"><Text>🔍</Text></View>
-        <Text>请先选择商品</Text>
-        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => navigate('/home')}>返回</Button>
+      <ProductPicker
+        credits={credits}
+        adRemaining={adRemaining}
+        onWatchAd={handleWatchAd}
+        onPick={(id) => setProductId(id)}
+      />
+    );
+  }
+
+  /* ─── 模式 B：productId 存在但商品不存在（URL 错误） ─── */
+  if (!product) {
+    return (
+      <View>
+        <PageHeader title="在线试衣" icon={sparkleIcon} fallbackUrl="/pages/home/index" fallbackIsTab />
+        <View className="empty">
+          <View className="icon"><Image src={searchIcon} className="icon-img" mode="aspectFit" /></View>
+          <Text>商品不存在</Text>
+          <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => setProductId(0)}>重新选择</Button>
+        </View>
       </View>
     );
   }
 
+  /* ─── 模式 C：试衣主流程 ─── */
+  const handlePrimary = async () => {
+    if (step === 0 && credits > 0) {
+      setStep(1);
+      // 调用后端试衣接口；未接入三方 AI 时返回 503，此处降级提示且不扣额度
+      try {
+        const res = await tryonService.generate({
+          productId,
+          userImage: modelType === 'upload' ? modelImage : undefined,
+        });
+        if (res?.data) {
+          setStep(2);
+          setResultReady(true);
+        }
+      } catch (err: any) {
+        setStep(0);
+        Taro.showToast({ title: err?.message || '试衣服务暂不可用', icon: 'none' });
+        loadCredits();
+      }
+    }
+  };
+
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>✨ 在线试衣</Text>
+      <PageHeader title="在线试衣" icon={sparkleIcon} fallbackUrl="/pages/home/index" fallbackIsTab />
+
+      {/* 商品标签（可点返回重选） */}
+      <View className="card flex-between" style={{ marginTop: 8 }}>
+        <View className="flex-row" style={{ alignItems: 'center', flex: 1 }}>
+          <View style={{ width: 48, height: 48, marginRight: 8, background: '#f8f0ff', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Image src={sparkleIcon} style={{ width: 24, height: 24 }} mode="aspectFit" />
+          </View>
+          <View style={{ flex: 1, overflow: 'hidden' }}>
+            <Text style={{ fontSize: 13, fontWeight: 600 }} numberOfLines={1}>{product.name}</Text>
+            <Text style={{ fontSize: 12, color: '#999' }}>¥{product.price}</Text>
+          </View>
+        </View>
+        <View className="ph-btn" onClick={() => setProductId(0)} hoverStayTime={80} style={{ padding: '6px 10px' }}>
+          <Text style={{ fontSize: 12, color: '#FF5470' }}>重选</Text>
+        </View>
       </View>
 
-      <View className="card" style={{ textAlign: 'center', padding: 20 }}>
-        <View style={{ fontSize: 48, marginBottom: 8 }}><Text>✨</Text></View>
-        <View style={{ fontSize: 14, color: '#666', marginBottom: 12 }}><Text>剩余试衣次数</Text></View>
-        <View style={{ fontSize: 36, fontWeight: 700, color: '#ff4d8f' }}><Text>{credits}</Text></View>
-        {credits === 0 && <Button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => { setCredits(watchAdForCredit()); }}>📺 看广告免费解锁1次</Button>}
+      {/* 试衣次数 */}
+      <View className="card" style={{ textAlign: 'center', padding: 16 }}>
+        <View className="flex-row" style={{ alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+          <View style={{ marginRight: 4 }}>
+            <Image src={sparkleIcon} style={{ width: 16, height: 16 }} mode="aspectFit" />
+          </View>
+          <Text style={{ fontSize: 13, color: '#666' }}>剩余试衣次数</Text>
+        </View>
+        <Text style={{ fontSize: 32, fontWeight: 700, color: '#FF5470' }}>{credits}</Text>
+        {credits === 0 && (
+          <Button className="btn btn-primary" style={{ marginTop: 8 }} onClick={handleWatchAd}>
+            <Image src={videoIcon} className="icon-inline" mode="aspectFit" />
+            {adRemaining > 0 ? '看广告免费解锁1次' : '今日领取次数已用完'}
+          </Button>
+        )}
       </View>
 
+      {/* Step 1：选模特 */}
       {step === 0 && credits > 0 && (
         <View className="card">
-          <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>Step 1: 选择试穿商品</Text>
-          {product ? (
-            <View className="flex-between" style={{ padding: 8, background: '#f8f0ff', borderRadius: 8 }}>
-              <View>
-                <View style={{ fontSize: 13 }}><Text>{product.name}</Text></View>
-                <View style={{ fontSize: 11, color: '#999' }}><Text>¥{product.price}</Text></View>
-              </View>
-              <Text className="tag tag-pink">已选</Text>
+          <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>选择模特类型</Text>
+          <View className="flex-row">
+            <View
+              onClick={() => setModelType('preset')}
+              style={{ flex: 1, marginRight: 6, padding: 16, textAlign: 'center', borderRadius: 12, background: modelType === 'preset' ? '#FFF0F3' : '#FAFAFA', border: modelType === 'preset' ? '2px solid #FF5470' : '2px solid transparent' }}
+            >
+              <Image src={modelIcon} style={{ width: 48, height: 48 }} mode="aspectFit" />
+              <Text style={{ fontSize: 13, marginTop: 6, fontWeight: modelType === 'preset' ? 600 : 400 }}>预设模特</Text>
+              <Text style={{ fontSize: 11, color: '#999' }}>多身材多肤色</Text>
             </View>
-          ) : <Text style={{ fontSize: 12, color: '#999' }}>请从商品详情页进入试衣</Text>}
+            <View
+              onClick={handlePickModel}
+              style={{ flex: 1, marginLeft: 6, padding: 16, textAlign: 'center', borderRadius: 12, background: modelType === 'upload' ? '#FFF0F3' : '#FAFAFA', border: modelType === 'upload' ? '2px solid #FF5470' : '2px solid transparent' }}
+            >
+              {modelImage ? (
+                <Image src={resolveImageUrl(modelImage)} style={{ width: 48, height: 48, borderRadius: 8 }} mode="aspectFill" />
+              ) : (
+                <Image src={cameraIcon} style={{ width: 48, height: 48 }} mode="aspectFit" />
+              )}
+              <Text style={{ fontSize: 13, marginTop: 6, fontWeight: modelType === 'upload' ? 600 : 400 }}>上传照片</Text>
+              <Text style={{ fontSize: 11, color: '#999' }}>{modelImage ? '已上传，可重新选择' : '本人上身效果'}</Text>
+            </View>
+          </View>
+
+          {/* 隐私提示：人像仅用于本次试衣 */}
+          {modelType === 'upload' && (
+            <Text style={{ fontSize: 11, color: '#9A8C7E', marginTop: 10, display: 'block', textAlign: 'center' }}>
+              照片仅用于本次试衣生成，不作他用
+            </Text>
+          )}
         </View>
       )}
 
+      {/* Step 2：生成中 */}
       {step === 1 && (
-        <View className="card">
-          <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>Step 2: 选择模特</Text>
-          <View className="flex-row" style={{ gap: 12 }}>
-            <View onClick={() => setModelType('preset')} style={{ flex: 1, padding: 16, textAlign: 'center', borderRadius: 8, border: modelType === 'preset' ? '2px solid #ff4d8f' : '2px solid #eee' }}>
-              <View style={{ fontSize: 40 }}><Text>👩</Text></View>
-              <View style={{ fontSize: 12, marginTop: 4 }}><Text>预设模特</Text></View>
-            </View>
-            <View onClick={() => setModelType('upload')} style={{ flex: 1, padding: 16, textAlign: 'center', borderRadius: 8, border: modelType === 'upload' ? '2px solid #ff4d8f' : '2px solid #eee' }}>
-              <View style={{ fontSize: 40 }}><Text>📷</Text></View>
-              <View style={{ fontSize: 12, marginTop: 4 }}><Text>上传照片</Text></View>
-            </View>
-          </View>
-        </View>
-      )}
-
-      {step === 2 && !resultReady && (
         <View className="card" style={{ textAlign: 'center', padding: 30 }}>
-          <View style={{ fontSize: 48 }}><Text>🪄</Text></View>
-          <Text style={{ fontSize: 14, color: '#666', marginTop: 12 }}>AI 正在为您生成试衣效果...</Text>
+          <Image src={wandIcon} style={{ width: 56, height: 56 }} mode="aspectFit" />
+          <Text style={{ fontSize: 14, color: '#666', marginTop: 12, display: 'block' }}>AI 正在为您生成试衣效果...</Text>
+          <Text style={{ fontSize: 12, color: '#999', marginTop: 4, display: 'block' }}>通常需要 2-3 秒</Text>
           <View style={{ marginTop: 16, width: '100%', height: 4, background: '#f0f0f0', borderRadius: 2, overflow: 'hidden' }}>
-            <View style={{ width: '60%', height: '100%', background: 'linear-gradient(90deg,#ff4d8f,#ff8a65)', borderRadius: 2 }} />
+            <View style={{ width: '60%', height: '100%', background: '#FF5470', borderRadius: 2 }} />
           </View>
         </View>
       )}
 
+      {/* Step 3：试衣结果 */}
       {step === 2 && resultReady && (
         <View className="card" style={{ textAlign: 'center' }}>
-          <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>试衣效果</Text>
-          <View style={{ width: '100%', height: 400, background: 'linear-gradient(135deg,#f5f0ff,#fff0f5)', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 80 }}>
-            <Text>👗✨</Text>
+          <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700, display: 'block' }}>✨ 试衣效果</Text>
+          <View style={{ width: '100%', height: 420, background: '#FBF6EC', borderRadius: 12, border: '3px solid #16130F', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
+            <Image src={modelIcon} style={{ width: 120, height: 120 }} mode="aspectFit" />
+            <Text style={{ fontSize: 12, color: '#999', marginTop: 8 }}>{product.name} · 模拟效果</Text>
+            <Text style={{ fontSize: 11, color: '#bbb', marginTop: 4 }}>（实际效果由 AI 生成）</Text>
           </View>
           <View className="flex-row" style={{ marginTop: 12 }}>
-            <Button className="btn btn-outline" style={{ flex: 1 }} onClick={() => navigate(`/products/${product?.id}`)}>立即购买</Button>
-            <Button className="btn btn-primary" style={{ flex: 1 }}>分享效果</Button>
+            <Button className="btn btn-outline" style={{ flex: 1, marginRight: 6 }} onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + product.id })}>立即购买</Button>
+            <Button className="btn btn-primary" style={{ flex: 1, marginLeft: 6 }} onClick={() => Taro.showToast({ title: '分享功能开发中', icon: 'none' })}>分享效果</Button>
           </View>
+          <Button className="btn btn-ghost" style={{ marginTop: 4 }} onClick={() => { setStep(0); setResultReady(false); }}>再试一次</Button>
         </View>
       )}
 
+      {/* 主操作按钮 */}
       {step < 2 && (
         <View style={{ padding: '0 12px' }}>
-          <Button className="btn btn-primary" onClick={() => {
-            if (step === 0 && product && credits > 0) { setStep(1); }
-            else if (step === 1) { useTryonCredit(); setStep(2); setCredits(getTryonCredits()); setTimeout(() => setResultReady(true), 2000); }
-          }} disabled={credits <= 0 || !product}>
-            {step === 0 ? '下一步：选择模特' : step === 1 ? '开始试衣（消耗1次）' : '处理中...'}
+          <Button
+            className="btn btn-primary"
+            disabled={credits <= 0}
+            onClick={handlePrimary}
+          >
+            {step === 0 ? (credits <= 0 ? '次数不足' : '开始试衣（消耗1次）') : '处理中...'}
           </Button>
         </View>
       )}
 
+      {/* 获取更多次数 */}
       <View className="card" style={{ marginTop: 12 }}>
-        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>获取更多试衣次数</Text>
+        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700, display: 'block' }}>获取更多试衣次数</Text>
         {[
           { action: '看15秒激励广告', reward: '+1次' },
           { action: '每日首次分享试衣结果', reward: '+1次' },
           { action: '邀请好友注册', reward: '+3次' },
-          { action: '购买商品后', reward: '+2次' },
+          { action: '购买任意商品后', reward: '+2次' },
         ].map((r, i) => (
-          <View key={i} className="flex-between" style={{ padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <Text style={{ fontSize: 12 }}>{r.action}</Text>
+          <View key={i} className="flex-between" style={{ padding: '8px 0', borderBottom: i < 3 ? '1px solid #f5f5f5' : 'none' }}>
+            <Text style={{ fontSize: 13 }}>{r.action}</Text>
+            <Text className="tag tag-pink">{r.reward}</Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+ *  子组件：商品选择入口（无 productId 时显示）
+ *  ═══════════════════════════════════════════════════════════════ */
+
+interface ProductPickerProps {
+  credits: number;
+  adRemaining: number;
+  onWatchAd: () => void;
+  onPick: (id: number) => void;
+}
+
+function ProductPicker({ credits, adRemaining, onWatchAd, onPick }: ProductPickerProps) {
+  const [products, setProducts] = useState<IProduct[]>([]);
+  const [keyword, setKeyword] = useState('');
+
+  // 加载商品列表（真实 API，仅展示支持试衣的商品由后端 tryonEnabled 决定）
+  useEffect(() => {
+    let cancelled = false;
+    const fetchProducts = async () => {
+      try {
+        const res = await productService.getList({ page: 1, pageSize: 20 });
+        if (!cancelled) setProducts(res.data?.list || []);
+      } catch {
+        if (!cancelled) setProducts([]);
+      }
+    };
+    fetchProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 本地搜索过滤
+  const filtered = keyword
+    ? products.filter((p) => p.name.toLowerCase().includes(keyword.toLowerCase()))
+    : products;
+
+  return (
+    <View>
+      <PageHeader title="在线试衣" icon={sparkleIcon} fallbackUrl="/pages/home/index" fallbackIsTab />
+
+      {/* 头部说明卡 */}
+      <View className="card" style={{ textAlign: 'center', padding: 20 }}>
+        <Image src={sparkleIcon} style={{ width: 56, height: 56 }} mode="aspectFit" />
+        <Text style={{ fontSize: 18, fontWeight: 700, marginTop: 8, display: 'block' }}>AI 在线试衣</Text>
+        <Text style={{ fontSize: 13, color: '#666', marginTop: 4, display: 'block' }}>
+          选择一件心仪的商品，体验 AI 虚拟试穿
+        </Text>
+        <View className="flex-row" style={{ justifyContent: 'center', alignItems: 'center', marginTop: 12 }}>
+          <Text style={{ fontSize: 13, color: '#666', marginRight: 4 }}>剩余次数：</Text>
+          <Text style={{ fontSize: 18, fontWeight: 700, color: '#FF5470' }}>{credits}</Text>
+        </View>
+        {credits === 0 && (
+          <Button className="btn btn-primary" style={{ marginTop: 12 }} onClick={onWatchAd}>
+            <Image src={videoIcon} className="icon-inline" mode="aspectFit" />
+            {adRemaining > 0 ? '看广告免费解锁1次' : '今日领取次数已用完'}
+          </Button>
+        )}
+      </View>
+
+      {/* 搜索框 */}
+      <View style={{ padding: '0 12px', marginBottom: 12 }}>
+        <View
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            background: '#fff',
+            borderRadius: 999,
+            border: '2px solid #16130F',
+            padding: '8px 14px',
+          }}
+        >
+          <View style={{ marginRight: 8 }}>
+            <Image src={searchIcon} style={{ width: 16, height: 16 }} mode="aspectFit" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Input
+              type="text"
+              value={keyword}
+              placeholder="搜索商品"
+              onInput={(e: any) => setKeyword(e.detail.value)}
+              style={{
+                background: 'transparent',
+                fontSize: 14,
+                color: '#16130F',
+                width: '100%',
+              }}
+            />
+          </View>
+          {keyword && (
+            <View onClick={() => setKeyword('')} style={{ padding: 4 }}>
+              <Text style={{ fontSize: 16, color: '#999' }}>×</Text>
+            </View>
+          )}
+        </View>
+      </View>
+
+      {/* 商品网格（flex 2 列，避免 Grid 在小程序的兼容问题） */}
+      <View style={{ padding: '0 12px' }}>
+        <View style={{ display: 'flex', flexWrap: 'wrap', margin: -6 }}>
+          {filtered.map((p) => (
+            <View
+              key={p.id}
+              onClick={() => onPick(p.id)}
+              style={{
+                width: 'calc(50% - 12px)',
+                margin: 6,
+                background: '#fff',
+                border: '2px solid #16130F',
+                borderRadius: 12,
+                overflow: 'hidden',
+                boxShadow: '3px 3px 0 #16130F',
+              }}
+            >
+              <View
+                style={{
+                  width: '100%',
+                  height: 180,
+                  background: '#FBF6EC',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  position: 'relative',
+                }}
+              >
+                <Image
+                  src={p.mainImage || sparkleIcon}
+                  style={{ width: 120, height: 120 }}
+                  mode="aspectFit"
+                />
+                <View style={{ position: 'absolute', top: 8, right: 8, background: '#FF5470', padding: '2px 8px', borderRadius: 999 }}>
+                  <Text style={{ fontSize: 11, color: '#fff', fontWeight: 600 }}>可试穿</Text>
+                </View>
+              </View>
+              <View style={{ padding: 8 }}>
+                <Text style={{ fontSize: 13, fontWeight: 500, display: 'block' }} numberOfLines={2}>
+                  {p.name}
+                </Text>
+                <View className="flex-between" style={{ marginTop: 4 }}>
+                  <Text style={{ fontSize: 15, color: '#FF5470', fontWeight: 700 }}>¥{p.price}</Text>
+                  <Text style={{ fontSize: 11, color: '#999' }}>已售 {p.soldCount}</Text>
+                </View>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {filtered.length === 0 && (
+          <View style={{ textAlign: 'center', padding: '40px 0' }}>
+            <Text style={{ fontSize: 13, color: '#999' }}>未找到匹配商品</Text>
+          </View>
+        )}
+      </View>
+
+      {/* 获取更多次数 */}
+      <View className="card" style={{ marginTop: 16 }}>
+        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700, display: 'block' }}>获取更多试衣次数</Text>
+        {[
+          { action: '看15秒激励广告', reward: '+1次' },
+          { action: '每日首次分享试衣结果', reward: '+1次' },
+          { action: '邀请好友注册', reward: '+3次' },
+          { action: '购买任意商品后', reward: '+2次' },
+        ].map((r, i) => (
+          <View key={i} className="flex-between" style={{ padding: '8px 0', borderBottom: i < 3 ? '1px solid #f5f5f5' : 'none' }}>
+            <Text style={{ fontSize: 13 }}>{r.action}</Text>
             <Text className="tag tag-pink">{r.reward}</Text>
           </View>
         ))}

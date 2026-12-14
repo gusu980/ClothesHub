@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClothesHub 设计系统 · 糖果新粗野风 (Candy Neo-Brutalism)</title>
+<style>
+  /* ===================== 设计令牌 ===================== */
+  :root{
+    /* 墨色 / 纸面 */
+    --ink:#16130F;
+    --paper:#FBF6EC;        /* 暖米纸面，承接原品牌温度 */
+    --surface:#FFFFFF;
+    --surface-2:#FFF3DC;    /* 浅糖果底，用于分区 */
+
+    /* 饱和糖果色 */
+    --brand:#FF5470;        /* 草莓红 · 主品牌 / 主操作 */
+    --tangerine:#FF8A3D;    /* 橘 · 热卖 */
+    --lemon:#FFD23F;        /* 柠檬黄 · 高亮 / 促销 */
+    --mint:#25D0A0;         /* 薄荷绿 · 成功 / 清新 */
+    --sky:#3DA5FF;          /* 天蓝 · 信息 / 链接 */
+    --grape:#A66BFF;        /* 葡萄紫 ·  premium / 新品 */
+
+    /* 语义（加深以保证文字对比度 AA） */
+    --success:#0F9A63;
+    --danger:#E23B4E;
+    --warning:#C9760F;
+    --info:#1E7FD6;
+
+    /* 签名：粗描边 + 硬偏移阴影（无模糊，无渐变） */
+    --bw:3px;
+    --radius:16px;
+    --radius-sm:10px;
+    --radius-pill:999px;
+    --shadow:4px 4px 0 var(--ink);
+    --shadow-sm:3px 3px 0 var(--ink);
+    --shadow-lg:6px 6px 0 var(--ink);
+    --shadow-press:2px 2px 0 var(--ink);
+
+    /* 字体 */
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --fs-xs:12px; --fs-sm:13px; --fs-base:15px; --fs-md:16px; --fs-lg:18px;
+    --fs-xl:22px; --fs-2xl:28px; --fs-3xl:36px; --fs-display:44px;
+
+    /* 间距 4pt */
+    --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;line-height:1.5}
+  body{
+    /* 点阵纸纹（SVG 图案，非渐变） */
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='2' cy='2' r='1.4' fill='%2316130F' opacity='0.06'/%3E%3C/svg%3E");
+    padding-bottom:var(--s7);
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 var(--s5)}
+  section{padding:var(--s7) 0;border-bottom:var(--bw) solid var(--ink)}
+  h2.sec{font-size:var(--fs-2xl);font-weight:900;letter-spacing:-0.02em;margin-bottom:var(--s2);
+    display:inline-block;background:var(--lemon);border:var(--bw) solid var(--ink);
+    box-shadow:var(--shadow-sm);padding:6px 16px;border-radius:var(--radius-sm);transform:rotate(-1deg)}
+  .sec-desc{color:#5b534a;max-width:760px;margin-bottom:var(--s5);font-size:var(--fs-md)}
+
+  /* ===================== Hero ===================== */
+  .hero{background:var(--brand);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-lg);
+    border-radius:var(--radius);padding:48px 40px;margin:40px auto 0;max-width:1180px;position:relative;overflow:hidden}
+  .hero h1{font-size:var(--fs-display);font-weight:900;letter-spacing:-0.03em;line-height:1.05}
+  .hero p{font-size:var(--fs-lg);font-weight:700;margin-top:var(--s3);max-width:640px}
+  .hero .stamp{position:absolute;top:24px;right:28px;background:var(--lemon);border:var(--bw) solid var(--ink);
+    box-shadow:var(--shadow);padding:8px 16px;font-weight:900;font-size:var(--fs-lg);transform:rotate(8deg);border-radius:var(--radius-sm)}
+  .hero .chips{margin-top:var(--s5);display:flex;gap:var(--s2);flex-wrap:wrap}
+  .hero .chips span{background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);
+    padding:6px 14px;font-weight:800;border-radius:var(--radius-pill);font-size:var(--fs-sm)}
+
+  /* ===================== 色板 ===================== */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s4)}
+  .sw{background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);overflow:hidden}
+  .sw .c{height:84px}
+  .sw .meta{padding:10px 12px}
+  .sw .meta b{font-size:var(--fs-sm);font-weight:800;display:block}
+  .sw .meta code{font-size:11px;color:#5b534a}
+
+  /* ===================== 排版 / 阴影展示 ===================== */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5)}
+  .type-row{display:flex;align-items:baseline;gap:var(--s4);padding:10px 0;border-bottom:2px dashed #d9cfbf}
+  .type-row .ex{font-weight:900;min-width:120px}
+  .type-row small{color:#5b534a}
+  .shadow-demo{display:flex;gap:var(--s5);flex-wrap:wrap;align-items:center}
+  .box{width:96px;height:96px;background:var(--lemon);border:var(--bw) solid var(--ink);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:var(--fs-sm)}
+
+  /* ===================== 组件库 ===================== */
+  .comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:var(--s5)}
+  .comp-cell{background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius);padding:var(--s4)}
+  .comp-cell h4{font-size:var(--fs-sm);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#5b534a;margin-bottom:var(--s3)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);border:var(--bw) solid var(--ink);
+    border-radius:var(--radius-sm);padding:13px 22px;font-weight:800;font-size:var(--fs-md);background:#fff;color:var(--ink);
+    box-shadow:var(--shadow-sm);cursor:pointer;transition:transform .08s,box-shadow .08s;font-family:var(--sans)}
+  .btn:active{transform:translate(2px,2px);box-shadow:var(--shadow-press)}
+  .btn--brand{background:var(--brand);color:var(--ink)}
+  .btn--lemon{background:var(--lemon);color:var(--ink)}
+  .btn--dark{background:var(--ink);color:#fff}
+  .btn--block{width:100%}
+  .btn--sm{padding:9px 14px;font-size:var(--fs-sm);box-shadow:var(--shadow-press)}
+
+  .card{background:var(--surface);border:var(--bw) solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:var(--s4)}
+  .card .ttl{font-weight:900;font-size:var(--fs-lg);margin-bottom:6px}
+  .card .sub{color:#5b534a;font-size:var(--fs-sm)}
+
+  .tag{display:inline-flex;align-items:center;border:2px solid var(--ink);border-radius:var(--radius-pill);
+    padding:4px 12px;font-weight:800;font-size:var(--fs-sm);background:var(--lemon);color:var(--ink)}
+  .tag--brand{background:var(--brand)} .tag--mint{background:var(--mint)}
+  .tag--sky{background:var(--sky)} .tag--grape{background:var(--grape)} .tag--white{background:#fff}
+
+  .input{width:100%;border:var(--bw) solid var(--ink);border-radius:var(--radius-sm);padding:13px 14px;
+    font-size:var(--fs-md);background:#fff;font-family:var(--sans);color:var(--ink)}
+  .input:focus{outline:none;box-shadow:var(--shadow-sm);border-color:var(--brand)}
+  .input::placeholder{color:#9a9085}
+
+  /* 自定义 TabBar（手机内演示用） */
+  .tabbar{display:flex;background:#fff;border-top:var(--bw) solid var(--ink);padding:8px 6px 12px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border:2px solid transparent;
+    border-radius:14px;font-weight:800;font-size:11px;color:var(--ink);cursor:pointer}
+  .tab .ic{font-size:22px;line-height:1}
+  .tab.active{background:var(--brand);border-color:var(--ink);box-shadow:var(--shadow-sm)}
+
+  .badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;
+    background:var(--lemon);border:2px solid var(--ink);box-shadow:var(--shadow-press);border-radius:var(--radius-pill);
+    font-weight:900;font-size:11px;color:var(--ink)}
+  .sticker{display:inline-block;background:var(--lemon);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);
+    padding:5px 12px;font-weight:900;font-size:var(--fs-sm);transform:rotate(-7deg);border-radius:8px}
+  .banner{background:var(--brand);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);border-radius:var(--radius);
+    padding:22px;color:var(--ink);position:relative;overflow:hidden}
+  .banner h3{font-size:var(--fs-xl);font-weight:900;letter-spacing:-0.02em}
+  .banner p{font-weight:700;margin-top:6px}
+
+  /* ===================== 手机 mockup ===================== */
+  .phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:var(--s6);justify-items:center}
+  .phone{width:300px;background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-lg);
+    border-radius:28px;overflow:hidden;display:flex;flex-direction:column;height:620px}
+  .phone .ph-bar{height:26px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#5b534a;border-bottom:2px solid #e7ddcd}
+  .screen{flex:1;display:flex;flex-direction:column;background:var(--paper);overflow:hidden;position:relative}
+  .screen .status{height:18px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:10px;font-weight:800;color:var(--ink)}
+  .s-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;border-bottom:var(--bw) solid var(--ink)}
+  .s-header .wm{font-weight:900;font-size:var(--fs-md);letter-spacing:-0.02em}
+  .s-header .acts{display:flex;gap:6px;align-items:center}
+  .ic-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);
+    border-radius:9px;background:#fff;box-shadow:var(--shadow-press);font-size:15px;font-weight:900}
+  .s-body{flex:1;overflow-y:auto;padding:12px}
+  .s-body::-webkit-scrollbar{display:none}
+  .s-title{font-size:var(--fs-xl);font-weight:900;margin:4px 2px 12px;letter-spacing:-0.02em}
+  .s-section-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px}
+  .s-section-h b{font-weight:900;font-size:var(--fs-md)}
+  .s-section-h span{font-size:11px;font-weight:800;color:#5b534a}
+
+  .mini-banner{background:var(--brand);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:14px;color:var(--ink);position:relative}
+  .mini-banner h4{font-size:var(--fs-lg);font-weight:900}
+  .mini-banner p{font-size:11px;font-weight:800;margin-top:3px}
+  .mini-banner .stamp2{position:absolute;top:-10px;right:10px;background:var(--lemon);border:2px solid var(--ink);box-shadow:var(--shadow-press);padding:2px 8px;font-weight:900;font-size:10px;transform:rotate(7deg);border-radius:6px}
+
+  .chips-row{display:flex;gap:6px;overflow-x:auto;padding:2px;margin-bottom:6px}
+  .chips-row::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:2px solid var(--ink);border-radius:var(--radius-pill);padding:6px 12px;font-weight:800;font-size:12px;background:#fff;box-shadow:var(--shadow-press)}
+  .chip.on{background:var(--lemon)}
+
+  .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .pcard{background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);overflow:hidden}
+  .pcard .img{aspect-ratio:1;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-size:34px;border-bottom:2px solid var(--ink);position:relative}
+  .pcard .badge2{position:absolute;top:6px;left:6px;background:var(--tangerine);border:2px solid var(--ink);box-shadow:var(--shadow-press);padding:1px 7px;font-weight:900;font-size:10px;border-radius:6px}
+  .pcard .info{padding:8px}
+  .pcard .nm{font-size:12px;font-weight:800;line-height:1.25;height:30px;overflow:hidden}
+  .pcard .pr{font-size:var(--fs-md);font-weight:900;color:var(--brand);margin-top:4px}
+  .pcard .pr small{font-size:10px;color:#9a9085;text-decoration:line-through;font-weight:700;margin-left:4px}
+  .pcard .sold{font-size:10px;color:#9a9085;font-weight:700;margin-top:2px}
+
+  .row-card{display:flex;gap:10px;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:10px;margin-bottom:10px}
+  .row-card .img{width:64px;height:64px;flex:none;background:var(--surface-2);border:2px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .row-card .mc{flex:1;min-width:0}
+  .row-card .nm{font-size:13px;font-weight:800}
+  .row-card .mt{font-size:11px;color:#5b534a;font-weight:700;margin-top:2px}
+  .row-card .pr{font-size:var(--fs-md);font-weight:900;color:var(--brand);margin-top:4px}
+  .stepper{display:flex;align-items:center;gap:0;margin-top:6px}
+  .stepper button{width:26px;height:26px;border:2px solid var(--ink);background:#fff;font-weight:900;font-size:14px;box-shadow:var(--shadow-press)}
+  .stepper button:first-child{border-radius:8px 0 0 8px}
+  .stepper button:last-child{border-radius:0 8px 8px 0;border-left:none}
+  .stepper span{width:34px;text-align:center;font-weight:900;font-size:13px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);height:26px;line-height:22px}
+
+  .summary{background:#fff;border-top:var(--bw) solid var(--ink);padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .summary .tot b{font-size:var(--fs-xl);font-weight:900;color:var(--brand)}
+  .menu-card{display:flex;align-items:center;justify-content:space-between;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:10px}
+  .menu-card .l{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
+  .menu-card .lic{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:8px;background:var(--lemon);font-size:15px}
+  .menu-card .ar{font-weight:900;color:#9a9085}
+
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:12px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--brand)}
+  .stat.s2::before{background:var(--mint)} .stat.s3::before{background:var(--sky)} .stat.s4::before{background:var(--grape)}
+  .stat .v{font-size:var(--fs-2xl);font-weight:900;line-height:1.1}
+  .stat .l{font-size:11px;font-weight:800;color:#5b534a;margin-top:2px}
+  .qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .qa{display:flex;align-items:center;gap:10px;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:13px}
+  .qa .e{font-size:24px}
+  .qa .t{font-weight:800;font-size:13px} .qa .d{font-size:10px;color:#5b534a;font-weight:700}
+  .alert{display:flex;gap:10px;align-items:center;background:var(--lemon);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:12px;margin-top:10px}
+  .alert .e{font-size:24px} .alert .t{font-weight:900;font-size:13px} .alert .d{font-size:11px;font-weight:700}
+
+  .order-card{background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:11px;margin-bottom:10px}
+  .order-card .oh{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#5b534a;margin-bottom:8px}
+  .order-card .ob{display:flex;gap:9px;align-items:center}
+  .order-card .ob .img{width:48px;height:48px;flex:none;background:var(--surface-2);border:2px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .order-card .ob .nm{font-size:12px;font-weight:800}
+  .order-card .ob .pr{font-size:12px;font-weight:900;color:var(--brand);margin-top:2px}
+  .order-card .of{display:flex;justify-content:space-between;align-items:center;margin-top:9px}
+  .tabs{display:flex;gap:0;background:#fff;border:var(--bw) solid var(--ink);border-radius:var(--radius-sm);overflow:hidden;margin-bottom:12px}
+  .tabs .t{flex:1;text-align:center;padding:9px 4px;font-weight:800;font-size:12px;border-right:2px solid var(--ink)}
+  .tabs .t:last-child{border-right:none}
+  .tabs .t.on{background:var(--brand)}
+
+  .usercard{display:flex;align-items:center;gap:12px;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px}
+  .usercard .av{width:54px;height:54px;flex:none;background:var(--grape);border:var(--bw) solid var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+  .usercard .nm{font-weight:900;font-size:var(--fs-lg)}
+  .usercard .mb{margin-top:3px}
+  .ostatus{display:flex;gap:6px;margin-bottom:12px}
+  .ostatus .o{flex:1;background:#fff;border:var(--bw) solid var(--ink);box-shadow:var(--shadow-press);border-radius:var(--radius-sm);padding:10px 4px;text-align:center}
+  .ostatus .o b{display:block;font-size:var(--fs-lg);font-weight:900}
+  .ostatus .o span{font-size:10px;font-weight:800;color:#5b534a}
+
+  .ph-text{font-size:10px;font-weight:800;color:#9a9085;text-align:center;padding:6px 0;letter-spacing:.04em}
+
+  /* ===================== 指南 ===================== */
+  .guide{display:grid;grid-template-columns:1fr 1fr;gap:var(--s5)}
+  .gcard{background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--shadow-sm);border-radius:var(--radius);padding:var(--s4)}
+  .gcard h4{font-size:var(--fs-lg);font-weight:900;margin-bottom:var(--s2)}
+  .gcard ul{margin-left:18px} .gcard li{margin:6px 0;font-size:var(--fs-base)}
+  .gcard.good{border-color:var(--success)} .gcard.bad{border-color:var(--danger)}
+  .gcard.good h4{color:var(--success)} .gcard.bad h4{color:var(--danger)}
+  .code{background:var(--ink);color:#fff;border-radius:var(--radius-sm);padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.6;overflow-x:auto}
+  .code .k{color:var(--lemon)} .code .c{color:#9a9085}
+  .footnote{max-width:1180px;margin:var(--s6) auto 0;color:#5b534a;font-size:var(--fs-sm);text-align:center}
+</style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <div class="wrap">
+    <div class="hero">
+      <div class="stamp">v1.0 设计方案</div>
+      <h1>ClothesHub<br/>糖果新粗野风</h1>
+      <p>双端统一的设计语言 · 饱和糖果色 + 粗描边 + 硬偏移阴影。<br/>年轻、潮牌、好认；同时守住易用与无障碍底线。</p>
+      <div class="chips">
+        <span>用户端</span><span>商家端</span><span>统一品牌</span>
+        <span>零渐变</span><span>零玻璃</span><span>高对比</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设计原则 -->
+  <section><div class="wrap">
+    <h2 class="sec">设计原则</h2>
+    <p class="sec-desc">新粗野主义（Neo-Brutalism）的核心是「诚实的材料感」：实心填充、清晰边界、可见结构。我们把它收敛成适合手机电商的版本——辨识度拉满，但密度受控、点击区够大、对比度达标。</p>
+    <div class="guide">
+      <div class="gcard good">
+        <h4>✓ 这样做</h4>
+        <ul>
+          <li>实心糖果色块作填充，墨色（近黑）作描边与文字</li>
+          <li>所有可点元素带 <b>3px 墨色粗描边 + 4px 硬偏移阴影</b></li>
+          <li>按压时整体位移 2px、阴影收紧——明确「按下了」</li>
+          <li>状态同时用 <b>颜色 + 图标 + 文字</b> 三重表达</li>
+          <li>点击区 ≥ 44px，主按钮 48–56px</li>
+          <li>分区用浅糖果底 / 点阵纸纹，不靠阴影堆叠</li>
+        </ul>
+      </div>
+      <div class="gcard bad">
+        <h4>✕ 禁止</h4>
+        <ul>
+          <li><b>禁止渐变</b>（linear/radial gradient 一律不用）</li>
+          <li><b>禁止玻璃拟态</b>（backdrop-blur / 半透明磨砂）</li>
+          <li>禁止轻飘的「软阴影 + 大圆角」拟物风</li>
+          <li>禁止只用颜色区分状态（色盲不可读）</li>
+          <li>禁止低对比文字（如白字配浅粉）</li>
+          <li>禁止装饰性模糊、光晕、长投影</li>
+        </ul>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 色板 -->
+  <section><div class="wrap">
+    <h2 class="sec">色彩令牌</h2>
+    <p class="sec-desc">墨色定义结构，糖果色负责情绪与引导。主操作固定用品牌草莓红；其余糖果色按语义使用，不堆砌。</p>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:var(--ink)"></div><div class="meta"><b>墨色 Ink</b><code>#16130F · 描边/文字</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--paper)"></div><div class="meta"><b>纸面 Paper</b><code>#FBF6EC · 页面底</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--brand)"></div><div class="meta"><b>草莓红 Brand</b><code>#FF5470 · 主操作</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--tangerine)"></div><div class="meta"><b>橘 Tangerine</b><code>#FF8A3D · 热卖</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--lemon)"></div><div class="meta"><b>柠檬黄 Lemon</b><code>#FFD23F · 高亮/促销</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--mint)"></div><div class="meta"><b>薄荷绿 Mint</b><code>#25D0A0 · 成功/清新</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--sky)"></div><div class="meta"><b>天蓝 Sky</b><code>#3DA5FF · 信息/链接</code></div></div>
+      <div class="sw"><div class="c" style="background:var(--grape)"></div><div class="meta"><b>葡萄紫 Grape</b><code>#A66BFF · 新品/premium</code></div></div>
+    </div>
+  </div></section>
+
+  <!-- 排版 / 阴影 -->
+  <section><div class="wrap">
+    <h2 class="sec">排版与签名阴影</h2>
+    <div class="grid2">
+      <div>
+        <p class="sec-desc">字体走系统无衬线栈，靠<b>字重 800/900 + 负字距</b>制造粗野张力。标题巨大、正文克制。</p>
+        <div class="type-row"><span class="ex" style="font-size:var(--fs-display)">Aa</span><div><b>Display 44 / 900</b><br/><small>页面主标题、品牌字</small></div></div>
+        <div class="type-row"><span class="ex" style="font-size:var(--fs-2xl)">Aa</span><div><b>2XL 28 / 900</b><br/><small>区块标题</small></div></div>
+        <div class="type-row"><span class="ex" style="font-size:var(--fs-xl)">Aa</span><div><b>XL 22 / 800</b><br/><small>卡片标题</small></div></div>
+        <div class="type-row"><span class="ex" style="font-size:var(--fs-base)">Aa</span><div><b>Base 15 / 400</b><br/><small>正文</small></div></div>
+      </div>
+      <div>
+        <p class="sec-desc">硬偏移阴影是灵魂：纯色、无模糊、向右下偏移。越大越「浮」。</p>
+        <div class="shadow-demo">
+          <div class="box" style="box-shadow:var(--shadow-sm)">3·3</div>
+          <div class="box" style="box-shadow:var(--shadow)">4·4</div>
+          <div class="box" style="box-shadow:var(--shadow-lg)">6·6</div>
+        </div>
+        <p class="sec-desc" style="margin-top:var(--s5)">描边统一 <b>3px 墨色</b>；圆角默认 16px（友好不割手），胶囊 999px，贴纸可方。</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 组件库 -->
+  <section><div class="wrap">
+    <h2 class="sec">组件库</h2>
+    <p class="sec-desc">所有组件遵循同一套「填充 + 粗描边 + 偏移阴影 + 按压位移」语言。下面是可复用的真实样式。</p>
+    <div class="comp-grid">
+      <div class="comp-cell"><h4>按钮 Buttons</h4>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn--brand btn--block">立即购买</button>
+          <button class="btn btn--lemon btn--block">加入购物车</button>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn--dark" style="flex:1">查看</button>
+            <button class="btn" style="flex:1">取消</button>
+          </div>
+          <button class="btn btn--sm btn--brand">小号</button>
+        </div>
+      </div>
+      <div class="comp-cell"><h4>卡片 Card</h4>
+        <div class="card"><div class="ttl">夏季连衣裙</div><div class="sub">纯棉 · 宽松版型 · 现货</div></div>
+        <div style="height:10px"></div>
+        <div class="banner"><h3>618 满减</h3><p>满 300 减 50，仅今日</p></div>
+      </div>
+      <div class="comp-cell"><h4>标签 / 角标 Tag</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <span class="tag">新品</span><span class="tag tag--brand">热卖</span>
+          <span class="tag tag--mint">现货</span><span class="tag tag--sky">包邮</span>
+          <span class="tag tag--grape">premium</span><span class="tag tag--white">M码</span>
+          <span class="badge">3</span>
+        </div>
+        <div style="height:14px"></div>
+        <span class="sticker">HOT 5折</span>
+      </div>
+      <div class="comp-cell"><h4>输入框 Input</h4>
+        <input class="input" placeholder="搜索商品、品牌、风格…"/>
+        <div style="height:10px"></div>
+        <input class="input" value="138****1234" style="border-color:var(--brand);box-shadow:var(--shadow-sm)"/>
+        <p style="font-size:11px;font-weight:800;color:#5b534a;margin-top:8px">聚焦 = 品牌描边 + 偏移阴影，可见且不含糊</p>
+      </div>
+      <div class="comp-cell" style="grid-column:span 2"><h4>自定义 TabBar（双端统一）</h4>
+        <div style="max-width:420px">
+          <div class="tabbar">
+            <div class="tab active"><div class="ic">🏠</div>首页</div>
+            <div class="tab"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">🛒</div>购物车</div>
+            <div class="tab"><div class="ic">👤</div>我的</div>
+          </div>
+          <p style="font-size:11px;font-weight:800;color:#5b534a;margin-top:10px">原生 TabBar 不支持粗描边/阴影/糖果色 → 改为 <code>custom-tab-bar</code> 组件实现。</p>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 高保真 mockup -->
+  <section><div class="wrap">
+    <h2 class="sec">高保真界面 · 用户端</h2>
+    <p class="sec-desc">用户端 5 个核心屏。统一：自定义品牌头 + 粗描边卡片 + 糖果价签 + 自定义 TabBar。</p>
+    <div class="phones">
+
+      <!-- 首页 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">ClothesHub</div>
+            <div class="acts"><div class="ic-btn">🔍</div><div class="ic-btn" style="position:relative">🛒<span class="badge" style="position:absolute;top:-8px;right:-8px">3</span></div></div></div>
+          <div class="s-body">
+            <div class="mini-banner"><div class="stamp2">NEW</div><h4>夏日清仓 5折起</h4><p>8.1–8.7 · 全场包邮</p></div>
+            <div class="chips-row" style="margin-top:12px">
+              <span class="chip on">推荐</span><span class="chip">连衣裙</span><span class="chip">T恤</span><span class="chip">牛仔</span><span class="chip">配饰</span>
+            </div>
+            <div class="s-section-h"><b>为你推荐</b><span>查看全部 ›</span></div>
+            <div class="pgrid">
+              <div class="pcard"><div class="img">👗<span class="badge2">热卖</span></div><div class="info"><div class="nm">法式碎花连衣裙夏</div><div class="pr">¥199<small>¥299</small></div><div class="sold">已售 1.2k</div></div></div>
+              <div class="pcard"><div class="img">👕</div><div class="info"><div class="nm">纯棉宽松短袖T恤</div><div class="pr">¥89</div><div class="sold">已售 3.4k</div></div></div>
+              <div class="pcard"><div class="img">🩳</div><div class="info"><div class="nm">高腰直筒牛仔裤</div><div class="pr">¥159</div><div class="sold">已售 860</div></div></div>
+              <div class="pcard"><div class="img">👜<span class="badge2">新品</span></div><div class="info"><div class="nm">复古帆布托特包</div><div class="pr">¥129</div><div class="sold">已售 420</div></div></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><div class="ic">🏠</div>首页</div><div class="tab"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">🛒</div>购物车</div><div class="tab"><div class="ic">👤</div>我的</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品列表 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">← 全部商品</div><div class="acts"><div class="ic-btn">⇅</div></div></div>
+          <div class="s-body">
+            <div class="chips-row">
+              <span class="chip on">综合</span><span class="chip">销量</span><span class="chip">价格</span><span class="chip">新品</span>
+            </div>
+            <div class="s-section-h"><b>「连衣裙」</b><span>共 128 件</span></div>
+            <div class="pgrid">
+              <div class="pcard"><div class="img">👗<span class="badge2">热卖</span></div><div class="info"><div class="nm">法式碎花连衣裙</div><div class="pr">¥199<small>¥299</small></div><div class="sold">已售 1.2k</div></div></div>
+              <div class="pcard"><div class="img">👗</div><div class="info"><div class="nm">针织无袖长裙</div><div class="pr">¥239</div><div class="sold">已售 560</div></div></div>
+              <div class="pcard"><div class="img">👗<span class="badge2">新品</span></div><div class="info"><div class="nm">泡泡袖茶歇裙</div><div class="pr">¥219</div><div class="sold">已售 210</div></div></div>
+              <div class="pcard"><div class="img">👗</div><div class="info"><div class="nm">复古方领长裙</div><div class="pr">¥179</div><div class="sold">已售 730</div></div></div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><div class="ic">🏠</div>首页</div><div class="tab active"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">🛒</div>购物车</div><div class="tab"><div class="ic">👤</div>我的</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品详情 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">←</div><div class="acts"><div class="ic-btn">☆</div><div class="ic-btn">⤴</div></div></div>
+          <div class="s-body">
+            <div class="pcard" style="box-shadow:var(--shadow)"><div class="img" style="aspect-ratio:1.1;font-size:64px">👗<span class="badge2" style="background:var(--lemon)">HOT</span></div></div>
+            <div style="height:10px"></div>
+            <div class="card" style="box-shadow:var(--shadow-sm)">
+              <div class="ttl">法式碎花连衣裙夏季新款</div>
+              <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px"><span style="font-size:var(--fs-2xl);font-weight:900;color:var(--brand)">¥199</span><span style="text-decoration:line-through;color:#9a9085;font-weight:700">¥299</span><span class="tag tag--brand" style="margin-left:auto">6.6折</span></div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="tag tag--white">纯棉</span><span class="tag tag--white">M码</span><span class="tag tag--white">现货</span><span class="tag tag--mint">包邮</span>
+              </div>
+            </div>
+            <div class="card" style="box-shadow:var(--shadow-sm)"><div class="ttl" style="font-size:var(--fs-md)">商品详情</div><div class="sub">轻盈透气面料，A 字裙摆显瘦，通勤约会两相宜。</div></div>
+          </div>
+          <div class="summary">
+            <div class="tot">合计 <b>¥199</b></div>
+            <button class="btn btn--lemon" style="box-shadow:var(--shadow-sm)">加入购物车</button>
+            <button class="btn btn--brand" style="box-shadow:var(--shadow-sm)">立即购买</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 购物车 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">购物车 (3)</div><div class="acts"><div class="ic-btn">✎</div></div></div>
+          <div class="s-body">
+            <div class="row-card"><div class="img">👗</div><div class="mc"><div class="nm">法式碎花连衣裙</div><div class="mt">M码 · 草莓红</div><div class="pr">¥199</div><div class="stepper"><button>−</button><span>1</span><button>+</button></div></div></div>
+            <div class="row-card"><div class="img">👕</div><div class="mc"><div class="nm">纯棉宽松T恤</div><div class="mt">L码 · 白色</div><div class="pr">¥89</div><div class="stepper"><button>−</button><span>2</span><button>+</button></div></div></div>
+            <div class="row-card"><div class="img">👜</div><div class="mc"><div class="nm">复古帆布托特包</div><div class="mt">均码 · 米色</div><div class="pr">¥129</div><div class="stepper"><button>−</button><span>1</span><button>+</button></div></div></div>
+            <div class="ph-text">— 已经到底啦 —</div>
+          </div>
+          <div class="summary">
+            <div class="tot">合计 <b>¥506</b></div>
+            <button class="btn btn--brand" style="box-shadow:var(--shadow-sm)">去结算</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 我的 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">我的</div><div class="acts"><div class="ic-btn">⚙</div></div></div>
+          <div class="s-body">
+            <div class="usercard"><div class="av">🦊</div><div><div class="nm">时尚星人</div><div class="mb"><span class="tag tag--grape">黄金会员</span></div></div></div>
+            <div class="ostatus">
+              <div class="o"><b>2</b><span>待付款</span></div><div class="o"><b>1</b><span>待发货</span></div>
+              <div class="o"><b>3</b><span>待收货</span></div><div class="o"><b>5</b><span>待评价</span></div>
+            </div>
+            <div class="menu-card"><div class="l"><div class="lic">❤</div>我的收藏</div><div class="ar">›</div></div>
+            <div class="menu-card"><div class="l"><div class="lic">📍</div>收货地址</div><div class="ar">›</div></div>
+            <div class="menu-card"><div class="l"><div class="lic">🎟</div>优惠券</div><div class="ar">›</div></div>
+            <div class="menu-card"><div class="l"><div class="lic">🕘</div>浏览历史</div><div class="ar">›</div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><div class="ic">🏠</div>首页</div><div class="tab"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">🛒</div>购物车</div><div class="tab active"><div class="ic">👤</div>我的</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div></section>
+
+  <!-- 商家端 mockup -->
+  <section><div class="wrap">
+    <h2 class="sec">高保真界面 · 商家端</h2>
+    <p class="sec-desc">商家端复用同一套语言，仅语义色与密度不同：数据卡片用色条区分，操作入口更密但不拥挤。</p>
+    <div class="phones">
+
+      <!-- 工作台 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub 商家 · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">商家工作台</div><div class="acts"><div class="ic-btn">🔔</div></div></div>
+          <div class="s-body">
+            <div class="mini-banner" style="background:var(--grape)"><h4>上午好，潮流衣柜 👋</h4><p>今日营业中 · 08:00 开门</p></div>
+            <div class="s-section-h"><b>今日概览</b><span>实时</span></div>
+            <div class="stat-grid">
+              <div class="stat"><div class="v">28</div><div class="l">今日订单</div></div>
+              <div class="stat s2"><div class="v">¥4.2k</div><div class="l">销售额</div></div>
+              <div class="stat s3"><div class="v">1.3k</div><div class="l">访客</div></div>
+              <div class="stat s4"><div class="v">5</div><div class="l">待发货</div></div>
+            </div>
+            <div class="s-section-h"><b>快捷操作</b></div>
+            <div class="qa-grid">
+              <div class="qa"><div class="e">👕</div><div><div class="t">商品</div><div class="d">上架 / 编辑</div></div></div>
+              <div class="qa"><div class="e">📦</div><div><div class="t">订单</div><div class="d">发货 / 售后</div></div></div>
+              <div class="qa"><div class="e">🏷</div><div><div class="t">库存</div><div class="d">盘点预警</div></div></div>
+              <div class="qa"><div class="e">👥</div><div><div class="t">员工</div><div class="d">权限管理</div></div></div>
+            </div>
+            <div class="alert"><div class="e">⚠️</div><div><div class="t">3 件商品库存不足</div><div class="d">建议尽快补货，避免断码</div></div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><div class="ic">📊</div>首页</div><div class="tab"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">📦</div>订单</div><div class="tab"><div class="ic">⚙</div>设置</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 商品管理 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub 商家 · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">商品管理</div><button class="btn btn--brand btn--sm" style="box-shadow:var(--shadow-press)">+ 新增</button></div>
+          <div class="s-body">
+            <div class="chips-row"><span class="chip on">在售 86</span><span class="chip">下架 12</span><span class="chip">售罄 3</span></div>
+            <div class="row-card"><div class="img">👗</div><div class="mc"><div class="nm">法式碎花连衣裙</div><div class="mt">销量 1.2k · ¥199</div><div style="margin-top:6px"><span class="tag tag--mint">在售</span></div></div><div style="align-self:center">✎</div></div>
+            <div class="row-card"><div class="img">👕</div><div class="mc"><div class="nm">纯棉宽松T恤</div><div class="mt">销量 3.4k · ¥89</div><div style="margin-top:6px"><span class="tag tag--mint">在售</span></div></div><div style="align-self:center">✎</div></div>
+            <div class="row-card"><div class="img">🩳</div><div class="mc"><div class="nm">高腰直筒牛仔裤</div><div class="mt">销量 860 · ¥159</div><div style="margin-top:6px"><span class="tag">下架</span></div></div><div style="align-self:center">✎</div></div>
+            <div class="row-card"><div class="img">🧥</div><div class="mc"><div class="nm">复古西装外套</div><div class="mt">销量 0 · ¥359</div><div style="margin-top:6px"><span class="tag tag--brand">售罄</span></div></div><div style="align-self:center">✎</div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><div class="ic">📊</div>首页</div><div class="tab active"><div class="ic">👕</div>商品</div>
+            <div class="tab"><div class="ic">📦</div>订单</div><div class="tab"><div class="ic">⚙</div>设置</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 订单 -->
+      <div class="phone">
+        <div class="ph-bar">ClothesHub 商家 · iPhone</div>
+        <div class="screen">
+          <div class="status"><span>9:41</span><span>📶 🔋</span></div>
+          <div class="s-header"><div class="wm">订单</div><div class="acts"><div class="ic-btn">⇅</div></div></div>
+          <div class="s-body">
+            <div class="tabs"><div class="t on">全部</div><div class="t">待付款</div><div class="t">待发货</div><div class="t">已完成</div></div>
+            <div class="order-card"><div class="oh"><span>NO. 20260801-8821</span><span class="tag tag--brand" style="font-size:10px">待发货</span></div>
+              <div class="ob"><div class="img">👗</div><div><div class="nm">法式碎花连衣裙 ×1</div><div class="pr">¥199</div></div></div>
+              <div class="of"><span style="font-weight:800;font-size:12px">含运费 ¥0</span><button class="btn btn--brand btn--sm" style="box-shadow:var(--shadow-press)">发货</button></div></div>
+            <div class="order-card"><div class="oh"><span>NO. 20260801-8790</span><span class="tag tag--mint" style="font-size:10px">已完成</span></div>
+              <div class="ob"><div class="img">👕</div><div><div class="nm">纯棉T恤 ×2</div><div class="pr">¥178</div></div></div>
+              <div class="of"><span style="font-weight:800;font-size:12px">已签收</span><button class="btn btn--sm" style="box-shadow:var(--shadow-press)">查看</button></div></div>
+            <div class="order-card"><div class="oh"><span>NO. 20260801-8763</span><span class="tag" style="font-size:10px">待付款</span></div>
+              <div class="ob"><div class="img">👜</div><div><div class="nm">帆布托特包 ×1</div><div class="pr">¥129</div></div></div>
+              <div class="of"><span style="font-weight:800;font-size:12px">15:00 关闭</span><button class="btn btn--sm" style="box-shadow:var(--shadow-press)">提醒</button></div></div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><div class="ic">📊</div>首页</div><div class="tab"><div class="ic">👕</div>商品</div>
+            <div class="tab active"><div class="ic">📦</div>订单</div><div class="tab"><div class="ic">⚙</div>设置</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div></section>
+
+  <!-- 无障碍 & 落地 -->
+  <section><div class="wrap">
+    <h2 class="sec">易用性 · 无障碍 · 落地</h2>
+    <div class="guide">
+      <div class="gcard">
+        <h4>易用 / 无障碍底线</h4>
+        <ul>
+          <li><b>点击区 ≥ 44px</b>：主按钮 48–56px，TabBar 图标区 ≥ 48px 高。</li>
+          <li><b>对比度 AA</b>：糖果块上文字统一用墨色（近黑），白字只用于墨色填充块。</li>
+          <li><b>状态不只靠颜色</b>：待发货/售罄等同时配图标 + 文字标签。</li>
+          <li><b>可见焦点</b>：输入框聚焦用品牌描边 + 偏移阴影，键盘/读屏可达。</li>
+          <li><b>符合微信习惯</b>：tabBar 用 switchTab；返回用系统左滑手势，不自己造返回拦。</li>
+          <li><b>动效克制</b>：仅按压位移与卡片入场，提供 reduce-motion 兜底。</li>
+        </ul>
+      </div>
+      <div class="gcard">
+        <h4>落地实施要点</h4>
+        <ul>
+          <li><b>自定义 TabBar</b>：原生 tabBar 不支持粗描边/阴影/糖果色，需 `"custom": true` + `custom-tab-bar` 组件（已留出统一组件）。</li>
+          <li><b>自定义导航</b>：关键页（首页/详情）用 `navigationStyle: "custom"`，自绘品牌头，其余用原生导航配糖果色。</li>
+          <li><b>令牌替换</b>：把两 app 的 `global.scss` 变量统一为上面令牌；组件类（.btn/.card/.tag/.input）补粗描边 + 偏移阴影即可全站刷新。</li>
+          <li><b>图标</b>：用 SVG/emoji 占位，后续替换为统一线性图标（描边 2.5px，方头）。</li>
+        </ul>
+      </div>
+    </div>
+    <div style="margin-top:var(--s5)" class="code">
+<span class="c">/* global.scss · 糖果新粗野令牌（双端共用） */</span>
+<span class="k">--ink</span>:#16130F; <span class="k">--brand</span>:#FF5470; <span class="k">--lemon</span>:#FFD23F;
+<span class="k">--bw</span>:3px; <span class="k">--radius</span>:16px;
+<span class="k">--shadow</span>:4px 4px 0 var(--ink);   <span class="c">/* 无模糊、无渐变 */</span>
+
+<span class="k">.btn</span>{ border:var(--bw) solid var(--ink); box-shadow:var(--shadow-sm);
+  transition:transform .08s, box-shadow .08s; }
+<span class="k">.btn:active</span>{ transform:translate(2px,2px); box-shadow:var(--shadow-press); }
+    </div>
+  </div></section>
+
+  <div class="footnote">
+    ClothesHub 设计系统 · 糖果新粗野风 v1.0 — 双端统一方案 · 零渐变 / 零玻璃 · 自包含预览文档<br/>
+    确认方向后，我可把令牌与组件类落地到两个小程序的 <code>global.scss</code>、新增自定义 TabBar 组件，并重新构建验证。
+  </div>
+
+<script>
+  // mockup 内 TabBar 点击高亮（仅演示）
+  document.querySelectorAll('.tabbar').forEach(bar=>{
+    bar.addEventListener('click',e=>{
+      const t=e.target.closest('.tab'); if(!t) return;
+      bar.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

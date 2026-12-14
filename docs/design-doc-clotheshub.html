@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClothesHub 设计文档 · 糖果新粗野风</title>
+<style>
+  :root{
+    --ink:#16130F;
+    --paper:#FBF6EC;
+    --brand:#FF5470;
+    --brand-2:#FF8A3D;
+    --brand-3:#FFD23F;
+    --brand-4:#25D0A0;
+    --brand-5:#3DA5FF;
+    --brand-6:#A66BFF;
+    --shadow-neo:4px 4px 0 var(--ink);
+    --shadow-neo-sm:3px 3px 0 var(--ink);
+    --border-neo:3px solid var(--ink);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.7;
+    padding:48px 20px;max-width:1080px;margin:0 auto;
+  }
+  h1{font-size:34px;font-weight:800;letter-spacing:-0.5px;margin-bottom:8px}
+  h2{
+    font-size:24px;font-weight:800;margin:48px 0 18px;padding:8px 16px;
+    background:var(--brand-3);border:var(--border-neo);border-radius:var(--radius);
+    box-shadow:var(--shadow-neo);display:inline-block;
+  }
+  h3{font-size:18px;font-weight:700;margin:24px 0 10px}
+  p,li{font-size:15px;color:#2c2620}
+  .lead{font-size:16px;color:#5a5249;margin-bottom:8px;max-width:760px}
+  .tag{display:inline-block;background:var(--ink);color:var(--paper);font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin:2px 4px 2px 0}
+  .note{background:#fff;border:var(--border-neo);border-radius:var(--radius);padding:16px 18px;margin:16px 0;box-shadow:var(--shadow-neo-sm);font-size:14px}
+  .note.danger{background:var(--brand);color:var(--ink)}
+  .note.warn{background:var(--brand-3)}
+  /* 色板 */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:20px 0}
+  .swatch{border:var(--border-neo);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-neo-sm);background:#fff}
+  .swatch .chip{height:72px}
+  .swatch .meta{padding:10px 12px;font-size:13px;font-weight:600}
+  .swatch .meta code{display:block;font-size:11px;color:#5a5249;font-weight:500;margin-top:2px}
+  /* 组件展示 */
+  .showcase{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:20px 0;padding:24px;background:#fff;border:var(--border-neo);border-radius:var(--radius);box-shadow:var(--shadow-neo)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 22px;font-size:15px;font-weight:700;border:var(--border-neo);border-radius:12px;cursor:pointer;background:var(--paper)}
+  .btn-primary{background:var(--brand);color:var(--ink);box-shadow:var(--shadow-neo-sm)}
+  .btn-secondary{background:var(--brand-2);color:var(--ink);box-shadow:var(--shadow-neo-sm)}
+  .btn-outline{background:#fff;color:var(--brand)}
+  .btn-danger{background:var(--brand-4);color:var(--ink);box-shadow:var(--shadow-neo-sm)}
+  .card-demo{width:200px;background:#fff;border:var(--border-neo);border-radius:var(--radius);box-shadow:var(--shadow-neo);padding:16px}
+  .card-demo .ttl{font-weight:800;font-size:16px;margin-bottom:6px}
+  .tag-demo{display:inline-block;padding:4px 12px;border:var(--border-neo);border-radius:20px;font-size:12px;font-weight:700;background:var(--brand-5);color:var(--ink)}
+  .pill-demo{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;background:#fff;border:2px solid var(--ink);border-radius:24px;box-shadow:var(--shadow-neo-sm);font-weight:700;font-size:14px}
+  .pill-demo .av{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:var(--brand-6);display:flex;align-items:center;justify-content:center;font-size:18px}
+  .avatar-demo{width:64px;height:64px;border-radius:50%;border:var(--border-neo);background:var(--brand-3);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:var(--shadow-neo-sm)}
+  .empty-demo{width:120px;height:120px;border-radius:50%;border:var(--border-neo);background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:40px}
+  /* 架构树 */
+  .tree{background:#fff;border:var(--border-neo);border-radius:var(--radius);padding:20px 24px;box-shadow:var(--shadow-neo-sm);margin:16px 0;font-size:14px}
+  .tree ul{list-style:none;padding-left:20px}
+  .tree > ul{padding-left:0}
+  .tree li{margin:6px 0;padding-left:14px;border-left:3px solid var(--brand-5)}
+  .tree .pname{font-weight:700}
+  .tree .ptab{font-size:12px;background:var(--brand);color:var(--ink);padding:1px 8px;border-radius:10px;margin-left:6px;font-weight:700}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  th,td{border:2px solid var(--ink);padding:8px 10px;text-align:left}
+  th{background:var(--brand-3);font-weight:800}
+  tbody tr:nth-child(even){background:#fff}
+  .footer{margin-top:60px;padding-top:20px;border-top:3px solid var(--ink);font-size:13px;color:#5a5249}
+</style>
+</head>
+<body>
+
+  <h1>ClothesHub 设计文档</h1>
+  <div class="lead">糖果新粗野风（Candy Neo-Brutalism）· 用户端 / 商家端双端统一设计系统。本规范基于当前代码落地状态编写，适用于微信小程序（Taro + React）两端。</div>
+  <span class="tag">用户端 19 页</span><span class="tag">商家端 15 页</span><span class="tag">Taro + React</span><span class="tag">custom tabBar</span>
+
+  <h2>1. 项目概述</h2>
+  <p>ClothesHub 是一个<strong>多租户服装电商 SaaS</strong>，由四端组成：</p>
+  <table>
+    <thead><tr><th>端</th><th>技术栈</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td>用户端小程序</td><td>Taro + React</td><td>C 端消费者：浏览、试衣、下单、支付、售后</td></tr>
+      <tr><td>商家端小程序</td><td>Taro + React</td><td>B 端商家：商品、订单、库存、POS 收银、员工</td></tr>
+      <tr><td>平台管理后台</td><td>Vite + React 18 + AntD</td><td>平台：租户审核、监管、数据看板、公告</td></tr>
+      <tr><td>服务端</td><td>Koa2 + Prisma + SQLite</td><td>统一 API、多租户数据隔离、支付与履约</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. 设计原则</h2>
+  <div class="note danger"><strong>硬红线：</strong>严禁渐变（gradient）、严禁玻璃拟态（glassmorphism / backdrop-blur）。所有填充必须为实心糖果色。</div>
+  <p>语言要素：</p>
+  <ul>
+    <li><strong>饱和糖果色</strong> —— 高饱和、高辨识度的主色系。</li>
+    <li><strong>3px 墨色粗描边</strong> —— 所有卡片 / 按钮 / 图标统一墨色 <code>#16130F</code> 描边。</li>
+    <li><strong>硬偏移阴影（无模糊）</strong> —— <code>4px 4px 0 var(--ink)</code>，不用柔和投影。</li>
+    <li><strong>实心填充 + 旋转贴纸</strong> —— 扁平、有重量感；用小幅旋转元素增加趣味。</li>
+    <li><strong>双端统一</strong> —— 用户端与商家端共用同一套令牌与组件。</li>
+  </ul>
+
+  <h2>3. 设计令牌</h2>
+  <h3>3.1 色板</h3>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:#16130F"></div><div class="meta">墨色 Ink<code>#16130F · 描边/文字</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#FBF6EC"></div><div class="meta">纸面 Paper<code>#FBF6EC · 页面底</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#FF5470"></div><div class="meta">草莓红 Brand<code>#FF5470 · 主操作</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#FF8A3D"></div><div class="meta">橘 Orange<code>#FF8A3D</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#FFD23F"></div><div class="meta">柠檬黄 Yellow<code>#FFD23F</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#25D0A0"></div><div class="meta">薄荷绿 Mint<code>#25D0A0</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#3DA5FF"></div><div class="meta">天蓝 Blue<code>#3DA5FF</code></div></div>
+    <div class="swatch"><div class="chip" style="background:#A66BFF"></div><div class="meta">葡萄紫 Purple<code>#A66BFF</code></div></div>
+  </div>
+  <div class="note warn"><strong>对比度：</strong>墨色 <code>#16130F</code> 在纸面 / 糖果色上均满足 WCAG AA 文字对比度。语义色（成功/警告/危险）一律用薄荷绿 / 柠檬黄 / 草莓红承载，不依赖红绿区分。</div>
+
+  <h3>3.2 通用变量</h3>
+  <table>
+    <thead><tr><th>令牌</th><th>值</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td><code>--shadow-neo</code></td><td>4px 4px 0 var(--ink)</td><td>卡片 / 主按钮硬阴影</td></tr>
+      <tr><td><code>--shadow-neo-sm</code></td><td>3px 3px 0 var(--ink)</td><td>标签 / 小元素阴影</td></tr>
+      <tr><td><code>--border-neo</code></td><td>3px solid var(--ink)</td><td>统一墨色粗描边</td></tr>
+      <tr><td><code>--border-neo-sm</code></td><td>2px solid var(--ink)</td><td>小元素描边</td></tr>
+      <tr><td><code>--radius</code></td><td>16px</td><td>默认圆角</td></tr>
+      <tr><td>点击区</td><td>≥ 44px</td><td>所有可点元素最小高度</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. 核心组件</h2>
+  <div class="showcase">
+    <button class="btn btn-primary">主操作</button>
+    <button class="btn btn-secondary">次操作</button>
+    <button class="btn btn-outline">描边</button>
+    <button class="btn btn-danger">危险</button>
+    <span class="tag-demo">标签 Tag</span>
+    <div class="avatar-demo">🐰</div>
+    <div class="empty-demo">📦</div>
+  </div>
+  <div class="showcase">
+    <div class="card-demo"><div class="ttl">商品卡片</div><p>4:5 图片 + 标题 + 价格，底部 3px 墨边。</p></div>
+    <div class="pill-demo"><span class="av">🐱</span>分类胶囊</div>
+  </div>
+  <h3>4.1 按钮</h3>
+  <ul>
+    <li><code>.btn-primary</code> 草莓红实心 + 硬阴影，用于主 CTA（下单、支付、保存）。</li>
+    <li><code>.btn-secondary</code> 橘色实心，次级操作（加入购物车）。</li>
+    <li><code>.btn-outline</code> 白底草莓红描边，弱操作（取消、返回）。</li>
+    <li><code>.btn-danger</code> 薄荷绿实心（非红色，避免与品牌红混淆），用于删除 / 退出登录。</li>
+    <li><code>:active</code> 下沉 2px 并缩小阴影，提供按压反馈。</li>
+  </ul>
+  <h3>4.2 卡片 / 标签 / 输入框</h3>
+  <ul>
+    <li>卡片：白底 + <code>--border-neo</code> + <code>--shadow-neo</code>，圆角 16px。</li>
+    <li>标签：实心糖果色 + 2px 墨边 + 硬阴影，圆角胶囊。</li>
+    <li>输入框：2px 墨边，聚焦时描边变品牌红，无柔和光晕。</li>
+  </ul>
+  <h3>4.3 自定义 TabBar</h3>
+  <ul>
+    <li>微信原生 tabBar 不支持粗描边 / 糖果色，故两端均设 <code>custom:true</code> + <code>custom-tab-bar</code> 组件。</li>
+    <li>图标：48×48 极简几何，stroke 3.5；normal 用 <code>#9A8C7E</code>，active 用 <code>#FF5470</code>。</li>
+    <li>用户端 4 tab：首页 / 商品 / 购物车 / 我的；商家端 4 tab：首页 / 商品 / 订单 / 设置。</li>
+  </ul>
+
+  <h2>5. 信息架构</h2>
+  <div class="grid2">
+    <div class="tree">
+      <strong>用户端（4 tab）</strong>
+      <ul>
+        <li><span class="pname">首页</span> <span class="ptab">tab</span></li>
+        <li><span class="pname">商品</span> <span class="ptab">tab</span>
+          <ul><li>列表 list</li><li>详情 detail</li></ul>
+        </li>
+        <li><span class="pname">购物车</span> <span class="ptab">tab</span></li>
+        <li><span class="pname">我的</span> <span class="ptab">tab</span>
+          <ul><li>收藏 favorites</li><li>地址 address</li><li>优惠券 coupon</li><li>历史 history</li></ul>
+        </li>
+        <li>登录 login</li>
+        <li>分类 category</li>
+        <li>搜索 search</li>
+        <li>试衣 tryon/entry</li>
+        <li>活动 activity</li>
+        <li>评价 review</li>
+        <li>订单 order：list / detail / confirm / payment / refund</li>
+      </ul>
+    </div>
+    <div class="tree">
+      <strong>商家端（4 tab）</strong>
+      <ul>
+        <li><span class="pname">首页</span> <span class="ptab">tab</span>（仪表盘）</li>
+        <li><span class="pname">商品</span> <span class="ptab">tab</span>
+          <ul><li>列表 list</li><li>详情 detail</li><li>编辑 edit</li></ul>
+        </li>
+        <li><span class="pname">订单</span> <span class="ptab">tab</span>
+          <ul><li>列表 list</li><li>详情 detail</li></ul>
+        </li>
+        <li><span class="pname">设置</span> <span class="ptab">tab</span></li>
+        <li>登录 login</li>
+        <li>库存 inventory</li>
+        <li>供应商 supplier</li>
+        <li>号码牌 plate</li>
+        <li>广告 ad</li>
+        <li>活动 activity</li>
+        <li>POS 收银 pos/scan</li>
+        <li>员工 staff</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>6. 图标与插画系统</h2>
+  <h3>6.1 TabBar 图标</h3>
+  <p>两端各 4 个 tab，每个 tab 提供 normal / active 两态 SVG（48×48，stroke 3.5）。商家端图标：dashboard（仪表盘）/ product（商品）/ order（订单）/ settings（设置）。SVG 经 Taro 编译内联为 base64 data URI，无需单独域名。</p>
+  <h3>6.2 分类动物插画（像素裁切）</h3>
+  <div class="note">分类图标使用 <code>docs/animals-source.png</code> 九宫格<strong>原图像素裁切</strong>，严禁手绘临摹。映射：童装=蓝象、裙装=橙狐、裤装=黑白猫、外套=棕熊、上衣=粉兔。</div>
+  <h3>6.3 占位与空状态</h3>
+  <ul>
+    <li>商品 / 头像占位：使用糖果色圆形底色 + 动物像素图，<code>overflow:hidden</code> 防溢出。</li>
+    <li>空状态：120px 圆形容器 + 3px 墨边 + 内部 70% 插画。</li>
+  </ul>
+
+  <h2>7. 适配与无障碍</h2>
+  <table>
+    <thead><tr><th>规范</th><th>要求</th></tr></thead>
+    <tbody>
+      <tr><td>单位</td><td>尺寸用 rpx 响应式；固定元素（如 44px 点击区）用大写 PX 防 Taro 转 rpx。</td></tr>
+      <tr><td>安全区</td><td>页面 <code>padding-bottom: calc(96px + env(safe-area-inset-bottom))</code>，防内容被 custom tabBar 遮挡。</td></tr>
+      <tr><td>图片自适应</td><td><code>&lt;Image&gt;</code> 用 aspectFill / aspectFit；容器 <code>overflow:hidden</code>；底色与纸面一致，不露白底。</td></tr>
+      <tr><td>自定义导航</td><td>关键页 <code>navigationStyle:custom</code> 自绘头部，胶囊按钮右侧留安全间距。</td></tr>
+      <tr><td>可达性</td><td>可点元素 ≥44px；文字与墨色对比满足 AA。</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">ClothesHub 设计文档 · 基于 2026-07-29 敲定的糖果新粗野风规范与当前代码落地状态 · 双端统一</div>
+
+</body>
+</html>

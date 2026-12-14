@@ -1,8 +1,12 @@
-import { View, Text, Button } from '@tarojs/components';
+import { View, Text, Button, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import Taro from '@tarojs/taro';
 import { orderService } from '../../services/order.service';
-import type { IOrder } from '@clotheshub/shared';
+import type { IOrder } from '../../types/shared';
+import { OrderStatus } from '../../types/shared';
+import clockIcon from '../../assets/icons/clock.svg';
+import orderIcon from '../../assets/icons/order.svg';
+import PageHeader from '../../components/PageHeader';
 
 const statusMap: Record<string, string> = {
   pending: '待支付',
@@ -15,7 +19,6 @@ const statusMap: Record<string, string> = {
 };
 
 export default function OrderListPage() {
-  const navigate = useNavigate();
   const [orders, setOrders] = useState<IOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState('');
@@ -43,27 +46,28 @@ export default function OrderListPage() {
     try {
       await orderService.cancel(id);
       showToast('订单已取消');
-      setOrders(prev => prev.map(o => o.id === id ? { ...o, status: 'cancelled' as any } : o));
+      setOrders(prev => prev.map(o => o.id === id ? { ...o, status: OrderStatus.CANCELLED } : o));
     } catch {
       showToast('取消失败');
     }
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate('/profile')}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>我的订单</Text>
-      </View>
+      <PageHeader
+        title="我的订单"
+        fallbackUrl="/pages/profile/index"
+        fallbackIsTab
+      />
       {orders.length === 0 ? (
-        <View className="empty"><View className="icon"><Text>📋</Text></View><Text>暂无订单</Text></View>
+        <View className="empty"><View className="icon"><Image src={orderIcon} className="icon-img" mode="aspectFit" /></View><Text>暂无订单</Text></View>
       ) : (
         orders.map(o => (
-          <View key={o.id} className="card" onClick={() => navigate(`/orders/${o.id}`)}>
+          <View key={o.id} className="card" onClick={() => Taro.navigateTo({ url: '/pages/order/detail?id=' + o.id })}>
             <View className="flex-between" style={{ marginBottom: 8 }}>
               <Text style={{ fontSize: 12, color: '#999' }}>{o.orderNo}</Text>
               <Text className={`order-status status-${o.status === 'completed' ? 'shipped' : o.status === 'cancelled' ? 'closed' : o.status}`}>{statusMap[o.status] || o.status}</Text>
@@ -79,7 +83,7 @@ export default function OrderListPage() {
             {o.status === 'pending' && (
               <View className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }} onClick={(e: any) => e.stopPropagation()}>
                 <Button className="btn btn-outline btn-small" onClick={() => handleCancel(o.id)}>取消</Button>
-                <Button className="btn btn-primary btn-small" onClick={() => navigate(`/order/payment/${o.id}`)}>去支付</Button>
+                <Button className="btn btn-primary btn-small" onClick={() => Taro.navigateTo({ url: '/pages/order/payment?id=' + o.id })}>去支付</Button>
               </View>
             )}
           </View>

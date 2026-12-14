@@ -1,55 +1,1185 @@
-*{margin:0;padding:0;box-sizing:border-box}html,body,#root{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f5f5}
-.app-container{max-width:430px;margin:0 auto;min-height:100vh;background:#fff;position:relative;display:flex;flex-direction:column}
-.app-content{flex:1;overflow-y:auto;padding-bottom:70px}
-.bottom-tab{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:56px;background:#fff;border-top:1px solid #eee;display:flex;z-index:100}
-.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:#999;cursor:pointer}
-.tab-item.active{color:#ff4d8f}
-.tab-item .tab-icon{font-size:22px;margin-bottom:2px}
-.page-header{padding:12px;border-bottom:1px solid #f0f0f0;margin-bottom:8px}
-.page-header h2{font-size:18px;color:#333}
-.card{background:#fff;padding:12px;margin:0 12px 10px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
-.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.card-header h3{font-size:15px;color:#333}
-.btn{padding:8px 20px;border-radius:20px;border:none;font-size:14px;cursor:pointer;display:inline-block;text-align:center}
-.btn-primary{background:linear-gradient(135deg,#ff4d8f,#ff6b9d);color:#fff;width:100%}
-.btn-outline{border:1px solid #ff4d8f;color:#ff4d8f;background:#fff}
-.btn-small{padding:5px 14px;font-size:12px;border-radius:14px}
-.flex-row{display:flex;gap:8px;align-items:center}
-.flex-between{display:flex;justify-content:space-between;align-items:center}
-.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px}
-.tag-pink{background:#fff0f5;color:#ff4d8f}
-.tag-orange{background:#fff7e6;color:#fa8c16}
-.tag-green{background:#f6ffed;color:#52c41a}
-.tag-gray{background:#f5f5f5;color:#999}
-.input{width:100%;padding:10px 12px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;outline:none;background:#f8f8f8}
-.input:focus{border-color:#ff4d8f;background:#fff}
-.search-bar{padding:0 12px;margin-bottom:12px}
-.search-bar .input{background:#f0f0f0;border:none;border-radius:20px}
-.product-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px}
-.product-card{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.06);cursor:pointer}
-.product-card .img-placeholder{width:100%;height:180px;background:linear-gradient(135deg,#f5f0ff,#fff0f5);display:flex;align-items:center;justify-content:center;font-size:40px}
-.product-card .info{padding:8px}
-.product-card .name{font-size:13px;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.product-card .price-row{display:flex;align-items:baseline;gap:4px;margin-top:4px}
-.product-card .price{font-size:16px;font-weight:700;color:#ff4d8f}
-.product-card .original{font-size:11px;color:#ccc;text-decoration:line-through}
-.product-card .sold{font-size:10px;color:#999}
-.empty{text-align:center;padding:40px 20px;color:#999;font-size:14px}
-.empty .icon{font-size:48px;margin-bottom:12px}
-.banner{width:100%;height:160px;background:linear-gradient(135deg,#ff4d8f,#ff8a65);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:600;margin-bottom:12px}
-.section{padding:0 12px;margin-bottom:16px}
-.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.section-header h3{font-size:16px;color:#333}
-.section-header span{font-size:12px;color:#999;cursor:pointer}
-.category-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 0}
-.category-item{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;cursor:pointer}
-.category-item .cat-icon{width:48px;height:48px;border-radius:50%;background:#f8f0ff;display:flex;align-items:center;justify-content:center;font-size:22px}
-.category-item .cat-name{font-size:11px;color:#666}
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
-.modal-sheet{width:100%;max-width:430px;background:#fff;border-radius:12px 12px 0 0;padding:20px;max-height:80vh;overflow-y:auto}
-.tryon-tag{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ff4d8f,#ff8a65);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px}
-.order-status{font-size:12px;padding:2px 8px;border-radius:10px}
-.status-pending{background:#fff7e6;color:#fa8c16}
-.status-paid{background:#e6f7ff;color:#1890ff}
-.status-shipped{background:#f6ffed;color:#52c41a}
-.status-closed{background:#f5f5f5;color:#999}
+/* ==================== ClothesHub — Editorial Fashion Design System ==================== */
+
+/* Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body, #root {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.01em;
+}
+
+/* ==================== Design Tokens（糖果新粗野风 Candy Neo-Brutalism） ==================== */
+page {
+  /* — 核心墨色 / 纸面 — */
+  --ink: #16130F;
+  --ink-muted: #9A8C7E;
+  --paper: #FBF6EC;
+  --surface: #FFFFFF;
+
+  /* — 糖果品牌色 — */
+  --brand: #FF5470;        /* 草莓红（主操作） */
+  --brand-dark: #E03A57;
+  --brand-2: #FF8A3D;      /* 橘 */
+  --brand-3: #FFD23F;      /* 柠檬黄 */
+  --mint: #25D0A0;         /* 薄荷绿 */
+  --sky: #3DA5FF;          /* 天蓝 */
+  --grape: #A66BFF;        /* 葡萄紫 */
+
+  /* — 糖果色跨端别名（与 merchant 端 --brand-4/5/6 对齐） — */
+  --brand-4: var(--mint);
+  --brand-5: var(--sky);
+  --brand-6: var(--grape);
+
+  /* — 语义色（保留旧变量名以便组件复用） — */
+  --color-primary: #FF5470;
+  --color-primary-light: #FFE3E9;
+  --color-primary-dark: #E03A57;
+  --color-primary-subtle: #FFF0F3;
+  --color-accent: #25D0A0;
+  --color-accent-light: #DDF7EF;
+
+  /* — Neutrals — */
+  --color-bg: #FBF6EC;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-border: #16130F;
+  --color-border-subtle: #ECE3D5;
+
+  /* — Text — */
+  --color-text: #16130F;
+  --color-text-secondary: #5C5249;
+  --color-text-muted: #9A8C7E;
+  --color-text-inverse: #FFFFFF;
+
+  /* — Semantic — */
+  --color-success: #25D0A0;
+  --color-warning: #FF8A3D;
+  --color-danger: #FF4D6D;
+  --color-info: #3DA5FF;
+
+  /* — Typography Scale — */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* — Spacing Scale — */
+  --space-0: 0;
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 18px;
+  --space-4: 24px;
+  --space-5: 30px;
+  --space-6: 36px;
+  --space-8: 48px;
+  --space-10: 60px;
+  --space-12: 72px;
+  --space-16: 96px;
+
+  /* — Radii — */
+  --radius-xs: 10px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* — Neo-Brutalism 硬阴影（无模糊） — */
+  --shadow-neo: 4px 4px 0 var(--ink);
+  --shadow-neo-sm: 3px 3px 0 var(--ink);
+  --shadow-neo-lg: 6px 6px 0 var(--ink);
+  --border-neo: 3px solid var(--ink);
+  --border-neo-sm: 2px solid var(--ink);
+
+  /* — 兼容别名：一律指向硬偏移阴影，不得再出现模糊柔化 — */
+  --shadow-xs: var(--shadow-neo-sm);
+  --shadow-sm: var(--shadow-neo-sm);
+  --shadow-md: var(--shadow-neo);
+  --shadow-lg: var(--shadow-neo-lg);
+
+  /* — Transitions — */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+}
+
+/* ==================== Page Containers ==================== */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--color-bg);
+  /*
+   * 浮动药丸 tabBar：
+   * - 药丸高度: 56px
+   * - 药丸底边到屏幕底: env(safe-area-inset-bottom)
+   * - 内容到药丸的呼吸间距: 16px
+   * 总计 ≈ 72px + safe-area
+   *
+   * 用大写 PX 阻止 Taro px→rpx 转换
+   */
+  padding-bottom: calc(72PX + env(safe-area-inset-bottom));
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /*
+   * 关键修复：Taro 构建会把 px 自动转成 rpx（1rpx ≈ 0.5px @375pt屏幕）
+   * 所以必须写大写 PX 阻止转换，或直接写正确物理值的 2 倍（rpx）。
+   *
+   * 状态栏高度：iPhone 14/15 约 47-54px（Dynamic Island 更高）
+   * 导航栏内容区：标准 44px
+   * 总计：padding-top(状态栏) + min-height(导航栏) ≈ 96-100px
+   */
+  padding-top: var(--sbh, env(safe-area-inset-top));
+  min-height: 88PX;
+  /* 白色背景 + 硬偏移阴影，跟米黄页面背景区分 */
+  background: var(--color-surface);
+  box-shadow: 4PX 4PX 0 var(--ink);
+  border-bottom: var(--border-neo-sm);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.page-header-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+
+/* ==================== Search Bar（首页顶部导航区） ==================== */
+.search-bar {
+  display: flex;
+  align-items: center;
+  /* 状态栏偏移：优先用 JS 注入的 --sbh（真实状态栏高度，env() 在小程序常返回 0） */
+  padding-top: var(--sbh, env(safe-area-inset-top));
+  padding-left: var(--space-4);
+  /* 右侧安全边距：优先用 JS 注入的 --sbr（避开胶囊按钮），默认 120rpx 兜底 */
+  padding-right: var(--sbr, 120rpx);
+  /* 底部微留呼吸 */
+  padding-bottom: 2PX;
+  background: var(--color-surface);
+  border-bottom: 1PX solid var(--color-border-subtle);
+  /* 固定在顶部，与胶囊按钮同行 */
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  /* 裁切溢出，确保搜索框视觉上不进入胶囊区域 */
+  overflow: hidden;
+}
+
+.search-bar-inner {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  /* 物理 44px 搜索框（小写 px 会被转成 44rpx≈22px 太矮） */
+  height: 44PX;
+  background: var(--surface);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-full);
+  padding: 0 var(--space-4);
+  gap: var(--space-2);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.search-bar-icon {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.search-bar-placeholder {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+}
+
+/* ==================== Section Layout ==================== */
+.section {
+  padding: 0 var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-2);
+  padding: var(--space-3) 0 var(--space-1);
+}
+
+.section-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  margin-left: var(--space-2);
+}
+
+.section-more {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+/* ==================== Banner ==================== */
+.banner-section {
+  padding: var(--space-1) var(--space-4) 0;
+}
+
+.banner {
+  height: 120px;
+  background: var(--brand);
+  border: var(--border-neo);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-neo);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: var(--space-4);
+  position: relative;
+  overflow: hidden;
+}
+
+.banner::after {
+  content: '';
+  position: absolute;
+  top: -24px;
+  right: -24px;
+  width: 96px;
+  height: 96px;
+  background: var(--brand-3);
+  border: var(--border-neo-sm);
+  border-radius: 50%;
+}
+
+.banner-eyebrow {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-1);
+}
+
+.banner-title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-inverse);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+}
+
+.banner-subtitle {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.8);
+  margin-top: var(--space-1);
+}
+
+/* ==================== Category Grid ==================== */
+.category-scroll {
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+  padding: 0 var(--space-4);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.category-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 68px;
+  cursor: pointer;
+}
+
+.category-icon-wrap {
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.category-icon-wrap:active {
+  transform: scale(0.95);
+}
+
+.category-name {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+/* ==================== Category Capsule（动物胶囊） ==================== */
+.cat-scroll {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding: var(--space-1) var(--space-4) var(--space-3);
+  scrollbar-width: none;
+}
+
+.cat-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px 8px 8px;
+  background: var(--paper);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-neo-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.cat-pill:active {
+  transform: translate(-1px, -1px);
+}
+
+.cat-pill.active {
+  background: var(--brand);
+  border-color: var(--ink);
+}
+
+.cat-pill.active .cat-txt {
+  color: #fff;
+}
+
+.cat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: var(--border-neo-sm);
+  background: #fff;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cat-txt {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+
+/* ==================== Product Grid ==================== */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.product-card {
+  background: var(--surface);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-neo-sm);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.product-card:active {
+  transform: translate(-1px, -1px);
+  box-shadow: var(--shadow-neo);
+}
+
+.product-card-img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: var(--paper);
+  border-bottom: var(--border-neo-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.product-card-badge {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  background: var(--brand-3);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  padding: 3px 10px;
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.product-card-info {
+  padding: var(--space-2);
+}
+
+.product-card-name {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  color: var(--color-text);
+  line-height: var(--leading-tight);
+  margin-bottom: var(--space-1);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.product-card-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.product-card-price {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-primary);
+}
+
+.product-card-original {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.product-card-sold {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+/* ==================== Cards ==================== */
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin: 0 var(--space-4) var(--space-3);
+  box-shadow: var(--shadow-xs);
+}
+
+.card-flush {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* ==================== Buttons ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-5);
+  height: 48px;
+  border-radius: var(--radius-md);
+  border: none;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: all var(--duration-fast) var(--ease-out);
+  letter-spacing: 0.01em;
+}
+
+.btn:active {
+  opacity: 0.88;
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--brand);
+  color: #fff;
+  border: var(--border-neo);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-secondary {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-primary);
+  border: 1.5px solid var(--color-primary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+  padding: 0 var(--space-3);
+  height: 36px;
+  line-height: normal;
+}
+.btn-ghost::after {
+  border: none;
+}
+
+.btn-danger {
+  background: transparent;
+  color: var(--color-danger);
+  border: 1.5px solid var(--color-danger);
+}
+
+.btn-sm {
+  height: 36px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+  border-radius: var(--radius-sm);
+}
+
+.btn-lg {
+  height: 56px;
+  padding: 0 var(--space-8);
+  font-size: var(--text-lg);
+  border-radius: var(--radius-lg);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-round {
+  border-radius: var(--radius-full);
+}
+
+/* ==================== Forms ==================== */
+.form-group {
+  margin-bottom: var(--space-5);
+}
+
+.form-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+  display: block;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.form-input {
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.form-input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+}
+
+.form-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* ==================== Tags ==================== */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.tag-primary {
+  background: var(--brand);
+  color: #fff;
+  border: var(--border-neo-sm);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.tag-accent {
+  background: var(--mint);
+  color: var(--ink);
+  border: var(--border-neo-sm);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.tag-outline {
+  background: transparent;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+/* ==================== Toast ==================== */
+.toast-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast-content {
+  background: rgba(44, 36, 32, 0.85);
+  color: var(--color-text-inverse);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  backdrop-filter: blur(8px);
+  max-width: 200px;
+  text-align: center;
+}
+
+/* ==================== Empty State ==================== */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /*
+   * 不用 flex:1 + justify-content:center！
+   * 父容器 .page 有 min-height:100vh，flex:1 会吃掉所有剩余空间并居中，
+   * 导致空状态内容（兔子图标）跑到屏幕正中央、上下各一大片空白。
+   * 改为固定 padding：上距排序栏一段距离，下距 tabBar 一段距离。
+   */
+  padding-top: 80PX;
+  padding-bottom: 100PX;
+  padding-left: var(--space-4);
+  padding-right: var(--space-4);
+  text-align: center;
+}
+
+.empty-state-icon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: var(--border-neo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+
+.empty-state-icon image,
+.empty-state-icon .empty-state-img {
+  width: 70%;
+  height: 70%;
+  display: block;
+}
+
+.empty-state-title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.empty-state-desc {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+  max-width: 240px;
+}
+
+/* ==================== Empty / Inline Icon（旧 .empty 结构，糖果风重制） ==================== */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  gap: var(--space-2);
+}
+
+.empty .icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: var(--border-neo);
+  box-shadow: var(--shadow-neo-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-2);
+}
+
+.empty .icon .icon-img {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+/* 行内语义图标：与文字基线并排 */
+.icon-inline {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+/* 评分星标 */
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rating-star {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.rating-lg .rating-star {
+  width: 26px;
+  height: 26px;
+}
+
+/* ==================== Loading ==================== */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16) var(--space-8);
+  color: var(--color-text-muted);
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin-bottom: var(--space-3);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  font-size: var(--text-base);
+}
+
+/* ==================== Divider ==================== */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-5) 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* ==================== Utilities ==================== */
+.flex-row { display: flex; flex-direction: row; align-items: center; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-1 { flex: 1; }
+.gap-1 { gap: var(--space-1); }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+
+/* ==================== Login Page ==================== */
+.login-page {
+  min-height: 100vh;
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative shapes */
+.login-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.login-deco-1 {
+  width: 320px;
+  height: 320px;
+  background: rgba(255, 138, 61, 0.12);
+  top: -100px;
+  right: -80px;
+}
+
+.login-deco-2 {
+  width: 240px;
+  height: 240px;
+  background: rgba(37, 208, 160, 0.10);
+  bottom: -60px;
+  left: -60px;
+}
+
+.login-deco-3 {
+  width: 160px;
+  height: 160px;
+  background: rgba(255, 210, 63, 0.12);
+  top: 40%;
+  left: -40px;
+}
+
+.login-content {
+  width: 100%;
+  max-width: 340px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Brand */
+.login-brand {
+  text-align: center;
+  margin-bottom: var(--space-10);
+}
+
+.login-logo {
+  width: 80px;
+  height: 80px;
+  border-radius: 22px;
+  background: var(--brand);
+  border: var(--border-neo);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-5);
+  box-shadow: var(--shadow-neo);
+}
+
+.login-logo-letter {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--color-text-inverse);
+  letter-spacing: -0.03em;
+}
+
+.login-brand-name {
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  letter-spacing: -0.03em;
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.login-brand-tagline {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+  display: block;
+  letter-spacing: 0.02em;
+}
+
+/* ==================== Profile Page ==================== */
+.profile-page {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.profile-card {
+  margin: var(--space-3) var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  background: var(--surface);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+.profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--brand-3);
+  border: var(--border-neo);
+  box-shadow: var(--shadow-neo-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-3);
+  overflow: hidden;
+}
+
+.profile-avatar-img {
+  width: 60%;
+  height: 60%;
+  display: block;
+}
+
+.profile-name {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  display: block;
+}
+
+.profile-phone {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  display: block;
+  margin-top: 4px;
+}
+
+.profile-menu {
+  margin: 0 var(--space-4) var(--space-3);
+  padding: 0;
+  background: var(--surface);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-neo-sm);
+  overflow: hidden;
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px var(--space-4);
+  cursor: pointer;
+}
+
+.profile-menu-item:active {
+  background: var(--paper);
+}
+
+.profile-menu-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+/* Form card */
+.login-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8) var(--space-6);
+  box-shadow: var(--shadow-lg);
+  text-align: center;
+}
+
+.login-welcome {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  display: block;
+  margin-bottom: var(--space-2);
+}
+
+.login-hint {
+  font-size: var(--text-base);
+  color: var(--color-text-muted);
+  display: block;
+  margin-bottom: var(--space-8);
+  line-height: var(--leading-relaxed);
+}
+
+/* Submit button */
+.login-btn-primary {
+  width: 100%;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--brand);
+  color: #fff;
+  border: var(--border-neo);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  letter-spacing: 0.02em;
+  box-shadow: var(--shadow-neo);
+}
+
+.login-btn-primary:active {
+  opacity: 0.9;
+  transform: scale(0.98);
+}
+
+/* 次级入口：仅微信身份登录（不绑定手机号） */
+.login-btn-ghost {
+  width: 100%;
+  height: 44px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-md);
+  background: transparent;
+  border: var(--border-neo-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-btn-ghost::after {
+  border: none;
+}
+
+.login-btn-ghost-text {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.login-btn-ghost:active {
+  opacity: 0.7;
+}
+
+.login-btn-icon {
+  font-size: 20px;
+}
+
+/* Features */
+.login-features {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.login-feature-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.login-feature-icon {
+  font-size: 24px;
+}
+
+.login-feature-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+/* Footer */
+.login-footer {
+  text-align: center;
+  margin-top: var(--space-8);
+}
+
+.login-footer-text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: var(--leading-relaxed);
+}
+
+.login-footer-link {
+  color: var(--color-primary);
+  font-weight: var(--weight-medium);
+}
+
+/* ============================================
+   商品详情图集（轮播 + 大图预览）
+   ============================================ */
+.gallery {
+  width: 100%;
+  background: var(--paper);
+  border-bottom: var(--border-neo);
+}
+
+.gallery-swiper {
+  width: 100%;
+  height: 750PX;
+}
+
+.gallery-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallery-img {
+  width: 100%;
+  height: 750PX;
+}
+
+.gallery-empty {
+  width: 100%;
+  height: 750PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}

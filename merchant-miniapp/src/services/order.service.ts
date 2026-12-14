@@ -6,26 +6,26 @@ import type {
   IShipDTO,
   IRefundApplyDTO,
   IOrderQuery,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const orderService = {
   /** 获取订单列表 */
   getList: (params?: IOrderQuery) =>
-    api.get<any, IPaginatedResponse<IOrder>>('/orders', { params }),
+    api.get<IPaginatedResponse<IOrder>>('/orders', { params }),
 
   /** 获取订单详情 */
   getDetail: (id: number) =>
-    api.get<any, IApiResponse<IOrder>>(`/orders/${id}`),
+    api.get<IApiResponse<IOrder>>(`/orders/${id}`),
 
   /** 发货 */
   ship: (id: number, data: IShipDTO) =>
-    api.post<any, IApiResponse<IOrder>>(`/orders/${id}/ship`, data),
+    api.post<IApiResponse<IOrder>>(`/orders/${id}/ship`, data),
 
   /** 同意退款 */
   approveRefund: (id: number) =>
-    api.post<any, IApiResponse<IOrder>>(`/orders/${id}/refund/approve`),
+    api.post<IApiResponse<IOrder>>(`/orders/${id}/refund/approve`),
 
   /** 驳回退款 */
   rejectRefund: (id: number, data: IRefundApplyDTO) =>
-    api.post<any, IApiResponse<IOrder>>(`/orders/${id}/refund/reject`, data),
+    api.post<IApiResponse<IOrder>>(`/orders/${id}/refund/reject`, data),
 };

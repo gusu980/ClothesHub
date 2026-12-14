@@ -1,0 +1,101 @@
+/**
+ * PageHeader —— 全局统一页面头部
+ *
+ * 单位说明：小程序里 Taro 会把小写 px 转成 rpx，
+ * 这里所有涉及【物理尺寸精度】的值一律用大写 PX 阻止转换，
+ * 保证在任何 DPR 设备上都是精确的逻辑像素。
+ */
+
+.ph-wrap {
+  background: var(--color-surface, #ffffff);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1PX solid var(--color-border-subtle, #ece3d5);
+}
+
+/* ---------- 第 1 行：导航栏 ---------- */
+.ph-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 左侧常规内边距；右侧固定预留 100PX 给微信胶囊按钮 */
+  padding-left: 12PX;
+  padding-right: 100PX;
+  min-height: 44PX;
+}
+
+/* 左右插槽：等宽保证视觉平衡，标题绝对居中不受其影响 */
+.ph-slot {
+  display: flex;
+  align-items: center;
+  min-width: 40PX;
+  height: 44PX;
+  flex-shrink: 0;
+}
+
+.ph-slot-left {
+  justify-content: flex-start;
+}
+
+.ph-slot-right {
+  justify-content: flex-end;
+  gap: 4PX;
+}
+
+/* 按钮：热区 40×44PX，满足无障碍最小触摸目标（≥44×44pt 的实用折中） */
+.ph-btn {
+  width: 40PX;
+  height: 44PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8PX;
+  transition: background-color 0.15s ease;
+}
+
+.ph-btn-hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.ph-btn-icon {
+  width: 20PX;
+  height: 20PX;
+}
+
+/* ---------- 居中标题 ---------- */
+.ph-title-box {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6PX;
+  /* 防止超长标题顶到两侧按钮 */
+  max-width: 55%;
+  pointer-events: none;
+}
+
+.ph-title-icon {
+  width: 18PX;
+  height: 18PX;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.ph-title {
+  font-size: 17PX;
+  font-weight: 600;
+  color: var(--color-text, #16130f);
+  letter-spacing: 0.5PX;
+  /* 单行省略，避免换行撑高导航栏 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 第 2 行：附加内容 ---------- */
+.ph-extra-row {
+  padding: 10PX 16PX 14PX;
+}

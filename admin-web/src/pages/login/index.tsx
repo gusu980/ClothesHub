@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Form, Input, Button, message } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuthStore } from '../../store/authStore';
+import { getErrorMessage } from '../../services/apiError';
 
 export default function LoginPage() {
   const [loading, setLoading] = useState(false);
@@ -13,7 +14,7 @@ export default function LoginPage() {
   // 已登录则跳转（用 effect 避免 render 期间调用 navigate）
   useEffect(() => {
     if (token) {
-      const from = (location.state as any)?.from?.pathname || '/dashboard';
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
       navigate(from, { replace: true });
     }
   }, [token, navigate, location.state]);
@@ -23,10 +24,10 @@ export default function LoginPage() {
     try {
       await login(values.username, values.password);
       message.success('登录成功');
-      const from = (location.state as any)?.from?.pathname || '/dashboard';
+      const from = (location.state as { from?: { pathname?: string } } | null)?.from?.pathname || '/dashboard';
       navigate(from, { replace: true });
-    } catch (err: any) {
-      message.error(err.message || '登录失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '登录失败'));
     } finally {
       setLoading(false);
     }
@@ -51,9 +52,11 @@ export default function LoginPage() {
               登 录
             </Button>
           </Form.Item>
-          <div style={{ textAlign: 'center', color: '#bbb', fontSize: 12 }}>
-            测试账号：admin / admin123
-          </div>
+          {import.meta.env.DEV && (
+            <div style={{ textAlign: 'center', color: '#bbb', fontSize: 12 }}>
+              测试账号：admin / admin123
+            </div>
+          )}
         </Form>
       </div>
     </div>

@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Button, Input, Textarea } from '@tarojs/components'
-import { useNavigate, useParams } from 'react-router-dom'
+import { View, Text, Button, Input, Textarea, Picker } from '@tarojs/components'
+import Taro, { useRouter } from '@tarojs/taro'
+import { safeBack } from '../../utils/nav';
 import { productService } from '../../services/product.service'
-import type { IProduct, ICategory, ICreateSkuDTO } from '@clotheshub/shared'
+import type { IProduct, ICategory, ICreateSkuDTO } from '../../types/shared'
+import PageHeader from '../../components/PageHeader';
 
 export default function ProductEditPage() {
-  const navigate = useNavigate()
-  const { id } = useParams<{ id: string }>()
+  const router = useRouter()
+  const id = router.params.id
   const isEdit = Boolean(id)
 
   const [loading, setLoading] = useState(false)
@@ -17,6 +19,7 @@ export default function ProductEditPage() {
   // Form fields
   const [name, setName] = useState('')
   const [categoryId, setCategoryId] = useState(0)
+  const [categoryIndex, setCategoryIndex] = useState(0)
   const [price, setPrice] = useState(0)
   const [originalPrice, setOriginalPrice] = useState(0)
   const [costPrice, setCostPrice] = useState(0)
@@ -24,7 +27,9 @@ export default function ProductEditPage() {
   const [images, setImages] = useState('')
   const [description, setDescription] = useState('')
   const [tryonEnabled, setTryonEnabled] = useState(0)
+  const [tryonIndex, setTryonIndex] = useState(0)
   const [status, setStatus] = useState(1)
+  const [statusIndex, setStatusIndex] = useState(0)
   const [skus, setSkus] = useState<ICreateSkuDTO[]>([{ color: '', size: '', price: 0, stock: 0 }])
 
   useEffect(() => {
@@ -37,9 +42,10 @@ export default function ProductEditPage() {
   const loadCategories = async () => {
     try {
       const res = await productService.getCategories()
-      setCategories(res.data || [])
+      const catData = res?.data
+      setCategories(Array.isArray(catData) ? catData : [])
     } catch {
-      // Silently fail - categories are optional
+      // Silently fail
     }
   }
 
@@ -50,16 +56,19 @@ export default function ProductEditPage() {
       const p: IProduct = res.data
       setName(p.name)
       setCategoryId(p.categoryId)
-      setPrice(p.price)
-      setOriginalPrice(p.originalPrice || 0)
-      setCostPrice(p.costPrice || 0)
+      setPrice(Number(p.price) || 0)
+      setOriginalPrice(Number(p.originalPrice) || 0)
+      setCostPrice(Number(p.costPrice) || 0)
       setMainImage(p.mainImage || '')
       setImages((p.images || []).join('\n'))
       setDescription(p.description || '')
       setTryonEnabled(p.tryonEnabled)
+      setTryonIndex(p.tryonEnabled)
+      // status: 1=上架、0=下架；picker 下标 0=上架、1=下架
       setStatus(p.status)
+      setStatusIndex(p.status === 1 ? 0 : 1)
       if (p.skus && p.skus.length > 0) {
-        setSkus(p.skus.map(s => ({ color: s.color, size: s.size, price: s.price, stock: s.stock })))
+        setSkus(p.skus.map(s => ({ color: s.color, size: s.size, price: Number(s.price) || 0, stock: s.stock })))
       }
     } catch (err: any) {
       setError(err.message || '加载商品失败')
@@ -113,7 +122,8 @@ export default function ProductEditPage() {
       } else {
         await productService.create(payload as any)
       }
-      navigate('/products')
+      Taro.showToast({ title: '保存成功', icon: 'success' })
+      setTimeout(() => safeBack('/pages/dashboard/index'), 1000)
     } catch (err: any) {
       setError(err.message || '保存失败')
     } finally {
@@ -122,87 +132,120 @@ export default function ProductEditPage() {
   }
 
   if (loading) {
-    return <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View>
+    return <View className="loading-container"><Text>加载中...</Text></View>
   }
 
   return (
-    <View>
-      <View className="page-header">
-        <Button className="btn btn-small btn-default" onClick={() => navigate('/products')}>← 返回</Button>
-        <Text style={{ fontSize: 18, color: '#333', marginBottom: 2, fontWeight: 'bold', marginLeft: 8 }}>{isEdit ? '编辑商品' : '新建商品'}</Text>
-      </View>
+    <View className="dashboard-container">
+      <PageHeader
+        title={isEdit ? '编辑商品' : '新建商品'}
+        fallbackUrl="/pages/product/list"
+        fallbackIsTab
+      />
 
-      {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
+      {error && <View className="error-card" style={{ marginBottom: 24 }}><Text>{error}</Text></View>}
 
       <View className="card">
         <View className="form-item">
-          <Text>商品名称 *</Text>
+          <Text className="form-label">商品名称 *</Text>
           <Input className="input" value={name} onInput={e => setName(e.detail.value)} placeholder="请输入商品名称" />
         </View>
         <View className="form-item">
-          <Text>分类 *</Text>
-          <select className="input" value={categoryId} onChange={e => setCategoryId(Number(e.target.value))}>
-            <option value={0}>请选择分类</option>
-            {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          <Text className="form-label">分类 *</Text>
+          <Picker
+            mode="selector"
+            range={categories.map(c => c.name)}
+            value={categoryIndex}
+            onChange={e => {
+              const idx = Number(e.detail.value)
+              setCategoryIndex(idx)
+              setCategoryId(categories[idx]?.id || 0)
+            }}
+          >
+            <View className="input picker-input">
+              <Text>{categoryIndex > 0 ? categories[categoryIndex]?.name : '请选择分类'}</Text>
+            </View>
+          </Picker>
         </View>
         <View className="form-item">
-          <Text>售价 *</Text>
-          <Input className="input" type="number" value={price || ''} onInput={e => setPrice(Number(e.detail.value))} placeholder="销售价格" />
+          <Text className="form-label">售价 *</Text>
+          <Input className="input" type="digit" value={price || ''} onInput={e => setPrice(Number(e.detail.value))} placeholder="销售价格" />
         </View>
         <View className="form-item">
-          <Text>原价</Text>
-          <Input className="input" type="number" value={originalPrice || ''} onInput={e => setOriginalPrice(Number(e.detail.value))} placeholder="划线价（选填）" />
+          <Text className="form-label">原价</Text>
+          <Input className="input" type="digit" value={originalPrice || ''} onInput={e => setOriginalPrice(Number(e.detail.value))} placeholder="划线价（选填）" />
         </View>
         <View className="form-item">
-          <Text>成本价</Text>
-          <Input className="input" type="number" value={costPrice || ''} onInput={e => setCostPrice(Number(e.detail.value))} placeholder="成本价（选填）" />
+          <Text className="form-label">成本价</Text>
+          <Input className="input" type="digit" value={costPrice || ''} onInput={e => setCostPrice(Number(e.detail.value))} placeholder="成本价（选填）" />
         </View>
         <View className="form-item">
-          <Text>主图URL</Text>
+          <Text className="form-label">主图URL</Text>
           <Input className="input" value={mainImage} onInput={e => setMainImage(e.detail.value)} placeholder="商品主图链接" />
         </View>
         <View className="form-item">
-          <Text>图片列表（每行一个URL）</Text>
-          <Textarea className="input" value={images} onInput={e => setImages(e.detail.value)} placeholder="图片链接，每行一个" />
+          <Text className="form-label">图片列表（每行一个URL）</Text>
+          <Textarea className="input textarea-input" value={images} onInput={e => setImages(e.detail.value)} placeholder="图片链接，每行一个" />
         </View>
         <View className="form-item">
-          <Text>描述</Text>
-          <Textarea className="input" value={description} onInput={e => setDescription(e.detail.value)} placeholder="商品描述" />
+          <Text className="form-label">描述</Text>
+          <Textarea className="input textarea-input" value={description} onInput={e => setDescription(e.detail.value)} placeholder="商品描述" />
         </View>
         <View className="form-item">
-          <Text>在线试衣</Text>
-          <select className="input" value={tryonEnabled} onChange={e => setTryonEnabled(Number(e.target.value))}>
-            <option value={0}>关闭</option><option value={1}>开启</option>
-          </select>
+          <Text className="form-label">在线试衣</Text>
+          <Picker
+            mode="selector"
+            range={['关闭', '开启']}
+            value={tryonIndex}
+            onChange={e => {
+              const idx = Number(e.detail.value)
+              setTryonIndex(idx)
+              setTryonEnabled(idx)
+            }}
+          >
+            <View className="input picker-input">
+              <Text>{tryonIndex === 1 ? '开启' : '关闭'}</Text>
+            </View>
+          </Picker>
         </View>
         {isEdit && <View className="form-item">
-          <Text>状态</Text>
-          <select className="input" value={status} onChange={e => setStatus(Number(e.target.value))}>
-            <option value={1}>上架</option><option value={0}>下架</option>
-          </select>
+          <Text className="form-label">状态</Text>
+          <Picker
+            mode="selector"
+            range={['上架', '下架']}
+            value={statusIndex}
+            onChange={e => {
+              const idx = Number(e.detail.value)
+              setStatusIndex(idx)
+              setStatus(idx === 0 ? 1 : 0)
+            }}
+          >
+            <View className="input picker-input">
+              <Text>{status === 1 ? '上架' : '下架'}</Text>
+            </View>
+          </Picker>
         </View>}
       </View>
 
       <View className="card">
-        <View className="card-header flex-between">
-          <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>SKU 规格</Text>
+        <View className="flex-between" style={{ marginBottom: 20 }}>
+          <Text className="card-title">SKU 规格</Text>
           <Button className="btn btn-small btn-primary" onClick={addSku}>+ 添加SKU</Button>
         </View>
         {skus.map((sku, i) => (
-          <View key={i} style={{ padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <View style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <Input className="input" style={{ flex: 1, minWidth: 60 }} placeholder="颜色" value={sku.color} onInput={e => updateSku(i, 'color', e.detail.value)} />
-              <Input className="input" style={{ flex: 1, minWidth: 60 }} placeholder="尺码" value={sku.size} onInput={e => updateSku(i, 'size', e.detail.value)} />
-              <Input className="input" style={{ width: 80 }} type="number" placeholder="价格" value={sku.price || ''} onInput={e => updateSku(i, 'price', Number(e.detail.value))} />
-              <Input className="input" style={{ width: 80 }} type="number" placeholder="库存" value={sku.stock || ''} onInput={e => updateSku(i, 'stock', Number(e.detail.value))} />
+          <View key={i} style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f5' }}>
+            <View style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Input className="input" style={{ flex: 1, minWidth: 100 }} placeholder="颜色" value={sku.color} onInput={e => updateSku(i, 'color', e.detail.value)} />
+              <Input className="input" style={{ flex: 1, minWidth: 100 }} placeholder="尺码" value={sku.size} onInput={e => updateSku(i, 'size', e.detail.value)} />
+              <Input className="input" style={{ width: 100 }} type="digit" placeholder="价格" value={sku.price || ''} onInput={e => updateSku(i, 'price', Number(e.detail.value))} />
+              <Input className="input" style={{ width: 100 }} type="number" placeholder="库存" value={sku.stock || ''} onInput={e => updateSku(i, 'stock', Number(e.detail.value))} />
               {skus.length > 1 && <Button className="btn btn-small btn-danger" onClick={() => removeSku(i)}>删除</Button>}
             </View>
           </View>
         ))}
       </View>
 
-      <Button className="btn btn-primary" style={{ width: '100%', marginTop: 12 }} onClick={handleSubmit} disabled={saving}>
+      <Button className="btn btn-primary" style={{ width: '100%', marginTop: 24, height: 48 }} onClick={handleSubmit} disabled={saving}>
         {saving ? '保存中...' : (isEdit ? '保存修改' : '创建商品')}
       </Button>
     </View>

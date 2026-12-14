@@ -1,22 +1,24 @@
 import { create } from 'zustand';
+import Taro from '@tarojs/taro';
 
-/** 安全地从 localStorage 解析 JSON */
+/** 安全地从 Taro 存储解析 JSON */
 function safeJsonParse<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = Taro.getStorageSync(key);
     if (!raw || raw === 'undefined' || raw === 'null') return null;
     return JSON.parse(raw) as T;
   } catch {
-    localStorage.removeItem(key);
+    Taro.removeStorageSync(key);
     return null;
   }
 }
 
+/** 登录接口返回的用户结构（服务端 wechat-login 返回，字段可能缺省） */
 interface UserInfo {
   id: number;
-  nickname: string;
-  avatar: string | null;
-  phone: string;
+  nickname?: string;
+  phone?: string;
+  avatar?: string | null;
   membership: string;
   tryonCredits: number;
 }
@@ -31,24 +33,24 @@ interface UserState {
 }
 
 export const useUserStore = create<UserState>((set) => ({
-  token: localStorage.getItem('user_token') || null,
+  token: Taro.getStorageSync('user_token') || null,
   user: safeJsonParse<UserInfo>('user_info'),
-  isLoggedIn: !!localStorage.getItem('user_token'),
+  isLoggedIn: !!Taro.getStorageSync('user_token'),
 
   login: (token: string, user: UserInfo) => {
-    localStorage.setItem('user_token', token);
-    localStorage.setItem('user_info', JSON.stringify(user));
+    Taro.setStorageSync('user_token', token);
+    Taro.setStorageSync('user_info', JSON.stringify(user));
     set({ token, user, isLoggedIn: true });
   },
 
   logout: () => {
-    localStorage.removeItem('user_token');
-    localStorage.removeItem('user_info');
+    Taro.removeStorageSync('user_token');
+    Taro.removeStorageSync('user_info');
     set({ token: null, user: null, isLoggedIn: false });
   },
 
   init: () => {
-    const token = localStorage.getItem('user_token') || null;
+    const token = Taro.getStorageSync('user_token') || null;
     const user = safeJsonParse<UserInfo>('user_info');
     set({ token, user, isLoggedIn: !!token });
   },

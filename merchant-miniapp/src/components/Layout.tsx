@@ -1,32 +1,18 @@
-import { View, Text } from '@tarojs/components'
-import { Outlet, NavLink } from 'react-router-dom'
+import { View } from '@tarojs/components'
 
-const tabs = [
-  { path: '/products', label: '商品', icon: '📦' },
-  { path: '/inventory', label: '库存', icon: '📋' },
-  { path: '/orders', label: '订单', icon: '📝' },
-  { path: '/pos', label: '收银', icon: '💳' },
-  { path: '/settings', label: '我的', icon: '⚙️' },
-]
+/**
+ * 布局组件 - 小程序版本
+ * 注意：TabBar 由 app.config.ts 定义，微信原生渲染底部导航栏
+ * 此组件作为可选的内容包装器使用
+ */
+interface LayoutProps {
+  children?: React.ReactNode
+}
 
-export default function Layout() {
+export default function Layout({ children }: LayoutProps) {
   return (
     <View className="app-container">
-      <View className="app-content">
-        <Outlet />
-      </View>
-      <View className="bottom-tab">
-        {tabs.map((t) => (
-          <NavLink
-            key={t.path}
-            to={t.path}
-            className={({ isActive }: { isActive: boolean }) => `tab-item ${isActive ? 'active' : ''}`}
-          >
-            <Text className="tab-icon">{t.icon}</Text>
-            <Text>{t.label}</Text>
-          </NavLink>
-        ))}
-      </View>
+      <View className="app-content">{children}</View>
     </View>
   )
 }

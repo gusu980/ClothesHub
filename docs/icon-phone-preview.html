@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClothesHub · 图标 & 默认图 · 手机等比例效果示例</title>
+<style>
+  :root{
+    --ink:#16130F; --brand:#FF5470; --lemon:#FFD23F; --mint:#3DDC97;
+    --sky:#2EC4F1; --grape:#9B5DE5; --cream:#FFF6E9; --cream2:#FFE9A8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+    background:var(--cream);color:var(--ink);padding:40px 20px 70px;
+    background-image:radial-gradient(var(--ink) 1px,transparent 1px);background-size:22px 22px;background-position:-11px -11px;
+  }
+  .wrap{max-width:1160px;margin:0 auto}
+  .hero{background:var(--lemon);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:24px 30px;margin-bottom:30px}
+  .hero h1{font-size:26px;font-weight:900;letter-spacing:-.5px}
+  .hero p{margin-top:8px;font-size:14px;font-weight:600;line-height:1.5;max-width:760px}
+  .hint{display:inline-block;background:var(--ink);color:var(--cream);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;margin-bottom:12px}
+  .phones{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;align-items:flex-start}
+
+  /* ===== 真实比例手机框 390 x 844 ===== */
+  .phone{
+    width:330px;aspect-ratio:390/844;
+    border:11px solid var(--ink);border-radius:46px;background:#fff;
+    box-shadow:8px 8px 0 var(--ink);overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+  }
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:118px;height:21px;background:var(--ink);border-radius:0 0 14px 14px;z-index:5}
+  .screen{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--cream)}
+  .statusbar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;font-weight:800;flex-shrink:0}
+  .statusbar .dots{display:flex;gap:3px}
+  .statusbar .dots i{width:5px;height:5px;border-radius:50%;background:var(--ink);display:inline-block}
+  .navbar{padding:9px 14px;border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .navbar .brand{font-size:17px;font-weight:900;letter-spacing:-.5px}
+  .navbar.cream{background:var(--cream)}
+  .search{flex:1;height:34px;border:3px solid var(--ink);border-radius:18px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;font-weight:700;opacity:.65}
+  .search svg{width:18px;height:18px;flex-shrink:0}
+  .content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+  .scroll{flex:1;overflow-y:auto}
+
+  /* 分类横滑 */
+  .cats{display:flex;gap:12px;padding:12px 14px;overflow-x:auto}
+  .cat{flex-shrink:0;width:54px;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .cat .c{width:48px;height:48px;border-radius:50%;border:3px solid var(--ink);background:var(--lemon);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+  .cat:nth-child(2) .c{background:var(--sky)}
+  .cat:nth-child(3) .c{background:var(--mint)}
+  .cat:nth-child(4) .c{background:var(--grape)}
+  .cat .n{font-size:10px;font-weight:800}
+
+  /* 商品网格 */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .card{border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+  .card .ph{width:100%;aspect-ratio:1;display:block}
+  .card .info{padding:7px 8px}
+  .card .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .pr{font-size:13px;font-weight:900;color:var(--brand);margin-top:1px}
+  .card .pr s{font-size:9px;font-weight:600;color:#bbb;margin-left:4px}
+
+  /* 自定义 TabBar */
+  .tabbar{height:56px;border-top:3px solid var(--ink);display:flex;background:#fff;flex-shrink:0}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;color:#9C8E84}
+  .tab.active{color:var(--brand)}
+  .tab.g-active{color:var(--grape)}
+  .tab svg{width:25px;height:25px}
+  .home-ind{height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff}
+  .home-ind::after{content:"";width:96px;height:5px;background:var(--ink);border-radius:3px}
+
+  /* 空状态 */
+  .empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
+  .empty svg{width:150px;height:150px}
+  .empty .tt{font-size:15px;font-weight:900}
+  .empty .sub{font-size:11px;font-weight:600;opacity:.55}
+  .empty .btn{margin-top:4px;border:3px solid var(--ink);background:var(--brand);color:#fff;font-weight:900;font-size:13px;padding:9px 22px;border-radius:22px;box-shadow:3px 3px 0 var(--ink)}
+
+  /* 商家工作台 */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+  .stat{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:10px;box-shadow:3px 3px 0 var(--ink)}
+  .stat .v{font-size:19px;font-weight:900}
+  .stat .l{font-size:10px;font-weight:700;opacity:.6;margin-top:2px}
+  .panel{border:3px solid var(--ink);border-radius:12px;background:#fff;margin:0 12px 12px;box-shadow:3px 3px 0 var(--ink);padding:10px}
+  .panel .t{font-size:12px;font-weight:900;margin-bottom:8px}
+  .row{display:flex;justify-content:space-between;font-size:11px;font-weight:700;padding:5px 0;border-bottom:2px dashed #eee}
+  .row:last-child{border-bottom:none}
+
+  .cap{text-align:center;font-size:12px;font-weight:800;margin-top:14px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hint">PHONE-SCALE PREVIEW · 390 × 844</div>
+    <h1>图标 & 默认图 · 手机等比例效果示例</h1>
+    <p>三台按真实逻辑分辨率（390×844，等比缩放）渲染的手机，分别展示：用户端首页（自定义 TabBar + 新占位图商品网格）、购物车空状态（新空状态插画）、商家端工作台（奶油导航色 + 葡萄紫系 TabBar）。所有图标/占位图均为上文重设计的新粗野风 SVG，实物级比例。</p>
+  </div>
+
+  <div class="phones">
+
+    <!-- ===== 用户端首页 ===== -->
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span style="margin-left:4px">5G</span></span></div>
+        <div class="navbar">
+          <span class="brand">ClothesHub</span>
+          <div class="search"><svg><use href="#i-search"/></svg>搜索商品</div>
+        </div>
+        <div class="content">
+          <div class="scroll">
+            <div class="cats">
+              <div class="cat"><div class="c">童</div><div class="n">童装</div></div>
+              <div class="cat"><div class="c">裙</div><div class="n">裙装</div></div>
+              <div class="cat"><div class="c">裤</div><div class="n">裤装</div></div>
+              <div class="cat"><div class="c">外</div><div class="n">外套</div></div>
+            </div>
+            <div class="grid">
+              <div class="card"><svg class="ph"><use href="#ph-product-lemon"/></svg><div class="info"><div class="nm">复古格纹连衣裙</div><div class="pr">¥199 <s>¥299</s></div></div></div>
+              <div class="card"><svg class="ph"><use href="#ph-product-mint"/></svg><div class="info"><div class="nm">宽松休闲西装</div><div class="pr">¥359</div></div></div>
+              <div class="card"><svg class="ph"><use href="#ph-product-grape"/></svg><div class="info"><div class="nm">针织开衫</div><div class="pr">¥159</div></div></div>
+              <div class="card"><svg class="ph"><use href="#ph-product-lemon"/></svg><div class="info"><div class="nm">阔腿牛仔裤</div><div class="pr">¥229</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><svg><use href="#i-home-on"/></svg>首页</div>
+          <div class="tab"><svg><use href="#i-grid"/></svg>商品</div>
+          <div class="tab"><svg><use href="#i-cart"/></svg>购物车</div>
+          <div class="tab"><svg><use href="#i-profile"/></svg>我的</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+
+    <!-- ===== 购物车空状态 ===== -->
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span style="margin-left:4px">5G</span></span></div>
+        <div class="navbar"><span class="brand">购物车</span></div>
+        <div class="content">
+          <div class="empty">
+            <svg><use href="#ph-empty-cart"/></svg>
+            <div class="tt">购物车还是空的</div>
+            <div class="sub">挑点喜欢的，衣橱该更新啦</div>
+            <div class="btn">去逛逛</div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab"><svg><use href="#i-home"/></svg>首页</div>
+          <div class="tab"><svg><use href="#i-grid"/></svg>商品</div>
+          <div class="tab active"><svg><use href="#i-cart-on"/></svg>购物车</div>
+          <div class="tab"><svg><use href="#i-profile"/></svg>我的</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+
+    <!-- ===== 商家端工作台 ===== -->
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span style="margin-left:4px">5G</span></span></div>
+        <div class="navbar cream"><span class="brand">商家管理</span></div>
+        <div class="content">
+          <div class="scroll">
+            <div class="stats">
+              <div class="stat"><div class="v">¥12.8k</div><div class="l">今日销售额</div></div>
+              <div class="stat"><div class="v">86</div><div class="l">待发货</div></div>
+              <div class="stat"><div class="v">342</div><div class="l">在售商品</div></div>
+              <div class="stat"><div class="v">19</div><div class="l">新增粉丝</div></div>
+            </div>
+            <div class="panel">
+              <div class="t">近期订单</div>
+              <div class="row"><span>#T20260729-01</span><span>待发货</span></div>
+              <div class="row"><span>#T20260729-02</span><span>已付款</span></div>
+              <div class="row"><span>#T20260729-03</span><span>退款中</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab g-active"><svg><use href="#i-dashboard-on"/></svg>工作台</div>
+          <div class="tab"><svg><use href="#i-box"/></svg>商品</div>
+          <div class="tab"><svg><use href="#i-order"/></svg>订单</div>
+          <div class="tab"><svg><use href="#i-gear"/></svg>设置</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SVG SPRITE ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="#E8F7FF" stroke="#16130F" stroke-width="2.4"/><path d="M15 15 L20 20" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/></symbol>
+
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home-on" viewBox="0 0 24 24"><path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FFD23F" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="#2EC4F1" stroke="#16130F" stroke-width="2.4"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="#3DDC97" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/><circle cx="9" cy="18.4" r="1.7" fill="#16130F"/><circle cx="17" cy="18.4" r="1.7" fill="#16130F"/></symbol>
+  <symbol id="i-cart-on" viewBox="0 0 24 24"><path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FF5470" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/><circle cx="9" cy="18.4" r="1.7" fill="#16130F"/><circle cx="17" cy="18.4" r="1.7" fill="#16130F"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/><path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+
+  <symbol id="i-dashboard-on" viewBox="0 0 24 24"><path d="M4 17 A8 8 0 0 1 20 17 Z" fill="#9B5DE5" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 17 L16.5 10" fill="none" stroke="#16130F" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="2" fill="#FFD23F" stroke="#16130F" stroke-width="2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M4 7.5 L12 12 L20 7.5" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 12 V21" fill="none" stroke="#16130F" stroke-width="2.2"/></symbol>
+  <symbol id="i-order" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/><path d="M8 8 H16 M8 12 H16 M8 16 H13" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.5l1.1 2.1 2.4-.5.3 2.4 2.3.8-1 2.2 1.8 1.6-1.8 1.6 1 2.2-2.3.8-.3 2.4-2.4-.5L12 21.5l-1.1-2.1-2.4.5-.3-2.4-2.3-.8 1-2.2L3.1 12l1.8-1.6-1-2.2 2.3-.8.3-2.4 2.4.5z" fill="#FFF6E9" style="fill:#FFF6E9" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="#FFF6E9" stroke="#16130F" stroke-width="2.2"/></symbol>
+
+  <!-- 商品占位图（3 色） -->
+  <symbol id="ph-product-lemon" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#FFE9A8" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></symbol>
+  <symbol id="ph-product-mint" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#D6F5E3" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></symbol>
+  <symbol id="ph-product-grape" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#E2D9FF" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></symbol>
+
+  <!-- 空状态：购物车空 -->
+  <symbol id="ph-empty-cart" viewBox="0 0 200 200"><rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="#16130F" stroke-width="5"/><path d="M55 80 H70 L78 130 H130 L138 92 H80" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M68 80 A12 12 0 0 1 90 80" fill="none" stroke="#16130F" stroke-width="5"/><circle cx="88" cy="148" r="9" fill="#16130F"/><circle cx="128" cy="148" r="9" fill="#16130F"/><path d="M40 60 q15 -10 30 0" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/><path d="M150 50 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="2.5"/></symbol>
+</svg>
+</body>
+</html>

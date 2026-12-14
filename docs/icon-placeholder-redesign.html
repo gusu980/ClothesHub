@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClothesHub · 图标 & 默认图重设计 · 糖果新粗野风</title>
+<style>
+  :root{
+    --ink:#16130F; --brand:#FF5470; --lemon:#FFD23F; --mint:#3DDC97;
+    --sky:#2EC4F1; --grape:#9B5DE5; --cream:#FFF6E9; --cream2:#FFE9A8;
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+    background:var(--cream);
+    color:var(--ink);
+    padding:40px 24px 80px;
+    background-image:radial-gradient(var(--ink) 1px,transparent 1px);
+    background-size:22px 22px;
+    background-position:-11px -11px;
+  }
+  .wrap{max-width:1040px;margin:0 auto}
+  .hero{
+    background:var(--lemon);border:3px solid var(--ink);border-radius:18px;
+    box-shadow:var(--shadow);padding:28px 32px;margin-bottom:34px;
+  }
+  .hero h1{font-size:30px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+  .hero p{margin-top:10px;font-size:15px;font-weight:600;max-width:720px;line-height:1.5}
+  .tag{display:inline-block;background:var(--ink);color:var(--cream);font-weight:800;
+    font-size:12px;padding:4px 10px;border-radius:6px;margin-bottom:14px;letter-spacing:.5px}
+  .section{margin-bottom:44px}
+  .sec-head{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .sec-head .dot{width:18px;height:18px;border:3px solid var(--ink);border-radius:5px;background:var(--brand)}
+  .sec-head h2{font-size:22px;font-weight:900}
+  .sec-head .sub{font-size:13px;font-weight:600;opacity:.6}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+  .card{
+    background:#fff;border:3px solid var(--ink);border-radius:14px;
+    box-shadow:5px 5px 0 var(--ink);padding:16px 14px 12px;text-align:center;
+    position:relative;
+  }
+  .card .ico-box{height:74px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .card .name{font-size:13px;font-weight:800}
+  .card .meta{font-size:10px;font-weight:600;opacity:.55;margin-top:2px}
+  .pair{display:flex;gap:10px;justify-content:center;align-items:flex-end}
+  .pair .state{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .pair .state span{font-size:10px;font-weight:700;opacity:.6}
+  .copy{
+    margin-top:10px;width:100%;border:2px solid var(--ink);background:var(--cream);
+    font-weight:800;font-size:11px;padding:5px;border-radius:8px;cursor:pointer;
+    transition:transform .08s,box-shadow .08s;
+  }
+  .copy:active{transform:translate(2px,2px);box-shadow:none}
+  .copy.done{background:var(--mint)}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:14px}
+  .fcard{
+    background:#fff;border:3px solid var(--ink);border-radius:12px;
+    box-shadow:4px 4px 0 var(--ink);padding:12px 8px;text-align:center;
+  }
+  .fcard .ico-box{height:46px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+  .fcard .name{font-size:11px;font-weight:800}
+  .ph-row{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+  .ph-card{
+    background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);
+    padding:14px;text-align:center;width:200px;
+  }
+  .ph-card .label{font-size:12px;font-weight:800;margin-top:10px}
+  .ph-card .use{font-size:10px;font-weight:600;opacity:.55;margin-top:2px}
+  .note{
+    background:var(--cream2);border:3px solid var(--ink);border-radius:12px;
+    padding:16px 18px;font-size:13px;font-weight:600;line-height:1.6;box-shadow:4px 4px 0 var(--ink);
+  }
+  .note b{background:var(--ink);color:var(--cream);padding:1px 6px;border-radius:4px;font-size:12px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 22px}
+  .legend .sw{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800}
+  .legend .sw i{width:20px;height:20px;border:3px solid var(--ink);border-radius:5px;display:inline-block}
+  svg{display:block}
+  .ico24{width:46px;height:46px}
+  .ico24sm{width:34px;height:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="tag">ICON & PLACEHOLDER REDESIGN</div>
+    <h1>ClothesHub 图标 & 默认图 · 糖果新粗野风</h1>
+    <p>替换全站 emoji 图标与灰紫渐变占位图。统一语言：<b>墨色 #16130F 粗描边（3px）+ 糖果色实心填充 + 无模糊硬偏移阴影</b>。
+       所有图标为矢量 SVG，可无损缩放、一键复制源落地。零渐变、零玻璃，符合既定设计禁令。</p>
+  </div>
+
+  <div class="legend">
+    <div class="sw"><i style="background:var(--brand)"></i>草莓红 #FF5470</div>
+    <div class="sw"><i style="background:var(--lemon)"></i>柠檬黄 #FFD23F</div>
+    <div class="sw"><i style="background:var(--mint)"></i>薄荷绿 #3DDC97</div>
+    <div class="sw"><i style="background:var(--sky)"></i>天蓝 #2EC4F1</div>
+    <div class="sw"><i style="background:var(--grape)"></i>葡萄紫 #9B5DE5</div>
+    <div class="sw"><i style="background:var(--ink)"></i>墨色描边 #16130F</div>
+  </div>
+
+  <!-- ============ TABBAR 用户端 ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="dot"></div><h2>TabBar · 用户端</h2><span class="sub">首页 / 商品 / 购物车 / 我的 — 各含 normal + active 两态</span></div>
+    <div class="grid" id="tb-user"></div>
+  </div>
+
+  <!-- ============ TABBAR 商家端 ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="dot" style="background:var(--grape)"></div><h2>TabBar · 商家端</h2><span class="sub">工作台 / 商品 / 订单 / 设置 — 各含 normal + active 两态</span></div>
+    <div class="grid" id="tb-merchant"></div>
+  </div>
+
+  <!-- ============ 功能图标 ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="dot" style="background:var(--mint)"></div><h2>功能图标</h2><span class="sub">搜索 / 筛选 / 收藏 / 关闭 / 加减 / 箭头 / 定位 / 优惠券 / 试衣 / 更多 / 返回</span></div>
+    <div class="fgrid" id="fgrid"></div>
+  </div>
+
+  <!-- ============ 默认图系统 ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="dot" style="background:var(--sky)"></div><h2>默认图系统</h2><span class="sub">商品占位（多色变体） / 头像占位 / 5 种空状态插画</span></div>
+
+    <h3 style="font-size:15px;font-weight:900;margin:0 0 12px">商品占位图（1:1 卡片 / 3:4 详情，3 色变体）</h3>
+    <div class="ph-row" id="ph-product"></div>
+
+    <h3 style="font-size:15px;font-weight:900;margin:26px 0 12px">头像占位</h3>
+    <div class="ph-row" id="ph-avatar"></div>
+
+    <h3 style="font-size:15px;font-weight:900;margin:26px 0 12px">空状态插画</h3>
+    <div class="ph-row" id="ph-empty"></div>
+  </div>
+
+  <!-- ============ 落地说明 ============ -->
+  <div class="section">
+    <div class="sec-head"><div class="dot" style="background:var(--lemon)"></div><h2>落地指南</h2></div>
+    <div class="note">
+      <p><b>1. 图标文件</b>：每个 symbol 即一个独立 SVG，复制其源（点卡片「复制 SVG」）存入 <code>src/assets/icons/</code>，命名如 <code>home.svg</code> / <code>home-on.svg</code>。</p>
+      <p style="margin-top:8px"><b>2. TabBar 改造</b>：微信原生 tabBar 不支持粗描边/糖果色，需在 <code>app.config.ts</code> 设 <code>"custom": true</code> 并新建 <code>custom-tab-bar</code> 组件，用 <code>&lt;Image&gt;</code> 引用上述 SVG（建议 base64 内联最稳）。用户端 4 个、商家端 4 个，active 态切换 <code>*-on.svg</code>。</p>
+      <p style="margin-top:8px"><b>3. 清掉 emoji</b>：全局替换 <code>Layout.tsx</code> 的 🏠🔍🛒👤、各页 <code>img-placeholder</code> 的 👗✨、分类 👶👗👖🧥👚、空状态 📦🛒❤️ 等——改为引用新 SVG 或 <code>&lt;Icon&gt;</code> 组件。</p>
+      <p style="margin-top:8px"><b>4. 占位图组件</b>：新建 <code>&lt;Placeholder type="product|avatar" /&gt;</code> 组件，渲染对应 SVG，替换 <code>global.css</code> 第30行渐变占位与 <code>global.scss</code> 相关样式。</p>
+      <p style="margin-top:8px"><b>5. 商家端导航色</b>：<code>app.config.ts</code> 的 <code>navigationBarBackgroundColor</code> 由旧蓝 <code>#1890ff</code> 改为糖果色（建议奶油底 <code>#FFF6E9</code> + 墨色文字），统一品牌。</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===================== SVG SPRITE ===================== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <!-- 通用属性：stroke=#16130F 由 symbol 内 shape 自带 -->
+
+  <!-- ===== TABBAR 用户端 ===== -->
+  <symbol id="i-home" viewBox="0 0 24 24">
+    <path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-home-on" viewBox="0 0 24 24">
+    <path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-grid" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FFD23F" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="13" y="4" width="7" height="7" rx="1.6" fill="#2EC4F1" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="4" y="13" width="7" height="7" rx="1.6" fill="#3DDC97" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+  </symbol>
+  <symbol id="i-grid-on" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="13" y="4" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="4" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+    <rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+  </symbol>
+
+  <symbol id="i-cart" viewBox="0 0 24 24">
+    <path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/>
+    <circle cx="9" cy="18.4" r="1.7" fill="#16130F"/>
+    <circle cx="17" cy="18.4" r="1.7" fill="#16130F"/>
+  </symbol>
+  <symbol id="i-cart-on" viewBox="0 0 24 24">
+    <path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FF5470" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/>
+    <circle cx="9" cy="18.4" r="1.7" fill="#16130F"/>
+    <circle cx="17" cy="18.4" r="1.7" fill="#16130F"/>
+  </symbol>
+
+  <symbol id="i-profile" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="3.6" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/>
+    <path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-profile-on" viewBox="0 0 24 24">
+    <circle cx="12" cy="8" r="3.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/>
+    <path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+
+  <!-- ===== TABBAR 商家端 ===== -->
+  <symbol id="i-dashboard" viewBox="0 0 24 24">
+    <path d="M4 17 A8 8 0 0 1 20 17 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M12 17 L16.5 10" fill="none" stroke="#16130F" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="12" cy="17" r="2" fill="#9B5DE5" stroke="#16130F" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-dashboard-on" viewBox="0 0 24 24">
+    <path d="M4 17 A8 8 0 0 1 20 17 Z" fill="#9B5DE5" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M12 17 L16.5 10" fill="none" stroke="#16130F" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="12" cy="17" r="2" fill="#FFD23F" stroke="#16130F" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="i-box" viewBox="0 0 24 24">
+    <path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M4 7.5 L12 12 L20 7.5" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M12 12 V21" fill="none" stroke="#16130F" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="i-box-on" viewBox="0 0 24 24">
+    <path d="M12 3 L20 7.5 V16.5 L12 21 L4 16.5 V7.5 Z" fill="#3DDC97" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M4 7.5 L12 12 L20 7.5" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M12 12 V21" fill="none" stroke="#16130F" stroke-width="2.2"/>
+  </symbol>
+
+  <symbol id="i-order" viewBox="0 0 24 24">
+    <rect x="5" y="3" width="14" height="18" rx="2" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/>
+    <path d="M8 8 H16 M8 12 H16 M8 16 H13" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-order-on" viewBox="0 0 24 24">
+    <rect x="5" y="3" width="14" height="18" rx="2" fill="#9B5DE5" stroke="#16130F" stroke-width="2.4"/>
+    <path d="M8 8 H16 M8 12 H16 M8 16 H13" fill="none" stroke="#16130F" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <path d="M12 2.5l1.1 2.1 2.4-.5.3 2.4 2.3.8-1 2.2 1.8 1.6-1.8 1.6 1 2.2-2.3.8-.3 2.4-2.4-.5L12 21.5l-1.1-2.1-2.4.5-.3-2.4-2.3-.8 1-2.2L3.1 12l1.8-1.6-1-2.2 2.3-.8.3-2.4 2.4.5z"
+      fill="#FFF6E9" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3" fill="#FFF6E9" stroke="#16130F" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="i-gear-on" viewBox="0 0 24 24">
+    <path d="M12 2.5l1.1 2.1 2.4-.5.3 2.4 2.3.8-1 2.2 1.8 1.6-1.8 1.6 1 2.2-2.3.8-.3 2.4-2.4-.5L12 21.5l-1.1-2.1-2.4.5-.3-2.4-2.3-.8 1-2.2L3.1 12l1.8-1.6-1-2.2 2.3-.8.3-2.4 2.4.5z"
+      fill="#FFD23F" stroke="#16130F" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3" fill="#FFF6E9" stroke="#16130F" stroke-width="2.2"/>
+  </symbol>
+
+  <!-- ===== 功能图标 ===== -->
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="10.5" cy="10.5" r="6" fill="#E8F7FF" stroke="#16130F" stroke-width="2.4"/>
+    <path d="M15 15 L20 20" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24">
+    <path d="M4 5 H20 L13 13 V20 L11 18 V13 Z" fill="#FFF3C4" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24">
+    <path d="M12 20.5C12 20.5 4 15 4 9.2A3.7 3.7 0 0 1 12 7.6 3.7 3.7 0 0 1 20 9.2C20 15 12 20.5 12 20.5Z" fill="#FFD6E0" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6 6 L18 18 M18 6 L6 18" fill="none" stroke="#16130F" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24">
+    <path d="M12 5 V19 M5 12 H19" fill="none" stroke="#16130F" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24">
+    <path d="M5 12 H19" fill="none" stroke="#16130F" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24">
+    <path d="M5 12 H18 M13 7 L18 12 L13 17" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-location" viewBox="0 0 24 24">
+    <path d="M12 21.5C12 21.5 5 14.5 5 9.2A7 7 0 0 1 19 9.2C19 14.5 12 21.5 12 21.5Z" fill="#FFD6E0" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="12" cy="9" r="2.6" fill="#FFF" stroke="#16130F" stroke-width="2"/>
+  </symbol>
+  <symbol id="i-coupon" viewBox="0 0 24 24">
+    <path d="M4 7 H20 V11 A2 2 0 0 0 20 15 V17 H4 V15 A2 2 0 0 0 4 11 Z" fill="#FFF3C4" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M12 7 V17" fill="none" stroke="#16130F" stroke-width="2" stroke-dasharray="2 2.4"/>
+  </symbol>
+  <symbol id="i-tryon" viewBox="0 0 24 24">
+    <path d="M12 6.5A2 2 0 1 1 12 2.6A1.5 1.5 0 0 1 13.4 5.5L18 11 H6 Z" fill="#EDE4FF" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-more" viewBox="0 0 24 24">
+    <circle cx="6" cy="12" r="1.8" fill="#16130F"/>
+    <circle cx="12" cy="12" r="1.8" fill="#16130F"/>
+    <circle cx="18" cy="12" r="1.8" fill="#16130F"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M18 12 H6 M11 7 L6 12 L11 17" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</svg>
+
+<script>
+  const INK='#16130F';
+  // TabBar 用户端
+  const tbUser=[['home','首页'],['grid','商品'],['cart','购物车'],['profile','我的']];
+  // TabBar 商家端
+  const tbMerchant=[['dashboard','工作台'],['box','商品'],['order','订单'],['gear','设置']];
+  // 功能图标 (id,name)
+  const fns=[['search','搜索'],['filter','筛选'],['heart','收藏'],['close','关闭'],['plus','加'],['minus','减'],['arrow','箭头'],['location','定位'],['coupon','优惠券'],['tryon','试衣'],['more','更多'],['back','返回']];
+
+  function renderTB(arr, mount){
+    const el=document.getElementById(mount);
+    arr.forEach(([id,name])=>{
+      const card=document.createElement('div'); card.className='card';
+      card.innerHTML=`
+        <div class="ico-box">
+          <div class="pair">
+            <div class="state"><svg class="ico24"><use href="#i-${id}"/></svg><span>normal</span></div>
+            <div class="state"><svg class="ico24"><use href="#i-${id}-on"/></svg><span>active</span></div>
+          </div>
+        </div>
+        <div class="name">${name}</div>
+        <div class="meta">i-${id}.svg / i-${id}-on.svg</div>
+        <button class="copy" data-id="i-${id}">复制 SVG</button>`;
+      el.appendChild(card);
+    });
+  }
+  function renderFns(){
+    const el=document.getElementById('fgrid');
+    fns.forEach(([id,name])=>{
+      const c=document.createElement('div'); c.className='fcard';
+      c.innerHTML=`<div class="ico-box"><svg class="ico24sm"><use href="#i-${id}"/></svg></div>
+        <div class="name">${name}</div>
+        <button class="copy" data-id="i-${id}" style="margin-top:6px">复制</button>`;
+      el.appendChild(c);
+    });
+  }
+
+  // ---------- 默认图（内联 SVG） ----------
+  function productPlaceholder(bg){
+    return `<svg width="172" height="172" viewBox="0 0 240 240">
+      <rect x="8" y="8" width="224" height="224" rx="18" fill="${bg}" stroke="${INK}" stroke-width="5"/>
+      <path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z"
+            fill="#FFFFFF" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="120" cy="120" r="6" fill="${INK}"/>
+      <path d="M120 126 V160" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="${INK}">NO IMAGE</text>
+      <path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="${INK}" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/>
+    </svg>`;
+  }
+  function avatarPlaceholder(){
+    return `<svg width="120" height="120" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="54" fill="#BDEBFF" stroke="${INK}" stroke-width="5"/>
+      <circle cx="60" cy="46" r="17" fill="#FFFFFF" stroke="${INK}" stroke-width="4"/>
+      <path d="M28 102 C28 72 92 72 92 102 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  function emptyCart(){
+    return `<svg width="172" height="172" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="${INK}" stroke-width="5"/>
+      <path d="M55 80 H70 L78 130 H130 L138 92 H80" fill="#FFFFFF" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M68 80 A12 12 0 0 1 90 80" fill="none" stroke="${INK}" stroke-width="5"/>
+      <circle cx="88" cy="148" r="9" fill="${INK}"/><circle cx="128" cy="148" r="9" fill="${INK}"/>
+      <path d="M40 60 q15 -10 30 0" fill="none" stroke="#FFD23F" stroke-width="5" stroke-linecap="round"/>
+      <path d="M150 50 l3 7 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 z" fill="#FF5470" stroke="${INK}" stroke-width="2.5"/>
+    </svg>`;
+  }
+  function emptyOrder(){
+    return `<svg width="172" height="172" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="${INK}" stroke-width="5"/>
+      <rect x="58" y="48" width="84" height="104" rx="6" fill="#FFFFFF" stroke="${INK}" stroke-width="5"/>
+      <path d="M72 72 H128 M72 92 H128 M72 112 H112" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="132" cy="130" r="20" fill="#E8F7FF" stroke="${INK}" stroke-width="5"/>
+      <path d="M146 144 L160 158" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function emptyFav(){
+    return `<svg width="172" height="172" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="${INK}" stroke-width="5"/>
+      <path d="M100 140 C100 140 64 116 64 92 A24 24 0 0 1 100 82 A24 24 0 0 1 136 92 C136 116 100 140 100 140 Z"
+            fill="#FFFFFF" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M88 98 L100 110 L114 94" fill="none" stroke="#FF5470" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+  function emptySearch(){
+    return `<svg width="172" height="172" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="${INK}" stroke-width="5"/>
+      <circle cx="88" cy="88" r="34" fill="#E8F7FF" stroke="${INK}" stroke-width="5"/>
+      <path d="M112 112 L142 142" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <text x="100" y="172" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="22" font-weight="900" fill="${INK}">?</text>
+    </svg>`;
+  }
+  function emptyGeneric(){
+    return `<svg width="172" height="172" viewBox="0 0 200 200">
+      <rect x="10" y="10" width="180" height="180" rx="16" fill="#FFF6E9" stroke="${INK}" stroke-width="5"/>
+      <path d="M100 52 L146 74 V126 L100 148 L54 126 V74 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M54 74 L100 96 L146 74" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M100 96 V148" fill="none" stroke="${INK}" stroke-width="4"/>
+      <text x="100" y="184" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="${INK}">EMPTY</text>
+    </svg>`;
+  }
+
+  function renderPH(mount, html, label, use){
+    const el=document.getElementById(mount);
+    const c=document.createElement('div'); c.className='ph-card';
+    c.innerHTML=`${html}<div class="label">${label}</div><div class="use">${use}</div>`;
+    el.appendChild(c);
+  }
+
+  // 渲染
+  renderTB(tbUser,'tb-user');
+  renderTB(tbMerchant,'tb-merchant');
+  renderFns();
+  renderPH('ph-product', productPlaceholder('#FFE9A8'),'商品占位 · 奶油黄','Placeholder/product');
+  renderPH('ph-product', productPlaceholder('#D6F5E3'),'商品占位 · 薄荷绿','Placeholder/product');
+  renderPH('ph-product', productPlaceholder('#E2D9FF'),'商品占位 · 葡萄紫','Placeholder/product');
+  renderPH('ph-avatar', avatarPlaceholder(),'头像占位','Placeholder/avatar');
+  renderPH('ph-empty', emptyCart(),'购物车空','Empty/cart');
+  renderPH('ph-empty', emptyOrder(),'订单空','Empty/order');
+  renderPH('ph-empty', emptyFav(),'收藏空','Empty/favorite');
+  renderPH('ph-empty', emptySearch(),'搜索空','Empty/search');
+  renderPH('ph-empty', emptyGeneric(),'通用空','Empty/generic');
+
+  // 复制
+  document.addEventListener('click', e=>{
+    const btn=e.target.closest('.copy'); if(!btn) return;
+    const id=btn.dataset.id;
+    const node=document.getElementById(id);
+    const clone=node.cloneNode(true);
+    const str=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${clone.getAttribute('viewBox')}">${clone.innerHTML}</svg>`;
+    navigator.clipboard.writeText(str).then(()=>{
+      btn.textContent='已复制 ✓'; btn.classList.add('done');
+      setTimeout(()=>{btn.textContent= btn.dataset.id.startsWith('i-')&&!btn.textContent.includes('复制')?'复制':'复制 SVG'; btn.classList.remove('done');},1400);
+    });
+  });
+</script>
+</body>
+</html>

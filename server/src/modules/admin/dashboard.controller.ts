@@ -8,13 +8,13 @@ export class AdminDashboardController {
   index: Koa.Middleware = async (ctx) => {
     const [
       tenantCount,
-      productCount,
-      orderCount,
+      userCount,
+      pendingAudit,
       revenueResult,
     ] = await Promise.all([
       prisma.tenant.count(),
-      prisma.product.count(),
-      prisma.order.count(),
+      prisma.user.count(),
+      prisma.tenant.count({ where: { auditStatus: 0 } }),
       prisma.order.aggregate({
         _sum: { finalAmount: true },
         where: { status: { in: ['paid', 'shipped', 'completed'] } },
@@ -22,10 +22,10 @@ export class AdminDashboardController {
     ]);
 
     ctx.body = ok({
-      tenantCount,
-      productCount,
-      orderCount,
-      totalRevenue: revenueResult._sum.finalAmount || 0,
+      totalTenants: tenantCount,
+      totalGmv: Number(revenueResult._sum.finalAmount) || 0,
+      activeUsers: userCount,
+      pendingAudit,
     });
   };
 }

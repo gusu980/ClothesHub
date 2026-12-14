@@ -1,8 +1,14 @@
-import { View, Text, Button } from '@tarojs/components';
+import { View, Text, Button, Image } from '@tarojs/components';
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import Taro, { useDidShow, useReachBottom, usePullDownRefresh } from '@tarojs/taro';
 import { productService } from '../../services/product.service';
-import type { IProduct } from '@clotheshub/shared';
+import type { IProduct } from '../../types/shared';
+import { consumePendingTabQuery } from '../../utils/tabNav'
+import ProductImage from '../../components/ProductImage'
+import { animalForCategory } from '../../utils/categoryAssets'
+import { useShare } from '../../utils/share'
+import filterIcon from '../../assets/icons/filter.svg';
+import PageHeader from '../../components/PageHeader';
 
 const DEFAULT_CATEGORIES: { id: number; name: string }[] = [
   { id: 1, name: '童装' },
@@ -28,9 +34,8 @@ const PRICE_RANGES = [
 ];
 
 export default function ProductListPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const initialCategoryId = Number(searchParams.get('categoryId')) || 0;
+  const router = Taro.useRouter();
+  const initialCategoryId = Number(router.params.categoryId) || 0;
 
   const [products, setProducts] = useState<IProduct[]>([]);
   const [loading, setLoading] = useState(false);
@@ -41,6 +46,29 @@ export default function ProductListPage() {
   const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [sort, setSort] = useState('');
   const [priceRange, setPriceRange] = useState(0);
+
+  /** 分享：带当前筛选条件（分类 id / 排序 / 价格区间） */
+  useShare(() => {
+    const parts: string[] = [];
+    if (categoryId) parts.push(`categoryId=${categoryId}`);
+    if (sort) parts.push(`sort=${sort}`);
+    if (priceRange) parts.push(`priceRange=${priceRange}`);
+    const qs = parts.join('&');
+    return {
+      title: 'ClothesHub 精选好物',
+      path: `/pages/product/list${qs ? '?' + qs : ''}`,
+      query: qs,
+    };
+  });
+
+  // 从首页分类入口（tabBar 跳转，switchTab 无法带参）携带的分类参数在此消费
+  useDidShow(() => {
+    const pending = consumePendingTabQuery();
+    if (pending !== undefined) {
+      const m = pending.match(/(?:^|&)categoryId=(\d+)/);
+      setCategoryId(m ? Number(m[1]) : 0);
+    }
+  });
   const [showFilter, setShowFilter] = useState(false);
 
   const [categories] = useState<{ id: number; name: string }[]>(DEFAULT_CATEGORIES);
@@ -83,24 +111,48 @@ export default function ProductListPage() {
     }
   };
 
-  return (
-    <View>
-      {/* 顶部导航 */}
-      <View style={{ padding: '10px 12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>←</Button>
-        <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>商品列表</Text>
-        <Text style={{ fontSize: 13, color: '#999' }} onClick={() => setShowFilter(!showFilter)}>🔧 筛选</Text>
-      </View>
+  // 触底自动加载下一页（距底部 100px 触发）
+  useReachBottom(() => {
+    handleLoadMore();
+  });
 
-      {/* 筛选面板 */}
+  // 下拉刷新：重置到第一页并停止下拉动画
+  usePullDownRefresh(async () => {
+    try {
+      await fetchProducts(1, true);
+    } finally {
+      Taro.stopPullDownRefresh();
+    }
+  });
+
+  return (
+    <View className="page">
+      <PageHeader
+        title="商品列表"
+        fallbackUrl="/pages/home/index"
+        fallbackIsTab
+        extra={
+          <View className="ph-btn" onClick={() => setShowFilter(!showFilter)} hoverClass="ph-btn-hover" hoverStayTime={80}>
+            <Image src={filterIcon} className="ph-btn-icon" mode="aspectFit" />
+          </View>
+        }
+      />
+
+      {/* Filter panel */}
       {showFilter && (
-        <View style={{ padding: '12px', background: '#fafafa', borderBottom: '1px solid #f0f0f0' }}>
-          <View style={{ marginBottom: 8 }}>
-            <View style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}><Text>分类</Text></View>
-            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <View style={{ padding: 'var(--space-3) var(--space-4)', background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border-subtle)' }}>
+          <View style={{ marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8, display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>分类</Text>
+            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               <Text
                 onClick={() => setCategoryId(0)}
-                style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: categoryId === 0 ? '#fff0f5' : '#fff', color: categoryId === 0 ? '#ff4d8f' : '#666', border: categoryId === 0 ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                style={{
+                  padding: '6px 14px', borderRadius: 8, fontSize: 13,
+                  background: categoryId === 0 ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
+                  color: categoryId === 0 ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                  border: categoryId === 0 ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                  fontWeight: categoryId === 0 ? 600 : 400,
+                }}
               >
                 全部
               </Text>
@@ -108,82 +160,108 @@ export default function ProductListPage() {
                 <Text
                   key={c.id}
                   onClick={() => setCategoryId(c.id)}
-                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: categoryId === c.id ? '#fff0f5' : '#fff', color: categoryId === c.id ? '#ff4d8f' : '#666', border: categoryId === c.id ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                  style={{
+                    padding: '6px 14px', borderRadius: 8, fontSize: 13,
+                    background: categoryId === c.id ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
+                    color: categoryId === c.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                    border: categoryId === c.id ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                    fontWeight: categoryId === c.id ? 600 : 400,
+                  }}
                 >
                   {c.name}
                 </Text>
               ))}
             </View>
           </View>
-          <View style={{ marginBottom: 8 }}>
-            <View style={{ fontSize: 13, fontWeight: 500, marginBottom: 6, color: '#333' }}><Text>价格区间</Text></View>
-            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <View style={{ marginBottom: 12 }}>
+            <Text style={{ fontSize: 12, fontWeight: 600, color: 'var(--color-text)', marginBottom: 8, display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>价格区间</Text>
+            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {PRICE_RANGES.map((r, i) => (
                 <Text
                   key={i}
                   onClick={() => setPriceRange(i)}
-                  style={{ padding: '4px 12px', borderRadius: 16, fontSize: 12, background: priceRange === i ? '#fff0f5' : '#fff', color: priceRange === i ? '#ff4d8f' : '#666', border: priceRange === i ? '1px solid #ff4d8f' : '1px solid #e0e0e0' }}
+                  style={{
+                    padding: '6px 14px', borderRadius: 8, fontSize: 13,
+                    background: priceRange === i ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
+                    color: priceRange === i ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                    border: priceRange === i ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                    fontWeight: priceRange === i ? 600 : 400,
+                  }}
                 >
                   {r.label}
                 </Text>
               ))}
             </View>
           </View>
-          <View style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-            <Button className="btn btn-outline btn-small" onClick={() => { setCategoryId(0); setSort(''); setPriceRange(0); }}>重置</Button>
-            <Button className="btn btn-primary btn-small" onClick={() => setShowFilter(false)}>确定</Button>
+          <View className="flex-row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+            <Button className="btn btn-sm btn-secondary" onClick={() => { setCategoryId(0); setSort(''); setPriceRange(0); }}>重置</Button>
+            <Button className="btn btn-sm btn-primary" onClick={() => setShowFilter(false)}>确定</Button>
           </View>
         </View>
       )}
 
-      {/* 排序栏 */}
-      <View style={{ display: 'flex', padding: '8px 12px', borderBottom: '1px solid #f0f0f0', background: '#fff' }}>
+      {/* Sort bar */}
+      <View style={{ display: 'flex', padding: '10px var(--space-4)', borderBottom: '1px solid var(--color-border-subtle)', background: 'var(--color-surface)' }}>
         {SORT_OPTIONS.map((opt) => (
           <Text
             key={opt.value}
             onClick={() => setSort(opt.value)}
-            style={{ flex: 1, textAlign: 'center', fontSize: 13, color: sort === opt.value ? '#ff4d8f' : '#666', fontWeight: sort === opt.value ? 600 : 400 }}
+            style={{
+              flex: 1, textAlign: 'center', fontSize: 13,
+              color: sort === opt.value ? 'var(--color-primary)' : 'var(--color-text-muted)',
+              fontWeight: sort === opt.value ? 600 : 400,
+            }}
           >
             {opt.label}
           </Text>
         ))}
       </View>
 
-      {/* 商品网格 */}
+      {/* Product grid */}
       {products.length === 0 && !loading ? (
-        <View className="empty">
-          <View className="icon"><Text>📦</Text></View>
-          <Text>暂无商品</Text>
+        <View className="empty-state">
+          <View className="empty-state-icon">
+            <Image className="empty-state-img" src={animalForCategory()} mode="aspectFit" />
+          </View>
+          <Text className="empty-state-title">暂无商品</Text>
+          <Text className="empty-state-desc">换个筛选条件试试</Text>
         </View>
       ) : (
-        <View className="product-grid" style={{ marginTop: 8 }}>
+        <View className="product-grid">
           {products.map((p) => (
-            <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-              <View className="img-placeholder"><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
-              <View className="info">
-                <View className="name"><Text>{p.name}</Text></View>
-                <View className="price-row">
-                  <Text className="price">¥{p.price}</Text>
-                  {p.originalPrice && <Text className="original">¥{p.originalPrice}</Text>}
+            <View key={p.id} className="product-card" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + p.id })}>
+              <View className="product-card-img">
+                <ProductImage src={p.mainImage} categoryId={p.categoryId} categoryName={p.category?.name} />
+              </View>
+              <View className="product-card-info">
+                <Text className="product-card-name">{p.name}</Text>
+                <View className="product-card-price-row">
+                  <Text className="product-card-price">¥{p.price}</Text>
+                  {p.originalPrice && <Text className="product-card-original">¥{p.originalPrice}</Text>}
                 </View>
-                <View className="sold"><Text>已售{p.soldCount}</Text></View>
+                <Text className="product-card-sold">已售{p.soldCount}</Text>
               </View>
             </View>
           ))}
         </View>
       )}
 
-      {/* 加载更多 */}
+      {/* Load more */}
       {loading && (
-        <View style={{ textAlign: 'center', padding: '16px', color: '#999', fontSize: 13 }}><Text>加载中...</Text></View>
+        <View style={{ textAlign: 'center', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <View className="loading-spinner" style={{ width: 16, height: 16 }} />
+          <Text style={{ color: 'var(--color-text-muted)', fontSize: 13 }}>加载中...</Text>
+        </View>
       )}
       {!loading && hasMore && products.length > 0 && (
         <View style={{ textAlign: 'center', padding: '16px' }}>
-          <Button className="btn btn-outline btn-small" onClick={handleLoadMore}>加载更多</Button>
+          <Button className="btn btn-sm btn-secondary" onClick={handleLoadMore}>加载更多</Button>
         </View>
       )}
       {!loading && !hasMore && products.length > 0 && (
-        <View style={{ textAlign: 'center', padding: '16px', color: '#ccc', fontSize: 12 }}><Text>没有更多了</Text></View>
+        <View style={{ textAlign: 'center', padding: '16px' }}>
+          <Text style={{ color: 'var(--color-text-muted)', fontSize: 12 }}>— 没有更多了 —</Text>
+        </View>
       )}
     </View>
   );

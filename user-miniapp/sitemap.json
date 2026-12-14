@@ -1,0 +1,13 @@
+{
+  "desc": "ClothesHub 小程序搜索收录规则（rules 自上而下匹配，首条命中生效）",
+  "rules": [
+    { "action": "allow", "page": "pages/home/index" },
+    { "action": "allow", "page": "pages/product/list" },
+    { "action": "allow", "page": "pages/product/detail" },
+    { "action": "allow", "page": "pages/category/index" },
+    { "action": "allow", "page": "pages/search/index" },
+    { "action": "allow", "page": "pages/activity/index" },
+    { "action": "allow", "page": "pages/tryon/entry" },
+    { "action": "disallow", "page": "*" }
+  ]
+}

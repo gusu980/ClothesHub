@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Button } from '@tarojs/components'
+import { View, Text, Image } from '@tarojs/components'
 import { staffService } from '../../services/staff.service'
+import staffIcon from '../../assets/icons/staff.svg'
+import PageHeader from '../../components/PageHeader';
 
 const roleMap: Record<string, string> = { owner: '店长', manager: '管理员', staff: '店员', cashier: '收银员' }
 
@@ -26,7 +28,10 @@ export default function StaffPage() {
     setError('')
     try {
       const res = await staffService.getList()
-      setStaff(res.data || [])
+      // 服务端返回信封结构 { code, data: { list } | data }，此处按兼容结构取值
+      const body = res as { data?: { list?: unknown[] } | unknown[] } | undefined
+      const staffList = Array.isArray(body?.data) ? body.data : body?.data?.list
+      setStaff(Array.isArray(staffList) ? (staffList as StaffItem[]) : [])
     } catch (err: any) {
       setError(err.message || '加载员工列表失败')
     } finally {
@@ -36,10 +41,7 @@ export default function StaffPage() {
 
   return (
     <View>
-      <View className="page-header">
-        <Text style={{ fontSize: 18, color: '#333', marginBottom: 2, fontWeight: 'bold' }}>员工管理</Text>
-        <Text style={{ fontSize: 12, color: '#999' }}>{staff.length} 名员工</Text>
-      </View>
+      <PageHeader title="员工管理" subtitle={`{staff.length} 名员工`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
 
@@ -54,7 +56,7 @@ export default function StaffPage() {
               <Text className={`tag ${s.status === 1 ? 'tag-green' : 'tag-gray'}`}>{s.status === 1 ? '在职' : '离职'}</Text>
             </View>
           ))}
-          {staff.length === 0 && <View className="empty"><Text className="icon">👥</Text>暂无员工</View>}
+          {staff.length === 0 && <View className="empty"><Image className="icon" src={staffIcon} mode="aspectFit" /><Text>暂无员工</Text></View>}
         </>
       )}
     </View>

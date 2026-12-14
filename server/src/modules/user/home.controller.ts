@@ -33,7 +33,7 @@ export class UserHomeController {
         where: { status: 1 },
         orderBy: { soldCount: 'desc' },
         take: 10,
-        include: { skus: true },
+        include: { skus: true, category: { select: { id: true, name: true } } },
       }),
     ]);
 

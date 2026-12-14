@@ -4,7 +4,7 @@ import type {
   IPaginatedResponse,
   IProduct,
   IProductQuery,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const productService = {
   /** 获取商品列表 */

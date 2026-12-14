@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Row, Col, Card, Statistic } from 'antd';
 import {
   ShopOutlined,
@@ -7,29 +7,38 @@ import {
   ArrowUpOutlined,
 } from '@ant-design/icons';
 import { adminService } from '../../services/admin.service';
-import type { IAdminDashboard } from '@clotheshub/shared';
+import { getErrorMessage } from '../../services/apiError';
+import type { IAdminDashboard } from '../../types/shared';
 
 export default function DashboardPage() {
   const [data, setData] = useState<IAdminDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // mounted flag：组件卸载后不再 setState
+  const mountedRef = useRef(true);
   useEffect(() => {
-    loadDashboard();
+    return () => {
+      mountedRef.current = false;
+    };
   }, []);
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const res = await adminService.getDashboard();
-      setData(res.data);
-    } catch (err: any) {
-      setError(err.message || '加载看板数据失败');
+      if (mountedRef.current) setData(res.data);
+    } catch (err) {
+      if (mountedRef.current) setError(getErrorMessage(err, '加载看板数据失败'));
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (loading) {
     return <Card loading style={{ minHeight: 400 }} />;

@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { prisma } from '../../config';
 import { BusinessError } from '../../common/errors';
 import { ORDER_PREFIX } from '../../common/constants';
@@ -10,9 +11,9 @@ interface CreateOrderBody {
   remark?: string;
 }
 
-/** 生成订单号 */
+/** 生成订单号（crypto 高熵随机数，避免撞 orderNo unique） */
 function generateOrderNo(): string {
-  return `${ORDER_PREFIX}${Date.now()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  return `${ORDER_PREFIX}${Date.now()}${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
 /** 用户-订单服务 */
@@ -80,18 +81,25 @@ export class UserOrderService {
         where: { id: body.couponId, userId, status: 0 },
         include: { coupon: true },
       });
-      if (userCoupon && userCoupon.coupon) {
-        const coupon = userCoupon.coupon;
-        const now = new Date();
-        if (coupon.status === 1 && now >= coupon.startTime && now <= coupon.endTime) {
-          if (Number(coupon.minAmount) <= totalAmount) {
-            if (coupon.type === 'fixed') {
-              discountAmount = Number(coupon.value);
-            } else if (coupon.type === 'percent') {
-              discountAmount = Math.floor(totalAmount * Number(coupon.value) / 100);
-            }
-          }
-        }
+      if (!userCoupon || !userCoupon.coupon) {
+        throw new BusinessError('优惠券不存在或已使用', 400);
+      }
+      // 跨租户校验：优惠券必须属于当前订单商品所在商家
+      if (userCoupon.coupon.tenantId !== tenantId) {
+        throw new BusinessError('优惠券不适用于该商家的商品', 400);
+      }
+      const coupon = userCoupon.coupon;
+      const now = new Date();
+      if (coupon.status !== 1 || now < coupon.startTime || now > coupon.endTime) {
+        throw new BusinessError('优惠券不在可用时间内', 400);
+      }
+      if (Number(coupon.minAmount) > totalAmount) {
+        throw new BusinessError('订单金额未达到优惠券使用门槛', 400);
+      }
+      if (coupon.type === 'fixed') {
+        discountAmount = Number(coupon.value);
+      } else if (coupon.type === 'percent') {
+        discountAmount = Math.floor(totalAmount * Number(coupon.value) / 100);
       }
     }
 
@@ -157,12 +165,15 @@ export class UserOrderService {
         where: { userId, skuId: { in: skuIds } },
       });
 
-      // 使用优惠券
+      // 使用优惠券（原子核销：仅当仍处于未使用状态时置为已使用，防并发重复核销）
       if (body.couponId) {
-        await tx.userCoupon.update({
-          where: { id: body.couponId },
+        const used = await tx.userCoupon.updateMany({
+          where: { id: body.couponId, userId, status: 0 },
           data: { status: 1, usedAt: new Date() },
         });
+        if (used.count === 0) {
+          throw new BusinessError('优惠券已被使用，请刷新后重试', 400);
+        }
       }
 
       // 更新商品销量
@@ -220,14 +231,29 @@ export class UserOrderService {
     });
   }
 
-  /** 模拟支付 */
+  /**
+   * 模拟支付（仅开发环境允许）
+   *
+   * 生产环境未配置微信商户号时**禁止**直接置 paid（防止绕过真实支付）；
+   * 同时校验 finalAmount：为负数等异常值直接拒绝，为 0 视为全额抵扣订单可直接置 paid。
+   */
   async pay(userId: number, id: number, payMethod: string) {
+    if (process.env.NODE_ENV === 'production' && payMethod === 'mock') {
+      throw new BusinessError('生产环境未配置微信支付，无法使用模拟支付', 500);
+    }
+
     const order = await prisma.order.findFirst({ where: { id, userId } });
     if (!order) {
       throw new BusinessError('订单不存在', 404);
     }
     if (order.status !== 'pending') {
       throw new BusinessError('订单状态不正确', 400);
+    }
+
+    // 金额校验：finalAmount 必须为非负数；为 0（全额抵扣）允许直接置 paid
+    const finalAmount = Number(order.finalAmount);
+    if (!Number.isFinite(finalAmount) || finalAmount < 0) {
+      throw new BusinessError('订单金额异常，请联系客服', 400);
     }
 
     return prisma.order.update({

@@ -2,7 +2,7 @@ import api from './api';
 import type {
   IApiResponse,
   ICartItem,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const cartService = {
   /** 获取购物车列表 */
@@ -13,13 +13,9 @@ export const cartService = {
   add: (data: { productId: number; skuId: number; quantity: number }) =>
     api.post<any, IApiResponse<ICartItem>>('/cart', data),
 
-  /** 更新购物车项数量 */
-  update: (id: number, data: { quantity: number }) =>
+  /** 更新购物车项数量/勾选态（服务端 PUT /cart/:id 接受 quantity 与 checked，见 server cart.service.ts） */
+  update: (id: number, data: { quantity?: number; checked?: number }) =>
     api.put<any, IApiResponse<ICartItem>>(`/cart/${id}`, data),
-
-  /** 勾选/取消勾选 */
-  toggleCheck: (id: number) =>
-    api.put<any, IApiResponse<ICartItem>>(`/cart/${id}/check`),
 
   /** 删除购物车项 */
   remove: (id: number) =>

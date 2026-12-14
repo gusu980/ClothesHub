@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { prisma } from '../../config';
 import { BusinessError } from '../../common/errors';
 import { POS_ORDER_PREFIX } from '../../common/constants';
@@ -14,9 +15,9 @@ interface CheckoutBody {
   discountAmount?: number;
 }
 
-/** 生成 POS 订单号 */
+/** 生成 POS 订单号（crypto 高熵随机数，避免撞 orderNo unique） */
 function generatePOSOrderNo(): string {
-  return `${POS_ORDER_PREFIX}${Date.now()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  return `${POS_ORDER_PREFIX}${Date.now()}${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 }
 
 /** 商家-POS 收银服务 */
@@ -85,24 +86,22 @@ export class MerchantPOSService {
           throw new BusinessError(`商品 ${sku.product.name} 库存不足`, 400);
         }
 
-        // 如果关联号码牌，标记为已售
+        // 如果关联号码牌，原子标记为已售（条件更新防并发重复消费）
         if (item.plateId) {
-          const plate = await tx.numberPlate.findFirst({
+          const plate = await tx.numberPlate.updateMany({
             where: { id: item.plateId, tenantId, status: 0 },
+            data: { status: 1 },
           });
-          if (plate) {
-            await tx.numberPlate.update({
-              where: { id: item.plateId },
-              data: { status: 1 },
-            });
+          if (plate.count === 0) {
+            throw new BusinessError('号码牌已被使用或不存在', 400);
           }
         }
 
-        // 记录出库流水
+        // 记录出库流水（productId 取 SKU 关联的真实商品，不接受请求体传入，防 spoofing）
         await tx.stockLog.create({
           data: {
             tenantId,
-            productId: item.productId,
+            productId: sku.productId,
             skuId: item.skuId,
             type: 'sale',
             quantity: -item.quantity,
@@ -115,7 +114,7 @@ export class MerchantPOSService {
 
         orderItems.push({
           plateId: item.plateId ?? null,
-          productId: item.productId,
+          productId: sku.productId,
           skuId: item.skuId,
           productName: sku.product.name,
           skuColor: sku.color,
@@ -190,7 +189,16 @@ export class MerchantPOSService {
     }
 
     return prisma.$transaction(async (tx) => {
-      // 恢复库存 + 更新号码牌 + 记录流水
+      // 原子状态迁移：仅当仍为已支付时才置为已退款，防并发重复退款
+      const transitioned = await tx.posOrder.updateMany({
+        where: { id, tenantId, payStatus: 1 },
+        data: { payStatus: 2 },
+      });
+      if (transitioned.count === 0) {
+        throw new BusinessError('订单状态已变更，请刷新后重试', 400);
+      }
+
+      // 恢复库存 + 更新号码牌 + 记录流水（与状态更新同一事务）
       for (const item of posOrder.items) {
         await tx.productSku.update({
           where: { id: item.skuId },
@@ -221,14 +229,10 @@ export class MerchantPOSService {
         });
       }
 
-      // 更新订单状态
-      const updated = await tx.posOrder.update({
+      return tx.posOrder.findUniqueOrThrow({
         where: { id },
-        data: { payStatus: 2 },
         include: { items: true },
       });
-
-      return updated;
     });
   }
 }

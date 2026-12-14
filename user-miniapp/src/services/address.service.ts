@@ -4,7 +4,7 @@ import type {
   IAddress,
   ICreateAddressDTO,
   IUpdateAddressDTO,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const addressService = {
   /** 获取地址列表 */

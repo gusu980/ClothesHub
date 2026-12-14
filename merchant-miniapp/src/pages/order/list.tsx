@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback } from 'react'
-import { View, Text, Button, Input } from '@tarojs/components'
-import { useNavigate } from 'react-router-dom'
+import { View, Text, Button, Image } from '@tarojs/components'
+import Taro from '@tarojs/taro'
 import { orderService } from '../../services/order.service'
-import type { IOrder } from '@clotheshub/shared'
+import type { IOrder } from '../../types/shared'
+import orderIcon from '../../assets/icons/order.svg'
+import PageHeader from '../../components/PageHeader';
 
 const statusMap: Record<string, string> = { pending: '待支付', paid: '已支付', shipped: '已发货', completed: '已完成', received: '已完成', refunding: '退款中', refunded: '已退款', closed: '已关闭', cancelled: '已取消' }
-const statusColor: Record<string, string> = { pending: 'tag-orange', paid: 'tag-blue', shipped: 'tag-green' }
+const statusColor: Record<string, string> = { pending: 'tag-warning', paid: 'tag-info', shipped: 'tag-success' }
 
 export default function OrderListPage() {
-  const navigate = useNavigate()
   const [status, setStatus] = useState('')
   const [orders, setOrders] = useState<IOrder[]>([])
   const [total, setTotal] = useState(0)
@@ -24,8 +25,9 @@ export default function OrderListPage() {
         page: 1,
         pageSize: 20,
       })
-      setOrders(res.data?.list || [])
-      setTotal(res.data?.total || 0)
+      const orderList = res?.data?.list
+      setOrders(Array.isArray(orderList) ? orderList : [])
+      setTotal(res?.data?.total || 0)
     } catch (err: any) {
       setError(err.message || '加载订单失败')
     } finally {
@@ -37,50 +39,99 @@ export default function OrderListPage() {
     loadOrders()
   }, [loadOrders])
 
-  const handleShip = async (id: number) => {
-    const no = prompt('请输入快递单号：')
-    if (!no) return
-    const company = prompt('请输入快递公司：') || '默认快递'
-    try {
-      await orderService.ship(id, { shipNo: no, shipCompany: company })
-      loadOrders()
-    } catch (err: any) {
-      alert(err.message || '发货失败')
+  const handleShip = (id: number) => {
+    // 弹出输入框让商家填写物流单号。
+    // 微信基础库 2.17.1+ 的 showModal 支持 editable: true（可输入），
+    // 但 @tarojs/taro 4.x 的 Option 类型尚未收录 editable/placeholderText/content，故做局部类型断言。
+    const option = {
+      title: '确认发货',
+      editable: true,
+      placeholderText: '请输入物流单号（可留空手动发货）',
+      success: async (res: { confirm: boolean; content?: string }) => {
+        if (!res.confirm) return
+        const shipNo = (res.content || '').trim()
+        try {
+          // 未填单号时按「手动发货」处理，记录明确的占位文案便于后续区分真实物流
+          await orderService.ship(id, {
+            shipNo: shipNo || 'manual',
+            shipCompany: shipNo ? '其他物流' : '手动发货（无物流单号）',
+          })
+          Taro.showToast({ title: '发货成功', icon: 'success' })
+          loadOrders()
+        } catch (err: any) {
+          Taro.showToast({ title: err.message || '发货失败', icon: 'none' })
+        }
+      },
     }
+    Taro.showModal(option as any)
   }
 
   return (
-    <View>
-      <View className="page-header">
-        <Text style={{ fontSize: 18, color: '#333', marginBottom: 2, fontWeight: 'bold' }}>订单管理</Text>
-        <Text style={{ fontSize: 12, color: '#999' }}>{total} 个订单</Text>
-      </View>
-      <View className="flex-row" style={{ marginBottom: 12, flexWrap: 'wrap' }}>
+    <View className="dashboard-container">
+      {/* 页面标题 */}
+      <PageHeader title="订单管理" subtitle={`共 ${total} 个订单`} showBack={false} />
+
+      {/* 状态筛选 */}
+      <View className="flex-row flex-wrap gap-3 mb-4">
         {[{ v: '', l: '全部' }, { v: 'pending', l: '待支付' }, { v: 'paid', l: '已支付' }, { v: 'shipped', l: '已发货' }].map(s => (
-          <Text key={s.v} className={`tag ${status === s.v ? 'tag-blue' : 'tag-gray'}`} style={{ cursor: 'pointer' }} onClick={() => setStatus(s.v)}>{s.l}</Text>
+          <Text
+            key={s.v}
+            className={`tag ${status === s.v ? 'tag-info' : 'tag-neutral'}`}
+            onClick={() => setStatus(s.v)}
+          >
+            {s.l}
+          </Text>
         ))}
       </View>
 
-      {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
+      {/* 错误提示 */}
+      {error && <View className="error-card mb-4"><Text>{error}</Text></View>}
 
-      {loading ? <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View> : (
-        <>
+      {/* 订单列表 */}
+      {loading ? (
+        <View className="loading-container"><Text>加载中...</Text></View>
+      ) : (
+        <View>
           {orders.map(o => (
-            <View key={o.id} className="card" onClick={() => navigate(`/orders/${o.id}`)}>
-              <View className="flex-between">
-                <Text style={{ fontSize: 12, color: '#999' }}>{o.orderNo}</Text>
-                <Text className={`tag ${statusColor[o.status] || 'tag-gray'}`}>{statusMap[o.status] || o.status}</Text>
+            <View key={o.id} className="card" onClick={() => Taro.navigateTo({ url: '/pages/order/detail?id=' + o.id })}>
+              {/* 订单头部 */}
+              <View className="flex-between mb-3">
+                <Text className="list-item-meta">{o.orderNo}</Text>
+                <Text className={`tag ${statusColor[o.status] || 'tag-neutral'}`}>{statusMap[o.status] || o.status}</Text>
               </View>
-              {o.items && o.items.map((it, i) => <Text key={i} style={{ fontSize: 13, margin: '4px 0' }}>{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>)}
-              <View className="flex-between" style={{ marginTop: 8 }}>
-                <Text style={{ fontSize: 14, color: '#ff4d4f', fontWeight: '600' }}>¥{o.finalAmount}</Text>
-                <Text style={{ fontSize: 11, color: '#999' }}>{o.createdAt ? new Date(o.createdAt).toLocaleString() : ''}</Text>
+
+              {/* 商品信息 */}
+              {o.items && o.items.map((it, i) => (
+                <View key={i} className="mb-2">
+                  <Text className="list-item-title">{it.productName}</Text>
+                  <Text className="list-item-desc">{it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
+                </View>
+              ))}
+
+              {/* 金额和时间 */}
+              <View className="flex-between mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
+                <Text style={{ fontSize: 18, fontWeight: '700', color: 'var(--danger)' }}>¥{o.finalAmount}</Text>
+                <Text className="list-item-meta">{o.createdAt ? new Date(o.createdAt).toLocaleDateString() : ''}</Text>
               </View>
-              {o.status === 'paid' && <Button className="btn btn-primary btn-small" style={{ marginTop: 8 }} onClick={e => { e.stopPropagation(); handleShip(o.id); }}>确认发货</Button>}
+
+              {/* 发货按钮 */}
+              {o.status === 'paid' && (
+                <View className="mt-3" style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <Button className="btn btn-outline btn-sm" onClick={e => { e.stopPropagation(); handleShip(o.id); }}>
+                    确认发货
+                  </Button>
+                </View>
+              )}
             </View>
           ))}
-          {orders.length === 0 && <View className="empty"><Text className="icon">📋</Text>暂无订单</View>}
-        </>
+          {orders.length === 0 && (
+            <View className="empty-state">
+              <Image className="empty-icon" src={orderIcon} mode="aspectFit" />
+              <Text className="empty-title">暂无订单</Text>
+              <Text className="empty-desc">还没有收到任何订单</Text>
+            </View>
+          )}
+        </View>
       )}
     </View>
   )

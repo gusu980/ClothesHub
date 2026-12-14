@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClothesHub — 动物伙伴（原图像素·一比一·带动画）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f0ece4;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+    padding:30px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:26px}
+  h1{font-size:21px;font-weight:900;color:#16130F;letter-spacing:-.5px;text-align:center}
+  p.sub{color:#666;font-size:12.5px;max-width:560px;text-align:center;line-height:1.65}
+  .tag{display:inline-block;background:#FF5470;color:#fff;font-size:11px;font-weight:900;
+    padding:3px 9px;border-radius:99px;border:2px solid #16130F;box-shadow:2px 2px 0 #16130F;margin:2px}
+  .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+
+  /* ── 手机框 ── */
+  .phone{width:390px;height:844px;background:#FAF8F5;border-radius:44px;border:3px solid #16130F;
+    box-shadow:8px 8px 0 #16130F;overflow:hidden;position:relative;flex-shrink:0}
+  .phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:100px;height:28px;background:#16130F;border-radius:14px;z-index:20}
+  .status{height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 24px 6px;
+    font-size:13px;font-weight:700;color:#16130F;z-index:19;position:relative}
+  .screen{height:calc(100% - 50px);overflow-y:auto;position:relative;padding-bottom:84px}
+
+  /* ── 导航栏 ── */
+  .nav{padding:14px 18px 11px;display:flex;align-items:center;gap:10px;
+    background:#FAF8F5;border-bottom:3px solid #16130F}
+  .nav-title{font-size:18px;font-weight:900;color:#16130F;letter-spacing:-.3px}
+  .nav-badge{margin-left:auto;background:#FF5470;color:#fff;font-size:11px;font-weight:900;
+    padding:3px 8px;border-radius:99px;border:2px solid #16130F;box-shadow:2px 2px 0 #16130F}
+
+  /* ── 胶囊分类条（像素动物）── */
+  .pill-bar{display:flex;gap:9px;padding:13px 14px;overflow-x:auto;
+    border-bottom:3px solid #16130F;background:#fff}
+  .pill{display:flex;align-items:center;gap:7px;padding:6px 13px 6px 6px;border-radius:99px;
+    border:2.5px solid #16130F;background:#f8f4ef;box-shadow:2px 2px 0 #16130F;
+    white-space:nowrap;font-size:13px;font-weight:800;color:#16130F;cursor:pointer;
+    transition:transform .08s,box-shadow .08s;flex-shrink:0;user-select:none}
+  .pill:active{transform:translate(2px,2px);box-shadow:0 0 0 #16130F}
+  .pill.active{background:#FF5470;color:#fff}
+  .pill-avatar{width:32px;height:32px;border-radius:50%;border:2px solid #16130F;
+    object-fit:cover;box-shadow:1.5px 1.5px 0 rgba(22,19,15,.25);display:block;flex-shrink:0;background:#fff}
+
+  /* ── 商品网格（白描边占位 + 像素动物贴纸）── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+  .card{border:3px solid #16130F;border-radius:14px;overflow:hidden;
+    background:#fff;box-shadow:4px 4px 0 #16130F}
+  .card-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden}
+  .card-img svg{width:62%;height:62%}
+  .sticker{position:absolute;right:6px;bottom:6px;width:38px;height:38px;border-radius:50%;
+    border:2.5px solid #16130F;object-fit:cover;box-shadow:2px 2px 0 #16130F;background:#fff}
+  .noimage-txt{position:absolute;bottom:10px;left:0;right:0;text-align:center;
+    font-size:11px;font-weight:900;color:#16130F;letter-spacing:.5px}
+  .card-body{padding:8px 10px}
+  .card-name{font-size:13px;font-weight:800;color:#16130F;line-height:1.3;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-price{font-size:15px;font-weight:900;color:#FF5470;margin-top:4px}
+  .card-old{font-size:11px;color:#999;text-decoration:line-through;margin-left:4px}
+
+  /* ── TabBar（干净功能图标，v6 风格）── */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:82px;
+    border-top:3px solid #16130F;background:#FAF8F5;display:flex;z-index:18}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    cursor:pointer;transition:transform .08s}
+  .tab:active{transform:scale(.92)}
+  .tab svg{width:26px;height:26px}
+  .tab.active svg [data-fill]{fill:#FF5470}
+  .tab-txt{font-size:10px;font-weight:800;color:#999}
+  .tab.active .tab-txt{color:#FF5470;font-weight:900}
+
+  /* ── 动物乐园 canvas ── */
+  .zoo-wrap{max-width:480px;width:100%;border:3px solid #16130F;border-radius:16px;overflow:hidden;
+    background:#fff;box-shadow:6px 6px 0 #16130F}
+  .zoo-wrap h3{font-size:15px;font-weight:900;color:#16130F;padding:12px 16px;
+    border-bottom:3px solid #16130F;background:#FAF8F5;
+    display:flex;align-items:center;gap:8px}
+  .zoo-wrap h3 small{font-size:11px;font-weight:700;color:#888;margin-left:auto}
+  #zoo{width:100%;display:block;background:#FBF7F1;cursor:pointer;touch-action:manipulation}
+  .zoo-hint{font-size:11.5px;color:#777;padding:9px 16px;border-top:2px dashed #ddd;background:#fff}
+
+  /* ── 原图对照 ── */
+  .src-panel{max-width:360px;width:100%;border:3px solid #16130F;border-radius:16px;overflow:hidden;
+    background:#fff;box-shadow:6px 6px 0 #16130F}
+  .src-panel h3{font-size:14px;font-weight:900;color:#16130F;padding:11px 14px;
+    border-bottom:3px solid #16130F;background:#FAF8F5}
+  .src-img{width:100%;display:block}
+  .grid-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:11px;background:#eee}
+  .grid-cell{aspect-ratio:1;border:2px solid #16130F;border-radius:10px;overflow:hidden;
+    background:#fff;position:relative}
+  .grid-cell.used::after{content:'✅';position:absolute;top:3px;right:4px;font-size:13px;
+    text-shadow:0 0 2px #fff}
+  .grid-cell .lbl{position:absolute;bottom:0;left:0;right:0;font-size:8.5px;font-weight:800;
+    color:#fff;background:rgba(22,19,15,.72);text-align:center;padding:1px 0}
+</style>
+</head>
+<body>
+  <h1>ClothesHub · 动物伙伴 v7</h1>
+  <p class="sub">
+    <span class="tag">100% 原图像素</span><span class="tag">零重绘</span><span class="tag">裤装=黑白猫</span>
+    动物全部按九宫格原图 <b>320×320</b> 的 3×3 网格裁切，所见即原画。
+    下方「动物乐园」是对裁切像素做位图动画（浮动 / 点击蹦跳 / 飘心），不改动物长相。
+  </p>
+
+  <div class="row">
+    <!-- 手机预览 -->
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>ClothesHub · 用户端</span></div>
+      <div class="screen">
+        <div class="nav">
+          <span class="nav-title">潮宠衣橱</span>
+          <span class="nav-badge">5 只伙伴</span>
+        </div>
+        <div class="pill-bar" id="pillBar"></div>
+        <div class="grid" id="prodGrid"></div>
+      </div>
+      <div class="tabbar" id="tabbar"></div>
+    </div>
+
+    <!-- 动物乐园 canvas -->
+    <div class="zoo-wrap">
+      <h3>🐾 动物乐园 · 点击互动 <small>原图像素裁切</small></h3>
+      <canvas id="zoo"></canvas>
+      <div class="zoo-hint">点击任意动物 → 开心蹦跳 + 飘出爱心/星星（像素不变，仅位图动画）</div>
+    </div>
+
+    <!-- 原图对照 -->
+    <div class="src-panel">
+      <h3>九宫格原图 · 选用标注</h3>
+      <img class="src-img" src="animals-source.png" alt="原图">
+      <div class="grid-preview" id="srcGrid"></div>
+    </div>
+  </div>
+
+<script>
+const SRC = 'animals-source.png';
+
+// 5 个分类对应的原图索引（idx = row*3 + col）
+// 九宫格布局（行0→行2，每行左→右）：
+//  0橙狐 1粉猪 2黑白猫
+//  3棕熊 4粉兔 5企鹅
+//  6蓝象 7橘虎猫 8黄长颈鹿
+const CATS = [
+  { label:'童装', idx:6, bg:'#EBF5FF' }, // 蓝象
+  { label:'裙装', idx:0, bg:'#FFF0E5' }, // 橙狐
+  { label:'裤装', idx:2, bg:'#F2F2F2' }, // 黑白猫
+  { label:'外套', idx:3, bg:'#F5F0E5' }, // 棕熊
+  { label:'上衣', idx:4, bg:'#FFF0F0' }, // 粉兔
+];
+const NAMES = ['橙狐','粉猪','黑白猫','棕熊','粉兔','企鹅','蓝象','橘虎猫','黄长颈鹿'];
+
+const img = new Image();
+img.onload = () => {
+  const cW = img.width / 3, cH = img.height / 3;
+  // 裁切 9 只到离屏 canvas
+  const cells = [];
+  for (let i = 0; i < 9; i++) {
+    const col = i % 3, row = Math.floor(i / 3);
+    const off = document.createElement('canvas');
+    off.width = cW; off.height = cH;
+    off.getContext('2d').drawImage(img, col*cW, row*cH, cW, cH, 0, 0, cW, cH);
+    cells.push(off);
+  }
+  const toDataURL = c => c.toDataURL('image/png');
+
+  // ── 胶囊分类条（像素动物圆形头像）──
+  document.getElementById('pillBar').innerHTML = CATS.map((c,i)=>`
+    <div class="pill${i===0?' active':''}">
+      <img class="pill-avatar" src="${toDataURL(cells[c.idx])}" alt="${c.label}">
+      <span>${c.label}</span>
+    </div>`).join('');
+
+  // ── 商品网格（白描边 NO IMAGE 占位 + 像素动物贴纸）──
+  const prodNames = ['草莓熊连帽卫衣','薄荷猫猫针织衫','蓝象宝宝连体衣','粉兔奶油毛衣','狐狸格纹半裙','黑白猫T恤'];
+  document.getElementById('prodGrid').innerHTML = CATS.map((c,i)=>`
+    <div class="card">
+      <div class="card-img" style="background:${c.bg}">
+        ${dressSVG()}
+        <img class="sticker" src="${toDataURL(cells[c.idx])}" alt="${c.label}">
+        <div class="noimage-txt">NO IMAGE</div>
+      </div>
+      <div class="card-body">
+        <div class="card-name">${prodNames[i%prodNames.length]}</div>
+        <div class="card-price">¥${99+i*23}<span class="card-old">¥${159+i*30}</span></div>
+      </div>
+    </div>`).join('');
+
+  // ── TabBar（干净功能图标，v6 风格）──
+  const tabIcons = {
+    home:`<svg viewBox="0 0 24 24"><path data-fill fill="#999" stroke="#16130F" stroke-width="2" stroke-linejoin="round" d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>`,
+    grid:`<svg viewBox="0 0 24 24"><g data-fill fill="#999" stroke="#16130F" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></svg>`,
+    cart:`<svg viewBox="0 0 24 24"><path data-fill fill="#999" stroke="#16130F" stroke-width="2" stroke-linejoin="round" d="M3 4h2l2.2 11h10l2-8H6.5"/><circle cx="9" cy="20" r="1.6" fill="#999" stroke="#16130F" stroke-width="2"/><circle cx="17" cy="20" r="1.6" fill="#999" stroke="#16130F" stroke-width="2"/></svg>`,
+    me:`<svg viewBox="0 0 24 24"><circle data-fill cx="12" cy="8" r="4" fill="#999" stroke="#16130F" stroke-width="2"/><path data-fill fill="#999" stroke="#16130F" stroke-width="2" stroke-linejoin="round" d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`
+  };
+  const tabs = [['home','首页',true],['grid','分类',false],['cart','购物车',false],['me','我的',false]];
+  document.getElementById('tabbar').innerHTML = tabs.map(([k,t,on])=>`
+    <div class="tab${on?' active':''}">${tabIcons[k]}<span class="tab-txt">${t}</span></div>`).join('');
+
+  // ── 原图对照网格 ──
+  const used = new Set(CATS.map(c=>c.idx));
+  document.getElementById('srcGrid').innerHTML = NAMES.map((n,i)=>`
+    <div class="grid-cell${used.has(i)?' used':''}">
+      <img src="${toDataURL(cells[i])}" style="width:100%;height:100%;object-fit:cover">
+      <div class="lbl">${n}</div>
+    </div>`).join('');
+
+  // ── 动物乐园：裁切像素 + 位图动画 ──
+  buildZoo(cells);
+};
+img.src = SRC;
+
+// 白描边衣服占位 SVG（v1.1 风格：白填充 + 墨描边 + NO IMAGE 由 CSS 文字承载）
+function dressSVG(){
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <g fill="#ffffff" stroke="#16130F" stroke-width="3.5" stroke-linejoin="round">
+      <path d="M35 22 L22 34 L30 44 L38 39 L38 78 L62 78 L62 39 L70 44 L78 34 L65 22
+               C60 28 56 30 50 30 C44 30 40 28 35 22 Z"/>
+    </g>
+    <g fill="#FFD23F" stroke="#16130F" stroke-width="2">
+      <path d="M82 16 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 z"/>
+    </g>
+  </svg>`;
+}
+
+// ── 动物乐园 canvas ──
+function buildZoo(cells){
+  const cvs = document.getElementById('zoo');
+  const ctx = cvs.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio||1, 2);
+  const W = 440, H = 320;
+  cvs.width = W*DPR; cvs.height = H*DPR;
+  cvs.style.height = H+'px';
+  ctx.scale(DPR, DPR);
+
+  const margin = 44, gap = (W - margin*2) / 4;
+  const zoo = CATS.map((c,i)=>({
+    idx:c.idx, label:c.label,
+    x: margin + gap*i, baseY: H/2 - 36,
+    phase: Math.random()*Math.PI*2,
+    bw: 0,                 // 蹦跳计时
+    particles: []
+  }));
+  const size = 72;
+
+  // 点击命中检测 → 触发蹦跳 + 飘心
+  function hit(px, py){
+    for(const a of zoo){
+      const x=a.x, y=a.baseY + Math.sin(perfNow/600+a.phase)*5 + bounce(a);
+      if(px>=x-6 && px<=x+size+6 && py>=y-6 && py<=y+size+18){ return a; }
+    }
+    return null;
+  }
+  let perfNow = 0;
+  function bounce(a){ return a.bw>0 ? -Math.abs(Math.sin(a.bw*0.02))*24*Math.max(0,(1-a.bw/120)) : 0; }
+
+  function pop(a){
+    a.bw = 1;
+    const n = 5;
+    for(let k=0;k<n;k++){
+      a.particles.push({
+        x: a.x+size/2 + (Math.random()*20-10),
+        y: a.baseY - 4,
+        vx: (Math.random()*1.4-0.7),
+        vy: -1.4 - Math.random()*0.8,
+        life: 1,
+        kind: k%2===0 ? 'heart' : 'star'
+      });
+    }
+  }
+  cvs.addEventListener('click', e=>{
+    const r = cvs.getBoundingClientRect();
+    const a = hit((e.clientX-r.left)*(W/r.width), (e.clientY-r.top)*(H/r.height));
+    if(a) pop(a);
+  });
+
+  function drawParticle(p){
+    ctx.save();
+    ctx.globalAlpha = Math.max(0,p.life);
+    ctx.translate(p.x, p.y);
+    if(p.kind==='heart'){
+      ctx.fillStyle = '#FF5470'; ctx.strokeStyle='#16130F'; ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(0,3); ctx.bezierCurveTo(-5,-3,-9,2,0,9); ctx.bezierCurveTo(9,2,5,-3,0,3);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle='#FFD23F'; ctx.strokeStyle='#16130F'; ctx.lineWidth=2;
+      star(ctx,0,0,5,6,3); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function frame(t){
+    perfNow = t;
+    ctx.clearRect(0,0,W,H);
+    // 地面线
+    ctx.strokeStyle='rgba(22,19,15,.12)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(20,H-46); ctx.lineTo(W-20,H-46); ctx.stroke();
+
+    zoo.forEach(a=>{
+      if(a.bw>0) a.bw += 2; if(a.bw>120) a.bw=0;
+      const floatY = Math.sin(t/600 + a.phase)*5;
+      const by = a.baseY + floatY + bounce(a);
+      ctx.save();
+      ctx.translate(a.x, by);
+      // 硬偏移阴影
+      ctx.drawImage(cells[a.idx], 4, 4, size, size);
+      // 本体
+      ctx.drawImage(cells[a.idx], 0, 0, size, size);
+      ctx.restore();
+      // 标签
+      ctx.fillStyle='#16130F'; ctx.font='900 12px -apple-system,sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(a.label, a.x+size/2, a.baseY+size+18+floatY);
+      // 粒子
+      a.particles.forEach(p=>{
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.03; p.life-=0.018;
+        if(p.life>0) drawParticle(p);
+      });
+      a.particles = a.particles.filter(p=>p.life>0);
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function star(ctx,cx,cy,spikes,outer,inner){
+  let rot=-Math.PI/2; const step=Math.PI/spikes;
+  ctx.beginPath(); ctx.moveTo(cx,cy-outer);
+  for(let i=0;i<spikes;i++){
+    ctx.lineTo(cx+Math.cos(rot)*outer, cy+Math.sin(rot)*outer); rot+=step;
+    ctx.lineTo(cx+Math.cos(rot)*inner, cy+Math.sin(rot)*inner); rot+=step;
+  }
+  ctx.closePath();
+}
+</script>
+</body>
+</html>

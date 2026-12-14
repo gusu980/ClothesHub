@@ -35,9 +35,15 @@ export class MerchantCategoryService {
     if (!existing) {
       throw new BusinessError('分类不存在', 404);
     }
+    // 逐字段白名单构造更新数据，防止请求体透传注入（如 tenantId / parentId / id）
+    const data: { name?: string; icon?: string; sort?: number; status?: number } = {};
+    if (body.name !== undefined) data.name = body.name;
+    if (body.icon !== undefined) data.icon = body.icon;
+    if (body.sort !== undefined) data.sort = body.sort;
+    if (body.status !== undefined) data.status = body.status;
     return prisma.category.update({
       where: { id },
-      data: body,
+      data,
     });
   }
 

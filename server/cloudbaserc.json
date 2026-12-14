@@ -1,0 +1,35 @@
+{
+  "envId": "test-d4gk0ry5v54c86181",
+  "framework": {
+    "name": "clotheshub-server",
+    "plugins": {
+      "client": {
+        "use": "@cloudbase/framework-plugin-container",
+        "inputs": {
+          "serviceName": "clotheshub-server",
+          "servicePath": "/clotheshub-server",
+          "localPath": "./",
+          "uploadType": "package",
+          "dockerfilePath": "./Dockerfile",
+          "buildDir": "./",
+          "containerPort": 80,
+          "isPublic": true,
+          "mode": "high-availability",
+          "cpu": 0.5,
+          "mem": 1,
+          "minNum": 1,
+          "maxNum": 3,
+          "policyType": "cpu",
+          "policyThreshold": 60,
+          "bumpVersion": true,
+          "envVariables": {
+            "NODE_ENV": "production",
+            "PORT": "80",
+            "STORAGE_DRIVER": "cloudbase",
+            "CLOUDBASE_UPLOAD_PREFIX": "uploads"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,14 +1,23 @@
-import { View, Text, Input, Button } from '@tarojs/components';
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { View, Text, Input, Image } from '@tarojs/components';
+import { useState } from 'react';
+import Taro from '@tarojs/taro';
 import { productService } from '../../services/product.service';
-import type { IProduct } from '@clotheshub/shared';
+import type { IProduct } from '../../types/shared';
+import { getNavBarPaddingTop } from '../../utils/safeArea';
+import './index.scss';
+import arrowIcon from '../../assets/icons/arrow-left.svg';
+import searchIcon from '../../assets/icons/search.svg';
+import clockIcon from '../../assets/icons/clock.svg';
+import closeIcon from '../../assets/icons/close.svg';
+import fireIcon from '../../assets/icons/fire.svg';
+import sparkleIcon from '../../assets/icons/sparkle.svg';
+import boxIcon from '../../assets/icons/box.svg';
 
 const HOT_KEYWORDS = ['连衣裙', 'T恤', '牛仔裤', '外套', '童装', '衬衫', '半身裙'];
 
 function getSearchHistory(): string[] {
   try {
-    return JSON.parse(localStorage.getItem('search_history') || '[]');
+    return JSON.parse(Taro.getStorageSync('search_history') || '[]');
   } catch {
     return [];
   }
@@ -17,30 +26,27 @@ function getSearchHistory(): string[] {
 function addSearchHistory(keyword: string): void {
   const history = getSearchHistory().filter((k) => k !== keyword);
   history.unshift(keyword);
-  localStorage.setItem('search_history', JSON.stringify(history.slice(0, 10)));
+  Taro.setStorageSync('search_history', JSON.stringify(history.slice(0, 10)));
 }
 
 function removeSearchHistory(keyword: string): void {
   const history = getSearchHistory().filter((k) => k !== keyword);
-  localStorage.setItem('search_history', JSON.stringify(history));
+  Taro.setStorageSync('search_history', JSON.stringify(history));
 }
 
 function clearSearchHistory(): void {
-  localStorage.setItem('search_history', '[]');
+  Taro.setStorageSync('search_history', '[]');
 }
 
 export default function SearchPage() {
-  const navigate = useNavigate();
-  const inputRef = useRef<any>(null);
   const [keyword, setKeyword] = useState('');
   const [history, setHistory] = useState<string[]>(getSearchHistory());
   const [results, setResults] = useState<IProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
 
-  useEffect(() => {
-    inputRef.current?.focus?.();
-  }, []);
+  // 导航栏参数
+  const navPT = getNavBarPaddingTop(44);
 
   const handleSearch = async (kw: string) => {
     const trimmed = kw.trim();
@@ -52,7 +58,7 @@ export default function SearchPage() {
     setSearched(true);
     try {
       const res = await productService.search({ keyword: trimmed, page: 1, pageSize: 20 });
-      setResults(res.data.list);
+      setResults(res.data?.list || []);
     } catch {
       setResults([]);
     } finally {
@@ -71,106 +77,187 @@ export default function SearchPage() {
   };
 
   return (
-    <View>
-      {/* 搜索栏 */}
-      <View style={{ padding: '10px 12px', display: 'flex', gap: 8, alignItems: 'center', borderBottom: '1px solid #f0f0f0' }}>
-        <View style={{ flex: 1, position: 'relative' }}>
+    <View className="page" style={{ background: '#F8F8F8' }}>
+      {/* ===== 第1行：导航栏（返回 + 居中标题 + 胶囊区留白） ===== */}
+      <View
+        className="search-nav-row"
+        style={{
+          paddingTop: navPT,
+          paddingLeft: '12PX',
+          paddingRight: '100PX',
+          height: 'auto',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          background: '#FFFFFF',
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+        }}
+      >
+        {/* 返回按钮 */}
+        <View
+          onClick={() => Taro.navigateBack()}
+          style={{
+            width: '40PX',
+            height: '44PX',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Image src={arrowIcon} style={{ width: '20PX', height: '20PX' }} mode="aspectFit" />
+        </View>
+
+        {/* 居中标题 */}
+        <View
+          style={{
+            position: 'absolute',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6PX',
+          }}
+        >
+          <Image
+            src={searchIcon}
+            style={{ width: '18PX', height: '18PX', opacity: 0.6 }}
+            mode="aspectFit"
+          />
+          <Text
+            style={{
+              fontSize: '17PX',
+              fontWeight: 600,
+              color: '#1A1A1A',
+              letterSpacing: '1PX',
+            }}
+          >
+            搜索
+          </Text>
+        </View>
+      </View>
+
+      {/* ===== 第2行：全宽搜索输入框 ===== */}
+      <View
+        style={{
+          padding: '10PX 16PX 14PX',
+          background: '#FFFFFF',
+          borderBottom: '1PX solid #F0F0F0',
+        }}
+      >
+        <View
+          style={{
+            height: '38PX',
+            borderRadius: '19PX',
+            background: '#F2F3F5',
+            display: 'flex',
+            alignItems: 'center',
+            paddingLeft: '16PX',
+            paddingRight: '16PX',
+            gap: '8PX',
+          }}
+        >
+          <Image
+            src={searchIcon}
+            style={{ width: '16PX', height: '16PX', opacity: 0.35, flexShrink: 0 }}
+            mode="aspectFit"
+          />
           <Input
-            ref={inputRef}
-            className="input"
-            placeholder="搜索商品"
+            className="search-input"
+            placeholder="搜索商品、品牌、款式..."
+            placeholderStyle={{ color: '#BFBFBF', fontSize: '14PX' }}
             value={keyword}
             onInput={(e: any) => setKeyword(e.detail.value)}
             onConfirm={() => handleSearch(keyword)}
-            style={{ borderRadius: 20, background: '#f0f0f0', border: 'none', paddingRight: 40 }}
+            focus
+            confirmType="search"
+            style={{ flex: 1, fontSize: '14PX', lineHeight: '22PX', height: '38PX' }}
           />
-          {keyword && (
-            <Text
-              onClick={() => { setKeyword(''); setSearched(false); setResults([]); }}
-              style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#999', fontSize: 16 }}
-            >
-              ✕
-            </Text>
-          )}
         </View>
-        <Button
-          onClick={() => handleSearch(keyword)}
-          style={{ background: 'linear-gradient(135deg,#ff4d8f,#ff6b9d)', color: '#fff', border: 'none', borderRadius: 20, padding: '8px 16px', fontSize: 14, whiteSpace: 'nowrap' }}
-        >
-          搜索
-        </Button>
       </View>
 
-      {/* 搜索结果 */}
+      {/* ===== 内容区 ===== */}
       {searched ? (
+        /* 搜索结果 */
         loading ? (
-          <View className="empty" style={{ padding: 40 }}>
-            <View style={{ fontSize: 24 }}><Text>⏳</Text></View>
-            <View style={{ marginTop: 8, color: '#999' }}><Text>搜索中...</Text></View>
+          <View className="empty-state">
+            <Image src={clockIcon} className="icon-img" mode="aspectFit" />
+            <Text>搜索中...</Text>
           </View>
         ) : results.length === 0 ? (
-          <View className="empty">
-            <View className="icon"><Text>🔍</Text></View>
+          <View className="empty-state">
+            <Image src={searchIcon} className="icon-img" mode="aspectFit" />
             <Text>未找到相关商品</Text>
           </View>
         ) : (
-          <View className="product-grid" style={{ marginTop: 8 }}>
+          <View className="product-grid" style={{ padding: 'var(--space-4)' }}>
             {results.map((p) => (
-              <View key={p.id} className="product-card" onClick={() => navigate(`/products/${p.id}`)}>
-                <View className="img-placeholder"><Text>{p.tryonEnabled ? '✨' : '👗'}</Text></View>
-                <View className="info">
-                  <View className="name"><Text>{p.name}</Text></View>
-                  <View className="price-row">
-                    <Text className="price">¥{p.price}</Text>
-                    {p.originalPrice && <Text className="original">¥{p.originalPrice}</Text>}
+              <View key={p.id} className="product-card" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + p.id })}>
+                <View className="product-card-img">
+                  {p.tryonEnabled
+                    ? <Image src={sparkleIcon} className="icon-img" mode="aspectFit" />
+                    : <Image src={boxIcon} className="icon-img" mode="aspectFit" />
+                  }
+                  {p.soldCount > 200 && <View className="product-card-badge"><Text>热销</Text></View>}
+                </View>
+                <View className="product-card-info">
+                  <Text className="product-card-name">{p.name}</Text>
+                  <View className="product-card-price-row">
+                    <Text className="product-card-price">¥{p.price}</Text>
+                    {p.originalPrice && <Text className="product-card-original">¥{p.originalPrice}</Text>}
                   </View>
-                  <View className="sold"><Text>已售{p.soldCount}</Text></View>
+                  <Text className="product-card-sold">已售{p.soldCount}</Text>
                 </View>
               </View>
             ))}
           </View>
         )
       ) : (
+        /* 默认状态：搜索历史 + 热门搜索 */
         <>
           {/* 搜索历史 */}
           {history.length > 0 && (
-            <View style={{ padding: '12px' }}>
-              <View className="flex-between" style={{ marginBottom: 8 }}>
-                <Text style={{ fontSize: 14, fontWeight: 600, color: '#333' }}>搜索历史</Text>
-                <Text style={{ fontSize: 12, color: '#999' }} onClick={handleClearHistory}>清空</Text>
+            <View style={{ marginTop: '16PX', padding: '0 var(--space-4)' }}>
+              <View className="section-header">
+                <View className="section-title">
+                  <Image src={clockIcon} style={{ width: '16PX', height: '16PX' }} mode="aspectFit" />
+                  <Text>搜索历史</Text>
+                </View>
+                <Text className="section-action" onClick={handleClearHistory}>清空</Text>
               </View>
-              <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+
+              <View className="tag-list">
                 {history.map((kw) => (
-                  <Text
-                    key={kw}
-                    onClick={() => handleSearch(kw)}
-                    style={{ padding: '4px 12px', background: '#f5f5f5', borderRadius: 16, fontSize: 13, color: '#666', position: 'relative', paddingRight: 28 }}
-                  >
-                    {kw}
-                    <Text
+                  <View key={kw} className="history-tag" onClick={() => handleSearch(kw)}>
+                    <Text className="tag-text">{kw}</Text>
+                    <View
+                      className="tag-close"
                       onClick={(e: any) => { e.stopPropagation(); handleRemoveHistoryItem(kw); }}
-                      style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', fontSize: 10, color: '#ccc' }}
                     >
-                      ✕
-                    </Text>
-                  </Text>
+                      <Image src={closeIcon} style={{ width: '12PX', height: '12PX' }} mode="aspectFit" />
+                    </View>
+                  </View>
                 ))}
               </View>
             </View>
           )}
 
           {/* 热门搜索 */}
-          <View style={{ padding: '12px' }}>
-            <View style={{ fontSize: 14, fontWeight: 600, color: '#333', marginBottom: 8 }}><Text>🔥 热门搜索</Text></View>
-            <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          <View style={{ marginTop: '24PX', padding: '0 var(--space-4)' }}>
+            <View className="section-header">
+              <View className="section-title">
+                <Image src={fireIcon} style={{ width: '16PX', height: '16PX' }} mode="aspectFit" />
+                <Text>热门搜索</Text>
+              </View>
+            </View>
+
+            <View className="tag-list">
               {HOT_KEYWORDS.map((kw) => (
-                <Text
-                  key={kw}
-                  onClick={() => handleSearch(kw)}
-                  style={{ padding: '6px 14px', background: '#fff0f5', borderRadius: 16, fontSize: 13, color: '#ff4d8f' }}
-                >
-                  {kw}
-                </Text>
+                <View key={kw} className="hot-tag" onClick={() => handleSearch(kw)}>
+                  <Text className="tag-text hot-text">{kw}</Text>
+                </View>
               ))}
             </View>
           </View>

@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClothesHub — 动物伙伴 v6（canvas 一比一临摹 + 动画）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f0ece4;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;
+       padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:24px}
+  h1{font-size:22px;font-weight:900;color:#16130F;letter-spacing:-.5px}
+  p.sub{color:#666;font-size:13px;max-width:560px;text-align:center;line-height:1.6}
+  .row{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+
+  /* ── 手机框 ── */
+  .phone{width:390px;height:844px;background:#FAF8F5;border-radius:44px;border:3px solid #16130F;
+    box-shadow:8px 8px 0 #16130F;overflow:hidden;position:relative;flex-shrink:0}
+  .phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:100px;height:28px;background:#16130F;border-radius:14px;z-index:10}
+  .status{height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 24px 6px;
+    font-size:13px;font-weight:700;color:#16130F;z-index:9;position:relative}
+  .screen{height:calc(100% - 52px);overflow-y:auto;position:relative}
+
+  /* ── 导航栏 ── */
+  .nav{padding:14px 18px 10px;display:flex;align-items:center;gap:10px;
+    background:#FAF8F5;border-bottom:3px solid #16130F}
+  .nav-title{font-size:18px;font-weight:900;color:#16130F;letter-spacing:-.3px}
+  .nav-badge{margin-left:auto;background:#FF5470;color:#fff;font-size:11px;font-weight:900;
+    padding:3px 8px;border-radius:99px;border:2px solid #16130F;box-shadow:2px 2px 0 #16130F}
+
+  /* ── 胶囊分类条（canvas 动物） ── */
+  .pill-bar{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;
+    border-bottom:3px solid #16130F;background:#fff}
+  .pill{display:flex;align-items:center;gap:7px;padding:7px 14px 7px 8px;border-radius:99px;
+    border:2.5px solid #16130F;background:#f8f4ef;box-shadow:2px 2px 0 #16130F;
+    white-space:nowrap;font-size:13px;font-weight:800;color:#16130F;cursor:pointer;
+    transition:transform .08s,box-shadow .08s;flex-shrink:0;user-select:none}
+  .pill:active{transform:translate(2px,2px);box-shadow:0 0 0 #16130F}
+  .pill.active{background:#FF5470;color:#fff}
+  .pill canvas{width:38px;height:38px;flex-shrink:0;display:block;cursor:pointer}
+
+  /* ── 商品网格 ── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+  .card{border:3px solid #16130F;border-radius:14px;overflow:hidden;
+    background:#fff;box-shadow:4px 4px 0 #16130F}
+  .card-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);position:relative;overflow:hidden}
+  .card-img canvas{position:absolute;right:6px;bottom:6px;width:46px;height:46px}
+  .card-body{padding:8px 10px}
+  .card-name{font-size:13px;font-weight:800;color:#16130F;line-height:1.3;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-price{font-size:15px;font-weight:900;color:#FF5470;margin-top:4px}
+  .card-old{font-size:11px;color:#999;text-decoration:line-through;margin-left:4px}
+
+  /* ── 底部 TabBar（重新设计） ── */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:84px;
+    border-top:3px solid #16130F;background:#FAF8F5;display:flex;z-index:10;
+    padding-bottom:8px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    cursor:pointer;transition:transform .12s ease}
+  .tab svg{width:28px;height:28px;transition:transform .12s ease;
+    filter:drop-shadow(2px 2px 0 rgba(22,19,15,.18))}
+  .tab-txt{font-size:10px;font-weight:800;color:#9a948c;transition:color .12s}
+  .tab.active{transform:translateY(-4px)}
+  .tab.active svg{transform:translateY(-2px) scale(1.08)}
+  .tab.active .tab-txt{color:#FF5470;font-weight:900}
+
+  /* ── 右侧面板 ── */
+  .side{display:flex;flex-direction:column;gap:18px;max-width:480px}
+  .panel{border:3px solid #16130F;border-radius:16px;overflow:hidden;background:#fff;
+    box-shadow:6px 6px 0 #16130F}
+  .panel h3{font-size:14px;font-weight:900;color:#16130F;padding:11px 16px;
+    border-bottom:3px solid #16130F;background:#FAF8F5}
+  .src-img{width:100%;display:block}
+  .grid-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:10px;background:#eee}
+  .grid-cell{aspect-ratio:1;border:2px solid #16130F;border-radius:10px;overflow:hidden;
+    background:#fff;position:relative}
+  .grid-cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .grid-cell .lbl{position:absolute;bottom:3px;left:3px;right:3px;
+    background:rgba(22,19,15,.78);color:#fff;font-size:9.5px;font-weight:700;
+    text-align:center;padding:2px 0;border-radius:6px}
+
+  .big-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px}
+  .big-cell{border:3px solid #16130F;border-radius:14px;background:#FAF8F5;
+    box-shadow:3px 3px 0 #16130F;overflow:hidden;text-align:center}
+  .big-cell canvas{width:100%;height:130px;display:block;background:#fff;
+    border-bottom:2px solid #16130F}
+  .big-cell .nm{font-size:12px;font-weight:800;color:#16130F;padding:6px 0}
+
+  .note{max-width:560px;font-size:12.5px;color:#555;line-height:1.7;
+    background:#fff;border:2px dashed #ccc;border-radius:12px;padding:16px 18px}
+  .note strong{color:#16130F}
+</style>
+</head>
+<body>
+
+<h1>🐾 动物伙伴 v6 — canvas 一比一临摹 + 动画</h1>
+<p class="sub">头部分类保留胶囊形式；裤装换成<b>黑白猫</b>；5 只动物全部用 canvas 对照原图临摹并带动画；底部 TabBar 重新设计。</p>
+
+<div class="row">
+
+  <!-- ══════ 手机 ══════ -->
+  <div class="phone">
+    <div class="status"><span>16:35</span><span>●●●●●</span></div>
+    <div class="screen">
+      <div class="nav"><span class="nav-title">ClothesHub</span><span class="nav-badge">NEW</span></div>
+
+      <!-- 胶囊分类：canvas 动物 -->
+      <div class="pill-bar" id="pillBar"></div>
+
+      <!-- 商品网格 -->
+      <div class="grid" id="prodGrid"></div>
+
+      <div style="height:96px"></div>
+
+      <!-- 底部 TabBar（重设计） -->
+      <div class="tabbar" id="tabbar">
+        <div class="tab active" data-i="0">
+          <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+            fill="#FF5470" stroke="#16130F" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="tab-txt">首页</span>
+        </div>
+        <div class="tab" data-i="1">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2" fill="none" stroke="#16130F" stroke-width="2"/>
+            <rect x="13" y="3" width="8" height="8" rx="2" fill="none" stroke="#16130F" stroke-width="2"/>
+            <rect x="3" y="13" width="8" height="8" rx="2" fill="none" stroke="#16130F" stroke-width="2"/>
+            <rect x="13" y="13" width="8" height="8" rx="2" fill="none" stroke="#16130F" stroke-width="2"/></svg>
+          <span class="tab-txt">分类</span>
+        </div>
+        <div class="tab" data-i="2">
+          <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 9.5a1.5 1.5 0 0 0 1.5 1.2h7.8a1.5 1.5 0 0 0 1.45-1.1L20.5 8H6.2"
+            fill="none" stroke="#16130F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9.5" cy="19" r="1.6" fill="none" stroke="#16130F" stroke-width="2"/>
+            <circle cx="17.5" cy="19" r="1.6" fill="none" stroke="#16130F" stroke-width="2"/></svg>
+          <span class="tab-txt">购物车</span>
+        </div>
+        <div class="tab" data-i="3">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="none" stroke="#16130F" stroke-width="2"/>
+            <path d="M5 20c0-3.8 3.1-6.5 7-6.5s7 2.7 7 6.5" fill="none" stroke="#16130F" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="tab-txt">我的</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ 右侧面板 ══════ -->
+  <div class="side">
+    <div class="panel">
+      <h3>📐 原图九宫格（临摹参照）</h3>
+      <img class="src-img" id="srcImg" alt="九宫格">
+      <div class="grid-preview" id="gridPreview"></div>
+    </div>
+    <div class="panel">
+      <h3>🎨 canvas 临摹大图（实时动画）</h3>
+      <div class="big-grid" id="bigGrid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <strong>🎯 选用 5 只：</strong>蓝象(童装) · 橙狐(裙装) · <b>黑白猫(裤装)</b> · 棕熊(外套) · 粉兔(上衣)<br>
+  <strong>🖌️ 临摹方式：</strong>canvas 对照原图特征逐只重绘（粗墨描边 + 动物本色 + 手绘不规则轮廓），非裁图。<br>
+  <strong>✨ 动画：</strong>待机呼吸 + 随机眨眼 + 微摆；<b>点击任意动物</b> → 开心蹦跳 + 飘出爱心/星星。<br>
+  <strong>🧭 底部 TabBar：</strong>重设计为 house / 分类九宫 / 购物车 / 我的，active 态草莓红填充 + 上移 + 硬阴影，比上版精致。
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   一比一临摹：5 只动物（对照九宫格原图特征）
+   坐标系：100×100 逻辑，绘制时整体 scale
+   ══════════════════════════════════════════════════════════ */
+const INK = '#16130F';
+
+function setup(ctx, size){
+  ctx.clearRect(0,0,size,size);
+  ctx.save();
+  ctx.scale(size/100, size/100);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+}
+
+/* —— 蓝象（童装） —— */
+function drawElephant(ctx, s, st){
+  setup(ctx,s);
+  const breathing = 1 + 0.02*Math.sin(st.t*2);
+  ctx.translate(50, 54);
+  ctx.scale(1, breathing);
+  ctx.rotate(st.tilt);
+  ctx.translate(0, st.jy);
+  // 阴影
+  ctx.fillStyle='rgba(22,19,15,.12)';
+  ctx.beginPath();ctx.ellipse(0,40,30,7,0,0,7);ctx.fill();
+  // 耳朵
+  ctx.fillStyle='#4A8BC2';ctx.strokeStyle=INK;ctx.lineWidth=3;
+  [[-26,-6],[26,-6]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,15,19,0,0,7);ctx.fill();ctx.stroke();});
+  // 身体
+  ctx.fillStyle='#5B9BD5';
+  ctx.beginPath();ctx.ellipse(0,8,30,29,0,0,7);ctx.fill();ctx.stroke();
+  // 脚
+  ctx.fillStyle='#5B9BD5';
+  [-16,16].forEach(x=>{ctx.beginPath();ctx.ellipse(x,33,9,7,0,0,7);ctx.fill();ctx.stroke();});
+  // 头
+  ctx.beginPath();ctx.arc(0,-22,21,0,7);ctx.fill();ctx.stroke();
+  // 鼻
+  ctx.beginPath();ctx.moveTo(-2,2);
+  ctx.bezierCurveTo(-4,18,-14,22,-10,34);
+  ctx.bezierCurveTo(-8,40,-2,38,-3,32);
+  ctx.bezierCurveTo(-1,24,4,16,4,2);
+  ctx.lineWidth=10;ctx.strokeStyle='#5B9BD5';ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle=INK;ctx.stroke();
+  // 象牙
+  ctx.fillStyle='#fff';
+  [[-5,30],[3,30]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-2,y+7);ctx.lineTo(x+2,y+7);ctx.closePath();ctx.fill();ctx.stroke();});
+  // 眼
+  drawEyes(ctx, st, -9, -24, 9, -24, 3);
+  // 腮红
+  ctx.fillStyle='rgba(255,140,150,.5)';
+  [[-15,-16],[15,-16]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,5,3.5,0,0,7);ctx.fill();});
+  ctx.restore();
+}
+
+/* —— 橙狐（裙装） —— */
+function drawFox(ctx, s, st){
+  setup(ctx,s);
+  const breathing = 1 + 0.02*Math.sin(st.t*2.1);
+  ctx.translate(50, 56);
+  ctx.scale(1, breathing);
+  ctx.rotate(st.tilt);
+  ctx.translate(0, st.jy);
+  ctx.fillStyle='rgba(22,19,15,.12)';
+  ctx.beginPath();ctx.ellipse(0,38,26,7,0,0,7);ctx.fill();
+  // 尾
+  ctx.fillStyle='#E07840';ctx.strokeStyle=INK;ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(20,20);ctx.bezierCurveTo(48,18,52,-8,40,-18);
+  ctx.bezierCurveTo(34,-8,30,6,18,12);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';
+  ctx.beginPath();ctx.moveTo(40,-18);ctx.bezierCurveTo(46,-14,44,-6,38,-6);ctx.bezierCurveTo(36,-10,36,-16,40,-18);ctx.closePath();ctx.fill();ctx.stroke();
+  // 身体
+  ctx.fillStyle='#E07840';
+  ctx.beginPath();ctx.moveTo(-20,34);
+  ctx.bezierCurveTo(-24,6,-12,-6,0,-6);
+  ctx.bezierCurveTo(12,-6,24,6,20,34);
+  ctx.bezierCurveTo(8,30,-8,30,-20,34);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  // 白肚
+  ctx.fillStyle='#FBEDE0';
+  ctx.beginPath();ctx.ellipse(0,18,11,14,0,0,7);ctx.fill();
+  // 头
+  ctx.fillStyle='#E07840';
+  ctx.beginPath();ctx.ellipse(0,-20,20,18,0,0,7);ctx.fill();ctx.stroke();
+  // 耳
+  ctx.fillStyle='#E07840';
+  [[-18,-30],[18,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x-9,y+8);ctx.lineTo(x,y-14);ctx.lineTo(x+9,y+8);ctx.closePath();ctx.fill();ctx.stroke();});
+  ctx.fillStyle='#C25A28';
+  [[-18,-30],[18,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x-4,y+2);ctx.lineTo(x,y-9);ctx.lineTo(x+4,y+2);ctx.closePath();ctx.fill();});
+  // 脸颊白
+  ctx.fillStyle='#FBEDE0';
+  ctx.beginPath();ctx.ellipse(0,-14,11,9,0,0,7);ctx.fill();
+  // 吻
+  ctx.beginPath();ctx.moveTo(-3,-16);ctx.lineTo(3,-16);ctx.lineTo(0,-9);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.stroke();
+  // 眼
+  drawEyes(ctx, st, -8, -22, 8, -22, 3.2);
+  // 腮红
+  ctx.fillStyle='rgba(255,120,120,.45)';
+  [[-14,-14],[14,-14]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,4.5,3,0,0,7);ctx.fill();});
+  ctx.restore();
+}
+
+/* —— 黑白猫（裤装） —— */
+function drawCat(ctx, s, st){
+  setup(ctx,s);
+  const breathing = 1 + 0.02*Math.sin(st.t*1.9);
+  ctx.translate(50, 54);
+  ctx.scale(1, breathing);
+  ctx.rotate(st.tilt);
+  ctx.translate(0, st.jy);
+  ctx.fillStyle='rgba(22,19,15,.12)';
+  ctx.beginPath();ctx.ellipse(0,38,24,7,0,0,7);ctx.fill();
+  // 尾
+  ctx.strokeStyle=INK;ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(18,30);ctx.quadraticCurveTo(40,28,36,8);ctx.stroke();
+  ctx.lineWidth=3;ctx.strokeStyle='#2D2D30';ctx.beginPath();ctx.moveTo(18,30);ctx.quadraticCurveTo(40,28,36,8);ctx.stroke();
+  // 身体
+  ctx.fillStyle='#2D2D30';ctx.strokeStyle=INK;ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,12,26,28,0,0,7);ctx.fill();ctx.stroke();
+  // 白肚
+  ctx.fillStyle='#F0EDE8';
+  ctx.beginPath();ctx.ellipse(0,16,13,17,0,0,7);ctx.fill();
+  // 头
+  ctx.fillStyle='#2D2D30';
+  ctx.beginPath();ctx.arc(0,-20,20,0,7);ctx.fill();ctx.stroke();
+  // 耳
+  ctx.fillStyle='#2D2D30';
+  [[-18,-30],[18,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x-9,y+8);ctx.lineTo(x,y-14);ctx.lineTo(x+9,y+8);ctx.closePath();ctx.fill();ctx.stroke();});
+  ctx.fillStyle='#F4B8C4';
+  [[-18,-30],[18,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x-4,y+2);ctx.lineTo(x,y-9);ctx.lineTo(x+4,y+2);ctx.closePath();ctx.fill();});
+  // 眼（大圆 + 高光）
+  const eyeY = st.blink ? -20 : -22;
+  ctx.fillStyle = st.blink ? INK : '#7CC36B';
+  [-8,8].forEach(x=>{
+    if(st.blink){ctx.strokeStyle=INK;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-4,eyeY);ctx.lineTo(x+4,eyeY);ctx.stroke();}
+    else{ctx.beginPath();ctx.ellipse(x,eyeY,4.5,5.5,0,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x+1.5,eyeY-2,1.6,0,7);ctx.fill();ctx.fillStyle='#7CC36B';}
+  });
+  // 鼻
+  ctx.fillStyle='#E8728C';
+  ctx.beginPath();ctx.moveTo(-3,-14);ctx.lineTo(3,-14);ctx.lineTo(0,-10);ctx.closePath();ctx.fill();ctx.stroke();
+  // 嘴
+  ctx.strokeStyle=INK;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(0,-7);ctx.moveTo(-4,-6);ctx.quadraticCurveTo(0,-3,4,-6);ctx.stroke();
+  // 胡须
+  ctx.lineWidth=1.5;
+  [[-12,-14,-22,-16],[-12,-11,-22,-10],[12,-14,22,-16],[12,-11,22,-10]].forEach(([x1,y1,x2,y2])=>{
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();});
+  ctx.restore();
+}
+
+/* —— 棕熊（外套） —— */
+function drawBear(ctx, s, st){
+  setup(ctx,s);
+  const breathing = 1 + 0.02*Math.sin(st.t*1.8);
+  ctx.translate(50, 54);
+  ctx.scale(1, breathing);
+  ctx.rotate(st.tilt);
+  ctx.translate(0, st.jy);
+  ctx.fillStyle='rgba(22,19,15,.12)';
+  ctx.beginPath();ctx.ellipse(0,38,28,7,0,0,7);ctx.fill();
+  // 耳
+  ctx.fillStyle='#9E7E5B';ctx.strokeStyle=INK;ctx.lineWidth=3;
+  [[-22,-30],[22,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.stroke();});
+  ctx.fillStyle='#7A5E40';
+  [[-22,-30],[22,-30]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();});
+  // 身体
+  ctx.fillStyle='#9E7E5B';
+  ctx.beginPath();ctx.ellipse(0,10,30,30,0,0,7);ctx.fill();ctx.stroke();
+  // 浅肚
+  ctx.fillStyle='#C9B299';
+  ctx.beginPath();ctx.ellipse(0,16,16,20,0,0,7);ctx.fill();
+  // 头
+  ctx.fillStyle='#9E7E5B';
+  ctx.beginPath();ctx.arc(0,-18,22,0,7);ctx.fill();ctx.stroke();
+  // 口鼻
+  ctx.fillStyle='#7A5E40';
+  ctx.beginPath();ctx.ellipse(0,-12,11,8,0,0,7);ctx.fill();
+  ctx.fillStyle=INK;ctx.beginPath();ctx.ellipse(0,-14,4,3,0,0,7);ctx.fill();
+  // 眼
+  drawEyes(ctx, st, -9, -22, 9, -22, 3);
+  // 腮红
+  ctx.fillStyle='rgba(255,150,120,.4)';
+  [[-17,-14],[17,-14]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,5,3.5,0,0,7);ctx.fill();});
+  ctx.restore();
+}
+
+/* —— 粉兔（上衣） —— */
+function drawRabbit(ctx, s, st){
+  setup(ctx,s);
+  const breathing = 1 + 0.02*Math.sin(st.t*2.2);
+  ctx.translate(50, 56);
+  ctx.scale(1, breathing);
+  ctx.rotate(st.tilt);
+  ctx.translate(0, st.jy);
+  ctx.fillStyle='rgba(22,19,15,.12)';
+  ctx.beginPath();ctx.ellipse(0,38,22,7,0,0,7);ctx.fill();
+  // 长耳
+  ctx.fillStyle='#F0C9C9';ctx.strokeStyle=INK;ctx.lineWidth=3;
+  [-12,-6].forEach((x,i)=>{
+    ctx.beginPath();
+    ctx.moveTo(x-6,-34);ctx.bezierCurveTo(x-12,-58,x+12,-58,x+6,-34);
+    ctx.bezierCurveTo(x+2,-44,x-2,-44,x-6,-34);ctx.closePath();
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#E29CA0';
+    ctx.beginPath();
+    ctx.moveTo(x-2,-38);ctx.bezierCurveTo(x-5,-52,x+5,-52,x+2,-38);
+    ctx.bezierCurveTo(x+1,-44,x-1,-44,x-2,-38);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#F0C9C9';
+  });
+  // 身体
+  ctx.fillStyle='#F0C9C9';
+  ctx.beginPath();ctx.ellipse(0,14,24,26,0,0,7);ctx.fill();ctx.stroke();
+  // 头
+  ctx.beginPath();ctx.arc(0,-18,20,0,7);ctx.fill();ctx.stroke();
+  // 眼（长椭圆）
+  if(st.blink){ctx.strokeStyle=INK;ctx.lineWidth=3;[-8,8].forEach(x=>{ctx.beginPath();ctx.moveTo(x-3,-18);ctx.lineTo(x+3,-18);ctx.stroke();});}
+  else{ctx.fillStyle=INK;[-8,8].forEach(x=>{ctx.beginPath();ctx.ellipse(x,-18,2.6,4.5,0,0,7);ctx.fill();});}
+  // 鼻
+  ctx.fillStyle='#E8728C';ctx.beginPath();ctx.arc(0,-11,2.4,0,7);ctx.fill();
+  // 三瓣嘴
+  ctx.strokeStyle=INK;ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,-6);ctx.moveTo(-4,-5);ctx.quadraticCurveTo(0,-2,4,-5);ctx.stroke();
+  // 腮红
+  ctx.fillStyle='rgba(255,140,160,.5)';
+  [[-14,-11],[14,-11]].forEach(([x,y])=>{ctx.beginPath();ctx.ellipse(x,y,4.5,3,0,0,7);ctx.fill();});
+  // 小尾
+  ctx.fillStyle='#F0C9C9';
+  ctx.beginPath();ctx.arc(22,22,6,0,7);ctx.fill();ctx.stroke();
+  ctx.restore();
+}
+
+/* —— 通用：眼睛（圆点+高光 或 闭眼线） —— */
+function drawEyes(ctx, st, x1,y1,x2,y2,r){
+  if(st.blink){
+    ctx.strokeStyle=INK;ctx.lineWidth=3;
+    [x1,x2].forEach(x=>{ctx.beginPath();ctx.moveTo(x-r,y1);ctx.lineTo(x+r,y1);ctx.stroke();});
+  }else{
+    ctx.fillStyle=INK;
+    [x1,x2].forEach(x=>{ctx.beginPath();ctx.arc(x,y1,r,0,7);ctx.fill();});
+    ctx.fillStyle='#fff';
+    [x1,x2].forEach(x=>{ctx.beginPath();ctx.arc(x+r*0.3,y1-r*0.3,r*0.35,0,7);ctx.fill();});
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   动画 + 粒子系统
+   ══════════════════════════════════════════════════════════ */
+const DRAWERS = { elephant:drawElephant, fox:drawFox, cat:drawCat, bear:drawBear, rabbit:drawRabbit };
+
+class Animal {
+  constructor(canvas, type){
+    this.cv = canvas; this.ctx = canvas.getContext('2d'); this.type = type;
+    this.st = { t:Math.random()*10, tilt:0, jy:0, vy:0, blink:false, blinkT:0, nextBlink:1+Math.random()*3 };
+    this.particles = [];
+    canvas.addEventListener('pointerdown', ()=>this.jump());
+  }
+  jump(){
+    this.st.vy = -7.5; this.st.jy = -2;
+    const n = 5;
+    for(let i=0;i<n;i++){
+      const heart = Math.random()>0.4;
+      this.particles.push({
+        x:50+(Math.random()*30-15), y:30, vx:(Math.random()*2-1)*1.2, vy:-(2+Math.random()*2),
+        life:1, heart, rot:Math.random()*6, vr:(Math.random()*2-1)*0.1, sz:8+Math.random()*6
+      });
+    }
+  }
+  step(ts){
+    const s = this.cv.width;
+    const st = this.st;
+    st.t = ts/1000;
+    // 眨眼
+    st.blinkT += 0.016;
+    if(st.blinkT > st.nextBlink){ st.blink = true; if(st.blinkT > st.nextBlink+0.12){ st.blink=false; st.blinkT=0; st.nextBlink=2+Math.random()*3; } }
+    // 蹦跳物理
+    if(st.jy < 0 || st.vy < 0){
+      st.jy += st.vy; st.vy += 0.6;
+      if(st.jy >= 0){ st.jy = 0; st.vy = 0; }
+    }
+    // 微摆
+    st.tilt = Math.sin(st.t*1.5)*0.03;
+    // 绘制
+    DRAWERS[this.type](this.ctx, s, st);
+    // 粒子
+    this.drawParticles();
+  }
+  drawParticles(){
+    const ctx = this.ctx;
+    for(let i=this.particles.length-1;i>=0;i--){
+      const p = this.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.life -= 0.012; p.rot += p.vr;
+      if(p.life <= 0){ this.particles.splice(i,1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0,p.life);
+      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if(p.heart){
+        ctx.fillStyle = ['#FF5470','#FFB43A','#7CC36B'][i%3];
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+        const sz = p.sz;
+        ctx.beginPath();
+        ctx.moveTo(0,sz*0.3);
+        ctx.bezierCurveTo(sz*0.5,-sz*0.3, sz*0.5,-sz*0.7, 0,-sz*0.3);
+        ctx.bezierCurveTo(-sz*0.5,-sz*0.7, -sz*0.5,-sz*0.3, 0,sz*0.3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }else{
+        ctx.fillStyle='#FFB43A'; ctx.strokeStyle=INK; ctx.lineWidth=1.5;
+        const sz=p.sz*0.5;
+        ctx.beginPath();
+        for(let k=0;k<5;k++){
+          const a=-Math.PI/2 + k*2*Math.PI/5;
+          const a2=a+Math.PI/5;
+          ctx.lineTo(Math.cos(a)*sz, Math.sin(a)*sz);
+          ctx.lineTo(Math.cos(a2)*sz*0.45, Math.sin(a2)*sz*0.45);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+}
+
+const animals = [
+  {type:'elephant', label:'童装', cat:6},
+  {type:'fox',      label:'裙装', cat:0},
+  {type:'cat',      label:'裤装', cat:2},
+  {type:'bear',     label:'外套', cat:3},
+  {type:'rabbit',   label:'上衣', cat:4},
+];
+
+// ══ 手机内胶囊（小 canvas） ══
+const pillBar = document.getElementById('pillBar');
+animals.forEach((a,i)=>{
+  const pill = document.createElement('div');
+  pill.className = 'pill' + (i===0?' active':'');
+  const cv = document.createElement('canvas');
+  cv.width = 76; cv.height = 76;
+  const lbl = document.createElement('span'); lbl.textContent = a.label;
+  pill.appendChild(cv); pill.appendChild(lbl);
+  pill.onclick = ()=>{ pillBar.querySelectorAll('.pill').forEach(x=>x.classList.remove('active')); pill.classList.add('active'); };
+  pillBar.appendChild(pill);
+  a.small = new Animal(cv, a.type);
+});
+
+// ══ 商品卡片贴纸（小 canvas） ══
+const PRODUCTS = [
+  { name:'儿童纯棉卫衣 · 春季新款', price:'¥129', old:'¥199', bg:'#EBF5FF', type:'elephant' },
+  { name:'法式碎花连衣裙', price:'¥259', old:'¥399', bg:'#FFE5EC', type:'fox' },
+  { name:'高腰阔腿牛仔裤', price:'¥189', old:'¥269', bg:'#F0FFE5', type:'cat' },
+  { name:'羊毛双面呢大衣', price:'¥599', old:'¥899', bg:'#F5F0E5', type:'bear' },
+];
+const prodGrid = document.getElementById('prodGrid');
+PRODUCTS.forEach(p=>{
+  const card = document.createElement('div');
+  card.className='card';
+  card.innerHTML = `
+    <div class="card-img" style="background:${p.bg}">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:82%">
+        <div style="font-size:26px;font-weight:900;color:#dcdcdc;letter-spacing:1px;font-style:italic">NO IMAGE</div>
+        <div style="font-size:9px;color:#c2c2c2;margin-top:2px;font-weight:700">PHOTO COMING SOON</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="card-name">${p.name}</div>
+      <div class="card-price">${p.price}<span class="card-old">${p.old}</span></div>
+    </div>`;
+  const cv = document.createElement('canvas'); cv.width=92; cv.height=92;
+  card.querySelector('.card-img').appendChild(cv);
+  prodGrid.appendChild(card);
+  p.sticker = new Animal(cv, p.type);
+});
+
+// ══ 右侧大图临摹展示 ══
+const bigGrid = document.getElementById('bigGrid');
+animals.forEach((a,i)=>{
+  const cell = document.createElement('div');
+  cell.className='big-cell';
+  const cv = document.createElement('canvas'); cv.width=130; cv.height=130;
+  const nm = document.createElement('div'); nm.className='nm'; nm.textContent = `${a.label} · ${a.type}`;
+  cell.appendChild(cv); cell.appendChild(nm);
+  bigGrid.appendChild(cell);
+  a.big = new Animal(cv, a.type);
+  cv.addEventListener('pointerdown', ()=>a.big.jump());
+});
+
+// ══ 统一动画循环 ══
+const allAnimals = [];
+function loop(ts){
+  animals.forEach(a=>{ a.small.step(ts); a.big.step(ts); if(a.sticker) a.sticker.step(ts); });
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ══ TabBar 交互 ══
+document.getElementById('tabbar').querySelectorAll('.tab').forEach(t=>{
+  t.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+  };
+});
+
+// ══ 九宫格原图裁切（参照对比） ══
+const SRC = 'animals-source.png';
+const ANIMALS_FULL = [
+  {name:'橙狐狸',use:true},{name:'粉猪',use:false},{name:'黑白猫',use:true},
+  {name:'棕熊',use:true},{name:'粉兔',use:true},{name:'企鹅',use:false},
+  {name:'蓝象',use:true},{name:'橘虎猫',use:false},{name:'黄长颈鹿',use:false},
+];
+const img = new Image(); img.src = SRC;
+img.onload = ()=>{
+  const W=img.naturalWidth, H=img.naturalHeight, cW=Math.floor(W/3), cH=Math.floor(H/3);
+  document.getElementById('srcImg').src = SRC;
+  const gp = document.getElementById('gridPreview');
+  ANIMALS_FULL.forEach((a,i)=>{
+    const col=i%3, row=Math.floor(i/3);
+    const cv=document.createElement('canvas'); cv.width=200; cv.height=200;
+    const c=cv.getContext('2d'); c.drawImage(img, col*cW,row*cH,cW,cH, 0,0,200,200);
+    const cell=document.createElement('div'); cell.className='grid-cell';
+    const im=new Image(); im.src=cv.toDataURL(); cell.appendChild(im);
+    const lb=document.createElement('div'); lb.className='lbl'; lb.textContent=a.name+(a.use?' ✅':'');
+    cell.appendChild(lb); gp.appendChild(cell);
+  });
+};
+</script>
+</body>
+</html>

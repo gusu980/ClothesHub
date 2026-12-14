@@ -2,7 +2,7 @@ import api from './api';
 import type {
   IApiResponse,
   IFavorite,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const favoriteService = {
   /** 获取收藏列表 */
@@ -17,7 +17,10 @@ export const favoriteService = {
   remove: (productId: number) =>
     api.delete<any, IApiResponse<null>>(`/favorites/${productId}`),
 
-  /** 检查是否已收藏 */
+  /**
+   * 检查是否已收藏
+   * 服务端返回 data 为 boolean；历史版本可能返回 { isFavorited }，调用方需做兼容
+   */
   check: (productId: number) =>
     api.get<any, IApiResponse<boolean>>(`/favorites/check`, { params: { productId } }),
 };

@@ -2,7 +2,7 @@ import api from './api';
 import type {
   IApiResponse,
   IUserCoupon,
-} from '@clotheshub/shared';
+} from '../types/shared';
 
 export const couponService = {
   /** 获取用户优惠券列表 */

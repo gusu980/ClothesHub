@@ -109,7 +109,8 @@ export class MerchantInventoryService {
       where.type = filter.type;
     }
     if (filter.productId) {
-      where.productId = parseInt(filter.productId, 10);
+      const parsed = parseInt(filter.productId, 10);
+      if (!Number.isNaN(parsed)) where.productId = parsed;
     }
 
     const [items, total] = await Promise.all([

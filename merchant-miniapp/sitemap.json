@@ -1,0 +1,6 @@
+{
+  "desc": "ClothesHub 商家端小程序搜索收录规则：商家工具页不参与搜索收录",
+  "rules": [
+    { "action": "disallow", "page": "*" }
+  ]
+}

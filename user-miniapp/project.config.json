@@ -6,7 +6,7 @@
   },
   "setting": {
     "bundle": false,
-    "urlCheck": true,
+    "urlCheck": false,
     "es6": true,
     "postcss": true,
     "compileHotReLoad": false,
@@ -25,9 +25,9 @@
     }
   },
   "compileType": "miniprogram",
-  "libVersion": "3.3.4",
-  "appid": "wxUSER_APPID_PLACEHOLDER",
+  "libVersion": "3.16.1",
   "projectname": "clotheshub-user",
+  "miniprogramRoot": "dist/",
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",

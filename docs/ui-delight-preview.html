@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClothesHub · 内联胶囊分类 + v1.1 占位 + Canvas 可爱动物</title>
+<style>
+  :root{
+    --ink:#16130F; --brand:#FF5470; --lemon:#FFD23F; --mint:#3DDC97;
+    --sky:#2EC4F1; --grape:#9B5DE5; --cream:#FFF6E9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+    background:var(--cream);color:var(--ink);padding:40px 20px 70px;
+    background-image:radial-gradient(var(--ink) 1px,transparent 1px);background-size:22px 22px;background-position:-11px -11px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .hero{background:var(--lemon);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:24px 30px;margin-bottom:30px}
+  .hero h1{font-size:25px;font-weight:900;letter-spacing:-.5px}
+  .hero p{margin-top:8px;font-size:14px;font-weight:600;line-height:1.55;max-width:840px}
+  .hint{display:inline-block;background:var(--ink);color:var(--cream);font-weight:800;font-size:11px;padding:4px 10px;border-radius:6px;margin-bottom:12px}
+  .sec-title{font-size:15px;font-weight:900;margin:34px 4px 14px;display:flex;align-items:center;gap:8px}
+  .sec-title .tag{background:var(--brand);color:#fff;border:2px solid var(--ink);border-radius:6px;font-size:10px;padding:2px 8px;box-shadow:2px 2px 0 var(--ink)}
+  .phones{display:flex;flex-wrap:wrap;gap:34px;justify-content:center;align-items:flex-start}
+
+  /* 手机框 */
+  .phone{width:330px;aspect-ratio:390/844;border:11px solid var(--ink);border-radius:46px;background:#fff;
+    box-shadow:8px 8px 0 var(--ink);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:118px;height:21px;background:var(--ink);border-radius:0 0 14px 14px;z-index:5}
+  .screen{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--cream)}
+  .statusbar{height:28px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:11px;font-weight:800;flex-shrink:0}
+  .statusbar .dots{display:flex;gap:3px}.statusbar .dots i{width:5px;height:5px;border-radius:50%;background:var(--ink);display:inline-block}
+  .navbar{padding:9px 14px;border-bottom:3px solid var(--ink);display:flex;align-items:center;gap:10px;flex-shrink:0}
+  .navbar .brand{font-size:17px;font-weight:900;letter-spacing:-.5px}
+  .search{flex:1;height:34px;border:3px solid var(--ink);border-radius:18px;background:#fff;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:12px;font-weight:700;opacity:.65}
+  .search svg{width:18px;height:18px;flex-shrink:0}
+  .content{flex:1;overflow:hidden;display:flex;flex-direction:column}
+  .scroll{flex:1;overflow-y:auto}
+
+  /* 内联胶囊分类（选定方向） */
+  .pill-row{display:flex;gap:9px;padding:15px 16px 6px;overflow-x:auto}
+  .pill{flex-shrink:0;display:flex;align-items:center;gap:6px;height:38px;padding:0 15px;border:2.5px solid var(--ink);
+    border-radius:19px;background:#fff;box-shadow:2px 2px 0 var(--ink);font-size:12.5px;font-weight:800;color:var(--ink)}
+  .pill.on{background:var(--brand);color:#fff}
+  .pill svg{width:18px;height:18px}
+
+  /* 商品网格 + v1.1 NO IMAGE（白描边，非纯黑） */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 12px}
+  .card{border:3px solid var(--ink);border-radius:12px;background:#fff;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+  .card .ph{width:100%;aspect-ratio:1;display:block}
+  .card .info{padding:7px 8px}
+  .card .nm{font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card .pr{font-size:13px;font-weight:900;color:var(--brand);margin-top:1px}
+  .card .pr s{font-size:9px;font-weight:600;color:#bbb;margin-left:4px}
+  .tabbar{height:56px;border-top:3px solid var(--ink);display:flex;background:#fff;flex-shrink:0}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:800;color:#9C8E84}
+  .tab.active{color:var(--brand)}
+  .tab svg{width:25px;height:25px}
+  .home-ind{height:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff}
+  .home-ind::after{content:"";width:96px;height:5px;background:var(--ink);border-radius:3px}
+
+  /* Canvas 动物乐园 */
+  .zoo-wrap{max-width:680px;margin:0 auto;border:3px solid var(--ink);border-radius:18px;background:#fff;
+    box-shadow:6px 6px 0 var(--ink);padding:18px 20px}
+  .zoo-cap{font-size:13px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .zoo-cap .kbd{background:var(--ink);color:var(--cream);font-size:10px;padding:3px 9px;border-radius:6px}
+  #zoo{width:100%;max-width:640px;aspect-ratio:640/260;display:block;border:3px solid var(--ink);border-radius:14px;background:var(--cream);
+    box-shadow:inset 3px 3px 0 rgba(22,19,15,.08);cursor:pointer;touch-action:manipulation}
+  .zoo-note{font-size:12px;font-weight:600;line-height:1.6;margin-top:12px;opacity:.8}
+  .zoo-note code{background:#16130F0d;padding:1px 6px;border-radius:5px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="hint">UI DELIGHT · 决策落地预览</div>
+    <h1>内联胶囊分类 · v1.1 占位 · Canvas 可爱动物</h1>
+    <p>① 分类头部采用你选定的<b>内联胶囊</b>方向（图标+文字同行，紧凑像电商分类条）；② <b>NO IMAGE 恢复 v1.1 白描边版</b>（白填充衣服轮廓+糖果星，弃用纯黑实心）；③ 新增 <b>Canvas 可爱动物乐园</b>——纯 canvas 实时绘制，待机轻微呼吸+随机眨眼，<b>点一下会开心蹦跳并冒出爱心/星星</b>。Canvas 在微信小程序可经 <code>&lt;Canvas type="2d"&gt;</code> 同样实现。</p>
+  </div>
+
+  <!-- ===== 手机：胶囊分类 + v1.1 占位 ===== -->
+  <div class="sec-title">首页修正版 · 胶囊分类 + v1.1 占位图 <span class="tag">CONFIRMED</span></div>
+  <div class="phones">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="statusbar"><span>9:41</span><span class="dots"><i></i><i></i><i></i><span style="margin-left:4px">5G</span></span></div>
+        <div class="navbar">
+          <span class="brand">ClothesHub</span>
+          <div class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="#E8F7FF" stroke="#16130F" stroke-width="2.4"/><path d="M15 15 L20 20" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/></svg>搜索商品</div>
+        </div>
+        <div class="content">
+          <div class="scroll">
+            <div class="pill-row">
+              <div class="pill on"><svg viewBox="0 0 24 24"><path d="M8 3 L5 5 L7 9 L9 8 V17 Q12 20 15 17 V8 L17 9 L19 5 L16 3 L12 5 Z" fill="#16130F"/></svg>童装</div>
+              <div class="pill"><svg viewBox="0 0 24 24"><path d="M8.5 3 L12 5.5 L15.5 3 L14.5 8 L18 21 H6 L9.5 8 Z" fill="#16130F"/></svg>裙装</div>
+              <div class="pill"><svg viewBox="0 0 24 24"><path d="M7 3 H17 V7 L16 21 H12.5 L12 11 L11.5 21 H8 Z" fill="#16130F"/></svg>裤装</div>
+              <div class="pill"><svg viewBox="0 0 24 24"><path d="M6 4 L9 3 L12 7 L15 3 L18 4 L18.5 21 H13.5 V12 H10.5 V21 H5.5 Z" fill="#16130F"/></svg>外套</div>
+              <div class="pill"><svg viewBox="0 0 24 24"><path d="M8 3 L5 5 L7 9 L9 8 V21 H15 V8 L17 9 L19 5 L16 3 L12 5 Z" fill="#16130F"/></svg>上衣</div>
+            </div>
+            <div class="grid">
+              <div class="card"><svg class="ph" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#FFE9A8" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></svg><div class="info"><div class="nm">复古格纹连衣裙</div><div class="pr">¥199 <s>¥299</s></div></div></div>
+              <div class="card"><svg class="ph" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#D6F5E3" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></svg><div class="info"><div class="nm">宽松休闲西装</div><div class="pr">¥359</div></div></div>
+              <div class="card"><svg class="ph" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#E2D9FF" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></svg><div class="info"><div class="nm">针织开衫</div><div class="pr">¥159</div></div></div>
+              <div class="card"><svg class="ph" viewBox="0 0 240 240"><rect x="8" y="8" width="224" height="224" rx="18" fill="#FFE9A8" stroke="#16130F" stroke-width="5"/><path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="5" stroke-linejoin="round"/><path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="#16130F" stroke-width="4" stroke-linejoin="round"/><circle cx="120" cy="120" r="6" fill="#16130F"/><path d="M120 126 V160" stroke="#16130F" stroke-width="4" stroke-linecap="round"/><text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="20" font-weight="900" fill="#16130F">NO IMAGE</text><path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="#16130F" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/></svg><div class="info"><div class="nm">阔腿牛仔裤</div><div class="pr">¥229</div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><svg viewBox="0 0 24 24"><path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/></svg>首页</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FFD23F" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="#2EC4F1" stroke="#16130F" stroke-width="2.4"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="#3DDC97" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/></svg>商品</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><circle cx="9" cy="18.4" r="1.7" fill="#16130F"/><circle cx="17" cy="18.4" r="1.7" fill="#16130F"/></svg>购物车</div>
+          <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/><path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/></svg>我的</div>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Canvas 可爱动物乐园 ===== -->
+  <div class="sec-title">Canvas 可爱动物乐园 · 实时绘制 + 交互 <span class="tag">NEW</span></div>
+  <div class="zoo-wrap">
+    <div class="zoo-cap"><span class="kbd">点一下</span> 小动物会开心蹦跳，并冒出爱心 / 星星（纯 canvas 绘制，无图片）</div>
+    <canvas id="zoo" width="640" height="260"></canvas>
+    <div class="zoo-note">
+      可行性：微信小程序支持 <code>&lt;Canvas type="2d"&gt;</code>。绘制逻辑与浏览器完全一致——用 <code>Taro.createSelectorQuery()</code> 取 canvas 节点 → <code>node.getContext('2d')</code> → 同样的 <code>drawAnimal()</code>；交互用 <code>onTouchStart</code> 命中检测触发蹦跳；动画用 <code>canvas.requestAnimationFrame</code> 驱动。建议用途：<b>空状态插画</b>（购物车空/收藏空）或 <b>加载占位</b>，比静态 SVG 更灵动、更"有温度"。
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const cvs = document.getElementById('zoo');
+  const ctx = cvs.getContext('2d');
+  const DPR = window.devicePixelRatio || 1;
+  const W = 640, H = 260;
+  cvs.width = W*DPR; cvs.height = H*DPR;
+  ctx.scale(DPR, DPR);
+  const INK = '#16130F';
+
+  const animals = [
+    {type:'cat',  color:'#FFD23F', x:120, phase:0.0, tapT:0},
+    {type:'dog',  color:'#2EC4F1', x:320, phase:1.3, tapT:0},
+    {type:'bear', color:'#FFB3C1', x:520, phase:2.6, tapT:0},
+  ];
+  let particles = [];
+
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function head(c,R){c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.closePath();}
+
+  function earsHead(c,R,type,fill){
+    head(c,R);
+    if(fill) c.fill();
+    if(type==='cat'){
+      c.beginPath();c.moveTo(-R*0.78,-R*0.35);c.lineTo(-R*0.36,-R*1.08);c.lineTo(-R*0.02,-R*0.5);c.closePath();if(fill)c.fill();
+      c.beginPath();c.moveTo(R*0.78,-R*0.35);c.lineTo(R*0.36,-R*1.08);c.lineTo(R*0.02,-R*0.5);c.closePath();if(fill)c.fill();
+    } else if(type==='bear'){
+      c.beginPath();c.arc(-R*0.72,-R*0.72,R*0.42,0,7);if(fill)c.fill();
+      c.beginPath();c.arc(R*0.72,-R*0.72,R*0.42,0,7);if(fill)c.fill();
+    } else if(type==='dog'){
+      rr(c,-R*1.08,-R*0.05,R*0.5,R*1.15,R*0.25);if(fill)c.fill();
+      rr(c,R*0.58,-R*0.05,R*0.5,R*1.15,R*0.25);if(fill)c.fill();
+    }
+  }
+
+  function face(c,R,blink,type){
+    const ex=R*0.36, ey=-R*0.04, er=6;
+    c.fillStyle=INK;
+    if(blink){
+      c.lineWidth=4;c.strokeStyle=INK;c.lineCap='round';
+      c.beginPath();c.moveTo(-ex-er,ey);c.lineTo(-ex+er,ey);c.stroke();
+      c.beginPath();c.moveTo(ex-er,ey);c.lineTo(ex+er,ey);c.stroke();
+    } else {
+      c.beginPath();c.arc(-ex,ey,er,0,7);c.fill();
+      c.beginPath();c.arc(ex,ey,er,0,7);c.fill();
+    }
+    c.fillStyle='rgba(255,120,150,0.55)';
+    c.beginPath();c.arc(-R*0.58,R*0.34,R*0.16,0,7);c.fill();
+    c.beginPath();c.arc(R*0.58,R*0.34,R*0.16,0,7);c.fill();
+    c.strokeStyle=INK;c.lineWidth=3;c.lineJoin='round';
+    if(type==='dog'||type==='bear'){
+      c.fillStyle='#fff';c.lineWidth=3;
+      c.beginPath();c.ellipse(0,R*0.34,R*0.36,R*0.28,0,0,7);c.fill();c.stroke();
+      c.fillStyle=INK;c.beginPath();c.arc(0,R*0.22,R*0.11,0,7);c.fill();
+      c.beginPath();c.moveTo(0,R*0.44);c.lineTo(0,R*0.54);c.stroke();
+    } else {
+      c.fillStyle='#FF5470';c.strokeStyle=INK;c.lineWidth=2.5;
+      c.beginPath();c.moveTo(-5,R*0.16);c.lineTo(5,R*0.16);c.lineTo(0,R*0.3);c.closePath();c.fill();c.stroke();
+      c.strokeStyle=INK;c.lineWidth=3;
+      c.beginPath();c.moveTo(0,R*0.3);c.quadraticCurveTo(-8,R*0.46,-13,R*0.32);c.stroke();
+      c.beginPath();c.moveTo(0,R*0.3);c.quadraticCurveTo(8,R*0.46,13,R*0.32);c.stroke();
+      c.lineWidth=2;
+      c.beginPath();c.moveTo(-12,R*0.18);c.lineTo(-R*0.96,R*0.02);c.stroke();
+      c.beginPath();c.moveTo(-12,R*0.32);c.lineTo(-R*0.96,R*0.42);c.stroke();
+      c.beginPath();c.moveTo(12,R*0.18);c.lineTo(R*0.96,R*0.02);c.stroke();
+      c.beginPath();c.moveTo(12,R*0.32);c.lineTo(R*0.96,R*0.42);c.stroke();
+    }
+  }
+
+  function drawAnimal(a, now){
+    const t = now/1000;
+    let bounce = Math.sin(t*2 + a.phase)*3;
+    const tap = now - a.tapT;
+    if(a.tapT && tap < 650){ bounce -= Math.abs(Math.sin(tap/110))*22; } else { a.tapT = 0; }
+    const R = 46;
+    const blink = ((t*0.6 + a.phase) % 4) < 0.14;
+    const x = a.x, y = H/2 + 14 + bounce;
+    ctx.save();
+    ctx.translate(x,y);
+    // 硬偏移阴影
+    ctx.save();ctx.translate(6,7);ctx.fillStyle=INK;earsHead(ctx,R,a.type,true);ctx.restore();
+    // 主体
+    ctx.fillStyle=a.color;ctx.strokeStyle=INK;ctx.lineWidth=4;ctx.lineJoin='round';
+    earsHead(ctx,R,a.type,false);
+    if(a.type!=='dog'){ ctx.stroke(); }
+    face(ctx,R,blink,a.type);
+    ctx.restore();
+    // 名字牌
+    ctx.fillStyle=INK;ctx.font='900 13px PingFang SC, sans-serif';ctx.textAlign='center';
+    ctx.fillText({cat:'喵喵',dog:'汪汪',bear:'熊熊'}[a.type], x, H-18);
+  }
+
+  function drawHeart(c,x,y,s){c.beginPath();c.moveTo(x,y+s*0.3);c.bezierCurveTo(x,y,x-s,y-s*0.4,x-s,y+s*0.1);c.bezierCurveTo(x-s,y+s*0.6,x,y+s*0.9,x,y+s*1.2);c.bezierCurveTo(x,y+s*0.9,x+s,y+s*0.6,x+s,y+s*0.1);c.bezierCurveTo(x+s,y-s*0.4,x,y,x,y+s*0.3);c.closePath();c.fill();}
+  function drawStar(c,x,y,s){c.beginPath();for(let i=0;i<5;i++){const a1=-Math.PI/2+i*2*Math.PI/5,a2=a1+Math.PI/5;c.lineTo(x+Math.cos(a1)*s,y+Math.sin(a1)*s);c.lineTo(x+Math.cos(a2)*s*0.45,y+Math.sin(a2)*s*0.45);}c.closePath();c.fill();}
+
+  function spawn(a){
+    const baseY = H/2 - 34;
+    for(let i=0;i<5;i++){
+      particles.push({x:a.x+(Math.random()*40-20), y:baseY, vx:(Math.random()*2-1)*1.2, vy:-2-Math.random()*1.6, life:1, kind:i%2});
+    }
+  }
+
+  cvs.addEventListener('pointerdown', e=>{
+    const rect=cvs.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(W/rect.width);
+    const my=(e.clientY-rect.top)*(H/rect.height);
+    animals.forEach(a=>{
+      if(Math.hypot(mx-a.x, my-(H/2+14)) < 62){ a.tapT=performance.now(); spawn(a); }
+    });
+  });
+
+  function loop(now){
+    ctx.clearRect(0,0,W,H);
+    // 地面线
+    ctx.strokeStyle='rgba(22,19,15,0.18)';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(30,H-40);ctx.lineTo(W-30,H-40);ctx.stroke();
+    animals.forEach(a=>drawAnimal(a,now));
+    particles.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.05;p.life-=0.013;
+      ctx.save();ctx.globalAlpha=Math.max(0,p.life);
+      if(p.kind){ctx.fillStyle='#FF5470';drawHeart(ctx,p.x,p.y,8);}
+      else{ctx.fillStyle='#FFD23F';drawStar(ctx,p.x,p.y,8);}
+      ctx.restore();
+    });
+    particles = particles.filter(p=>p.life>0);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+/* ==================== 浮动药丸 TabBar（Neo-Brutalism Floating Pill） ==================== */
+/*
+  布局结构（修复版 R7）：
+  - 容器高度固定 56PX，bottom: safe-area（浮在安全区上方）
+  - 药丸 inset:0 铺满容器
+  - item 在 56PX 容器内居中 = 在药丸内居中
+  - overflow:hidden 裁切溢出
+  - 所有尺寸用大写 PX 阻止 Taro px→rpx 转换
+  - 颜色直接用值，避免 var() 在自定义组件解析异常
+*/
+
+.neo-tabbar {
+  position: fixed;
+  left: 12PX;
+  right: 12PX;
+  bottom: env(safe-area-inset-bottom);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  height: 56PX;
+  overflow: hidden;
+  border-radius: 28PX;
+}
+
+.neo-tabbar__pill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: 28PX;
+  box-shadow: 4PX 4PX 0 #16130F;  /* 新粗野风：硬偏移阴影，无模糊 */
+  border: 2PX solid #16130F;
+  z-index: 0;
+}
+
+.neo-tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2PX;
+  min-height: 44PX;
+  min-width: 44PX;
+  position: relative;
+  z-index: 1;
+}
+
+.neo-tabbar__icon {
+  position: relative;
+  width: 24PX;
+  height: 24PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neo-tabbar__img {
+  width: 24PX;
+  height: 24PX;
+  display: block;
+}
+
+.neo-tabbar__label {
+  font-size: 10PX;
+  font-weight: 600;
+  color: #9A8C7E;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.neo-tabbar__item.is-active .neo-tabbar__label {
+  color: #FF5470;
+  font-weight: 700;
+}
+
+.neo-tabbar__badge {
+  position: absolute;
+  top: -6PX;
+  right: -10PX;
+  min-width: 16PX;
+  height: 16PX;
+  padding: 0 4PX;
+  background: #FF5470;
+  color: #fff;
+  font-size: 10PX;
+  line-height: 16PX;
+  text-align: center;
+  border: 2PX solid #16130F;
+  border-radius: 999PX;
+}

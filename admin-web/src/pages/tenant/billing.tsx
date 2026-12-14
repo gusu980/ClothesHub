@@ -4,22 +4,9 @@ import { Table, Card, Button, Tag, Select, message, Modal } from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { tenantService } from '../../services/tenant.service';
-import type { ITenant, PlanType } from '@clotheshub/shared';
-
-const TenantStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '正常', color: 'success' },
-  2: { label: '已禁用', color: 'error' },
-  3: { label: '到期冻结', color: 'warning' },
-  4: { label: '已注销', color: 'default' },
-};
-
-const PlanMap: Record<string, { label: string; color: string }> = {
-  trial: { label: '试用版', color: 'blue' },
-  free: { label: '免费版', color: 'green' },
-  standard: { label: '标准版', color: 'purple' },
-  premium: { label: '高级版', color: 'gold' },
-};
+import { getErrorMessage } from '../../services/apiError';
+import { TenantStatusMap, PlanMap } from '../../constants/statusMaps';
+import type { ITenant, PlanType } from '../../types/shared';
 
 export default function TenantBillingPage() {
   const [searchParams] = useSearchParams();
@@ -39,9 +26,11 @@ export default function TenantBillingPage() {
     try {
       const res = await tenantService.getList({ page: 1, pageSize: 100 });
       const list = res.data?.list || [];
+      // 后端暂不支持"排除已注销(status=4)"过滤参数，保留前端过滤；
+      // 计数文案统一按过滤后的 data.length 展示（见下方"共 X 条"）
       setData(list.filter(t => t.status !== 4));
-    } catch (err: any) {
-      message.error(err.message || '加载商家列表失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '加载商家列表失败'));
     } finally {
       setLoading(false);
     }
@@ -57,8 +46,8 @@ export default function TenantBillingPage() {
       message.success(`已将"${planModal.tenantName}"套餐变更为 ${PlanMap[selectedPlan]?.label || selectedPlan}`);
       setPlanModal({ visible: false, tenantId: '', tenantName: '' });
       fetchData();
-    } catch (err: any) {
-      message.error(err.message || '变更套餐失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '变更套餐失败'));
     }
   };
 
@@ -138,6 +127,9 @@ export default function TenantBillingPage() {
       <Card
         extra={<Button icon={<ReloadOutlined />} onClick={fetchData}>刷新</Button>}
       >
+        <p style={{ marginBottom: 12, color: '#999' }}>
+          共 {data.length} 条（已排除注销商家）
+        </p>
         <Table
           columns={columns}
           dataSource={data}

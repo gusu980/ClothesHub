@@ -1,46 +1,81 @@
-import { View, Text, Button } from '@tarojs/components';
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { View, Text, Button, Image } from '@tarojs/components';
+import { useState, useEffect, useRef } from 'react';
+import Taro from '@tarojs/taro';
 import { cartService } from '../../services/cart.service';
 import { addressService } from '../../services/address.service';
 import { couponService } from '../../services/coupon.service';
 import { orderService } from '../../services/order.service';
-import type { ICartItem, IAddress, IUserCoupon } from '@clotheshub/shared';
+import type { ICartItem, IAddress, IUserCoupon } from '../../types/shared';
+import { UserCouponStatus } from '../../types/shared';
+import { subscribeOrderDelivery } from '../../utils/subscribe';
+import clockIcon from '../../assets/icons/clock.svg';
+import cartIcon from '../../assets/icons/cart.svg';
+import PageHeader from '../../components/PageHeader';
 
 export default function OrderConfirmPage() {
-  const navigate = useNavigate();
+  const router = Taro.useRouter();
+  // 购物车「结算」跳转时带的勾选商品 id 列表（逗号分隔）
+  const selectedIds = (router.params.ids ? String(router.params.ids) : '')
+    .split(',')
+    .map(Number)
+    .filter(n => Number.isFinite(n) && n > 0);
+
   const [cartItems, setCartItems] = useState<ICartItem[]>([]);
   const [addresses, setAddresses] = useState<IAddress[]>([]);
   const [coupons, setUserCoupons] = useState<IUserCoupon[]>([]);
   const [addrId, setAddrId] = useState(0);
-  const [couponId] = useState<number | undefined>(undefined);
+  const [couponId, setCouponId] = useState<number | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [showCouponPicker, setShowCouponPicker] = useState(false);
   const [toast, setToast] = useState('');
 
+  const firstShowRef = useRef(true);
+
+  const fetchData = async () => {
+    try {
+      const [cartRes, addrRes, couponRes] = await Promise.all([
+        cartService.getList(),
+        addressService.getList(),
+        couponService.getList(),
+      ]);
+      // 优先用结算跳转带来的 ids 过滤；没带 ids 时退回按 checked 过滤
+      const items = (cartRes.data || []).filter(i =>
+        selectedIds.length > 0 ? selectedIds.includes(i.id) : i.checked === 1
+      );
+      setCartItems(items);
+      const addrList = addrRes.data || [];
+      setAddresses(addrList);
+      // 默认地址优先；无默认地址（或此前选中的已被删除）时回退到第一个地址
+      const defaultAddr = addrList.find(a => a.isDefault === 1);
+      const nextAddr = defaultAddr || addrList[0];
+      // 保留用户在本页已选且仍然存在的地址
+      setAddrId(prev => {
+        if (prev && addrList.some(a => a.id === prev)) return prev;
+        return nextAddr ? nextAddr.id : 0;
+      });
+      setUserCoupons(couponRes.data || []);
+    } catch (err) {
+      console.error('[order-confirm] 数据加载失败', err);
+      showToast('加载失败，请返回重试');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [cartRes, addrRes, couponRes] = await Promise.all([
-          cartService.getList(),
-          addressService.getList(),
-          couponService.getList(),
-        ]);
-        const items = (cartRes.data || []).filter(i => i.checked === 1);
-        setCartItems(items);
-        const addrList = addrRes.data || [];
-        setAddresses(addrList);
-        const defaultAddr = addrList.find(a => a.isDefault === 1);
-        if (defaultAddr) setAddrId(defaultAddr.id);
-        setUserCoupons(couponRes.data || []);
-      } catch {
-        // handle error
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchData();
   }, []);
+
+  // 从地址管理/优惠券页返回时刷新列表与选中态（新增/修改地址后能立刻选到）；
+  // 首次 useDidShow 与上面的首次加载重叠，跳过避免重复请求
+  Taro.useDidShow(() => {
+    if (firstShowRef.current) {
+      firstShowRef.current = false;
+      return;
+    }
+    fetchData();
+  });
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -50,8 +85,17 @@ export default function OrderConfirmPage() {
   const selectedItems = cartItems;
   const total = selectedItems.reduce((s, i) => s + (i.sku?.price || 0) * i.quantity, 0);
 
-  const selectedCoupon = couponId ? coupons.find(c => c.couponId === couponId) : null;
-  const discount = selectedCoupon?.coupon?.value || 0;
+  // 可用优惠券：状态为可使用（status=0）且满足门槛；与服务端下单校验逻辑一致
+  const usableCoupons = coupons.filter(
+    c => c.status === UserCouponStatus.UNUSED && Number(c.coupon?.minAmount || 0) <= total
+  );
+  // couponId 存的是 UserCoupon 记录主键 c.id（服务端按 where id = couponId, userId 校验）
+  const selectedCoupon = couponId ? coupons.find(c => c.id === couponId && c.status === UserCouponStatus.UNUSED) : null;
+  const discount = selectedCoupon
+    ? (selectedCoupon.coupon?.type === 'percent'
+        ? Math.floor(total * Number(selectedCoupon.coupon.value) / 100)
+        : Number(selectedCoupon.coupon?.value || 0))
+    : 0;
 
   const handleSubmit = async () => {
     if (!addrId) {
@@ -73,11 +117,17 @@ export default function OrderConfirmPage() {
       const res = await orderService.create({
         items,
         addressId: addrId,
+        // 服务端按 userCoupon.id 校验（where id = couponId），因此传所选券记录的主键 id
         couponId,
       });
       const order = res.data;
       showToast('下单成功！');
-      setTimeout(() => navigate(`/order/payment/${order.id}`), 1000);
+
+      // 订阅消息：必须在用户点击「提交订单」的动作链里发起，不能放到 useEffect
+      // 未配置模板 ID 时内部静默跳过，不影响下单
+      subscribeOrderDelivery();
+
+      setTimeout(() => Taro.navigateTo({ url: '/pages/order/payment?id=' + order.id }), 1000);
     } catch (err: any) {
       showToast(err?.message || '下单失败');
     } finally {
@@ -86,15 +136,15 @@ export default function OrderConfirmPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   if (selectedItems.length === 0) {
     return (
       <View className="empty">
-        <View className="icon"><Text>🛒</Text></View>
+        <View className="icon"><Image src={cartIcon} className="icon-img" mode="aspectFit" /></View>
         <Text>购物车为空</Text>
-        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => navigate('/home')}>返回</Button>
+        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>返回</Button>
       </View>
     );
   }
@@ -103,12 +153,9 @@ export default function OrderConfirmPage() {
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate('/cart')}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>确认订单</Text>
-      </View>
+      <PageHeader title="确认订单" fallbackUrl="/pages/cart/index" fallbackIsTab />
 
-      <View className="card" onClick={() => navigate('/profile/address')}>
+      <View className="card" onClick={() => Taro.navigateTo({ url: '/pages/profile/address' })}>
         <View className="flex-between">
           <Text style={{ fontSize: 14, fontWeight: 700 }}>收货地址</Text>
           <Text style={{ color: '#ccc' }}>›</Text>
@@ -134,17 +181,57 @@ export default function OrderConfirmPage() {
         ))}
       </View>
 
-      <View className="card" onClick={() => navigate('/profile/coupons')}>
+      <View className="card" onClick={() => setShowCouponPicker(true)}>
         <View className="flex-between">
           <Text style={{ fontSize: 14, fontWeight: 700 }}>优惠券</Text>
           <Text style={{ color: '#ccc' }}>›</Text>
         </View>
         {selectedCoupon ? (
           <Text className="tag tag-pink">优惠¥{discount}</Text>
+        ) : usableCoupons.length > 0 ? (
+          <Text style={{ fontSize: 12, color: '#ff4d8f' }}>{usableCoupons.length} 张可用</Text>
         ) : (
-          <Text style={{ fontSize: 12, color: '#999' }}>未选择</Text>
+          <Text style={{ fontSize: 12, color: '#999' }}>暂无可用优惠券</Text>
         )}
       </View>
+
+      {/* 优惠券选择弹层（服务端 /coupons 已有用户券列表，本页内选择后随下单回填 couponId） */}
+      {showCouponPicker && (
+        <View className="modal-overlay" onClick={() => setShowCouponPicker(false)}>
+          <View className="modal-sheet" onClick={(e: any) => e.stopPropagation()}>
+            <Text style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>选择优惠券</Text>
+            <View
+              style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', fontSize: 13 }}
+              onClick={() => { setCouponId(undefined); setShowCouponPicker(false); }}
+            >
+              <Text>不使用优惠券</Text>
+            </View>
+            {usableCoupons.map(c => (
+              <View
+                key={c.id}
+                style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                onClick={() => { setCouponId(c.id); setShowCouponPicker(false); }}
+              >
+                <View>
+                  <View style={{ fontSize: 13 }}><Text>{c.coupon?.name || '优惠券'}</Text></View>
+                  <View style={{ fontSize: 11, color: '#999' }}><Text>满{c.coupon?.minAmount || 0}元可用</Text></View>
+                </View>
+                <Text style={{ fontSize: 16, fontWeight: 700, color: '#ff4d8f' }}>
+                  {c.coupon?.type === 'percent' ? `${c.coupon?.value}折` : `¥${c.coupon?.value || 0}`}
+                </Text>
+              </View>
+            ))}
+            {usableCoupons.length === 0 && (
+              <View style={{ padding: '16px 0', textAlign: 'center', fontSize: 12, color: '#999' }}>
+                <Text>暂无满足门槛的可用优惠券</Text>
+              </View>
+            )}
+            <View style={{ marginTop: 12 }}>
+              <Button className="btn btn-outline btn-small" style={{ width: '100%' }} onClick={() => setShowCouponPicker(false)}>关闭</Button>
+            </View>
+          </View>
+        </View>
+      )}
 
       <View className="card">
         <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>商品总额</Text><Text>¥{total.toFixed(2)}</Text></View>

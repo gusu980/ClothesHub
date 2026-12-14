@@ -1,8 +1,11 @@
-import { View, Text, Input, Button, Picker, Textarea } from '@tarojs/components';
+import { View, Text, Input, Button, Picker, Textarea, Image } from '@tarojs/components';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import Taro from '@tarojs/taro';
+import { safeBack } from '../../utils/nav';
 import { orderService } from '../../services/order.service';
-import { RefundType } from '@clotheshub/shared';
+import { RefundType } from '../../types/shared';
+import bulbIcon from '../../assets/icons/bulb.svg';
+import arrowLeftIcon from '../../assets/icons/arrow-left.svg';
 
 const REFUND_TYPES = [
   { label: '仅退款', value: RefundType.REFUND_ONLY, desc: '未收到货或已收到货，只需退款' },
@@ -19,8 +22,8 @@ const REFUND_REASONS = [
 ];
 
 export default function RefundPage() {
-  const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
+  const router = Taro.useRouter();
+  const id = router.params.id;
   const orderId = Number(id);
 
   const [refundType, setRefundType] = useState<string>(RefundType.REFUND_ONLY);
@@ -43,6 +46,12 @@ export default function RefundPage() {
   };
 
   const handleSubmit = async () => {
+    // 路由参数缺失或非法时直接拦截，避免 NaN id 打到服务端
+    if (!id || Number.isNaN(orderId)) {
+      showToast('订单参数无效');
+      Taro.navigateBack();
+      return;
+    }
     const finalReason = reason === '其他原因' ? customReason : reason;
     if (!finalReason.trim()) {
       showToast('请选择退款原因');
@@ -60,7 +69,7 @@ export default function RefundPage() {
         reason: finalReason,
       });
       showToast('售后申请已提交');
-      setTimeout(() => navigate(`/orders/${orderId}`), 1500);
+      setTimeout(() => Taro.navigateTo({ url: '/pages/order/detail?id=' + orderId }), 1500);
     } catch (err: any) {
       showToast(err?.message || '提交失败，请重试');
     } finally {
@@ -72,8 +81,8 @@ export default function RefundPage() {
 
   return (
     <View>
-      <View style={{ padding: '12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>←</Button>
+      <View style={{ paddingTop: 'env(safe-area-inset-top)', padding: '12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
+        <Button className="btn btn-outline btn-small" onClick={() => safeBack('/pages/home/index')}><Image src={arrowLeftIcon} style={{ width: 18, height: 18 }} mode="aspectFit" /></Button>
         <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>申请售后</Text>
       </View>
 
@@ -133,7 +142,7 @@ export default function RefundPage() {
 
       <View style={{ padding: '0 12px', marginBottom: 12 }}>
         <View style={{ padding: '12px', background: '#fffbe6', borderRadius: 8, fontSize: 12, color: '#ad6800' }}>
-          <Text>💡 提交售后申请后，我们将在1-3个工作日内审核处理。审核通过后退款将原路返回。</Text>
+          <Text><Image src={bulbIcon} className="icon-inline" mode="aspectFit" /> 提交售后申请后，我们将在1-3个工作日内审核处理。审核通过后退款将原路返回。</Text>
         </View>
       </View>
 

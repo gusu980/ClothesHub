@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClothesHub · 真实衣服图效果预览 · 糖果新粗野风</title>
+<style>
+  :root{
+    --ink:#16130F; --brand:#FF5470; --lemon:#FFD23F; --mint:#25D0A0;
+    --sky:#3DA5FF; --grape:#A66BFF; --orange:#FF8A3D;
+    --paper:#FBF6EC; --surf:#FFFFFF; --shadow:4px 4px 0 var(--ink);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+    background:var(--paper); color:var(--ink); padding:36px 20px 80px;
+    background-image:radial-gradient(var(--ink) 1px,transparent 1px); background-size:22px 22px; background-position:-11px -11px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  .hero{background:var(--lemon);border:3px solid var(--ink);border-radius:18px;box-shadow:var(--shadow);padding:26px 30px;margin-bottom:30px}
+  .hero .tag{display:inline-block;background:var(--ink);color:var(--paper);font-weight:800;font-size:12px;padding:4px 10px;border-radius:6px;margin-bottom:12px;letter-spacing:.5px}
+  .hero h1{font-size:28px;font-weight:900;letter-spacing:-.5px;line-height:1.15}
+  .hero p{margin-top:10px;font-size:14px;font-weight:600;max-width:760px;line-height:1.6}
+  .hero b{background:var(--brand);color:#fff;padding:1px 6px;border-radius:4px}
+  .stage{display:flex;gap:34px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+
+  /* ---------- Phone ---------- */
+  .phone{width:390px;background:var(--paper);border:3px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;position:relative}
+  .phone .screen{height:844px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .scroll{flex:1;overflow-y:auto;padding-bottom:78px}
+  .scroll::-webkit-scrollbar{display:none}
+
+  .searchbar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surf);border-bottom:3px solid var(--ink)}
+  .searchbar .box{flex:1;display:flex;align-items:center;gap:8px;height:42px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:0 14px}
+  .searchbar .ph{font-size:14px;font-weight:600;color:#8A7E72}
+  .ico{width:22px;height:22px;display:block;flex:none}
+
+  .banner{margin:14px 16px 0;background:var(--brand);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:18px;color:#fff;position:relative;overflow:hidden}
+  .banner .ey{font-size:11px;font-weight:800;letter-spacing:.1em;opacity:.85;text-transform:uppercase}
+  .banner .ti{font-size:22px;font-weight:900;margin-top:6px;line-height:1.1}
+  .banner .su{font-size:12px;font-weight:600;margin-top:4px;opacity:.9}
+  .banner .star{position:absolute;right:14px;top:14px;width:44px;height:44px;background:var(--lemon);border:3px solid var(--ink);border-radius:12px;transform:rotate(10deg)}
+
+  .sec{padding:16px 16px 0}
+  .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .sec-t{font-size:18px;font-weight:900}
+  .sec-more{font-size:13px;font-weight:700;color:#8A7E72}
+
+  /* category capsules */
+  .cats{display:flex;gap:12px;overflow-x:auto;padding:0 16px 4px}
+  .cats::-webkit-scrollbar{display:none}
+  .cat{flex:none;display:flex;align-items:center;gap:8px;padding:7px 16px 7px 8px;border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);background:var(--surf);cursor:pointer}
+  .cat .av{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;object-fit:cover;display:block}
+  .cat .nm{font-size:14px;font-weight:800;white-space:nowrap}
+  .cat.active{background:var(--brand);color:#fff}
+  .cat.c1{background:var(--lemon)} .cat.c2{background:var(--orange)} .cat.c3{background:var(--sky)} .cat.c4{background:var(--mint)} .cat.c5{background:var(--grape)}
+
+  /* product grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+  .card{background:var(--surf);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .card .img{position:relative;width:100%;aspect-ratio:1;background:#fff;border-bottom:3px solid var(--ink);overflow:hidden}
+  .card .img img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .badge{position:absolute;top:8px;left:8px;background:var(--brand);color:#fff;font-size:11px;font-weight:800;padding:3px 9px;border:2.5px solid var(--ink);border-radius:999px}
+  .card .info{padding:10px 11px 12px}
+  .card .nm{font-size:14px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .pr{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+  .card .price{font-size:18px;font-weight:900;color:var(--brand)}
+  .card .ori{font-size:11px;color:#8A7E72;text-decoration:line-through}
+  .card .sold{font-size:11px;color:#8A7E72;margin-top:2px;font-weight:600}
+
+  /* custom tab bar */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:70px;background:var(--surf);border-top:3px solid var(--ink);display:flex}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+  .tab .lab{font-size:11px;font-weight:800;color:#8A7E72}
+  .tab.on .lab{color:var(--ink)}
+  .tab .badge{position:absolute;top:8px;left:54%;background:var(--brand);color:#fff;font-size:10px;font-weight:800;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:999px;border:2px solid var(--ink);padding:0 3px}
+
+  /* ---------- comparison panel ---------- */
+  .panel{flex:1;min-width:300px;max-width:430px}
+  .panel h2{font-size:20px;font-weight:900;margin-bottom:6px}
+  .panel .sub{font-size:13px;font-weight:600;color:#8A7E72;margin-bottom:18px;line-height:1.6}
+  .cmp{display:flex;gap:16px;flex-wrap:wrap}
+  .cmp .col{flex:1;min-width:140px}
+  .cmp .col h3{font-size:13px;font-weight:800;margin-bottom:8px;text-align:center}
+  .cmp .pc{background:var(--surf);border:3px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .cmp .pc .im{width:100%;aspect-ratio:1;border-bottom:3px solid var(--ink);overflow:hidden;background:#fff}
+  .cmp .pc .im img{width:100%;height:100%;object-fit:cover;display:block}
+  .cmp .pc .meta{padding:9px 10px}
+  .cmp .pc .t{font-size:13px;font-weight:700}
+  .cmp .pc .p{font-size:16px;font-weight:900;color:var(--brand);margin-top:3px}
+
+  .note{margin-top:26px;background:#FFF3C4;border:3px solid var(--ink);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;font-size:13px;font-weight:600;line-height:1.7}
+  .note b{background:var(--ink);color:var(--paper);padding:1px 6px;border-radius:4px;font-size:12px}
+  svg{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="tag">REAL GARMENT PREVIEW</div>
+    <h1>ClothesHub · 真实衣服图效果预览</h1>
+    <p>糖果新粗野风（墨色 3px 粗描边 + 糖果色实心 + 无模糊硬偏移阴影）。下面用 <b>5 张真实服饰图</b>（童装 / 裙装 / 裤装 / 外套 / 上衣）填充商品卡片，验证边框、留白与色彩对比；并对比 <b>NO IMAGE 占位</b> 兜底态。这正是「落地」代码后的真实观感。</p>
+  </div>
+
+  <div class="stage">
+    <!-- ============ PHONE ============ -->
+    <div class="phone">
+      <div class="screen">
+        <div class="scroll">
+          <!-- search -->
+          <div class="searchbar">
+            <div class="box">
+              <svg class="ico"><use href="#i-search"/></svg>
+              <span class="ph">搜索商品</span>
+            </div>
+          </div>
+
+          <!-- banner -->
+          <div class="banner">
+            <div class="ey">限时特惠</div>
+            <div class="ti">618 年中大促</div>
+            <div class="su">全场精选 · 限时折扣</div>
+            <div class="star"></div>
+          </div>
+
+          <!-- categories -->
+          <div class="sec"><div class="sec-h"><span class="sec-t">分类</span></div></div>
+          <div class="cats">
+            <div class="cat c1 active"><img class="av" src="./assets/animals/anm-elephant.png" alt=""><span class="nm">童装</span></div>
+            <div class="cat c2"><img class="av" src="./assets/animals/anm-fox.png" alt=""><span class="nm">裙装</span></div>
+            <div class="cat c3"><img class="av" src="./assets/animals/anm-cat-bw.png" alt=""><span class="nm">裤装</span></div>
+            <div class="cat c4"><img class="av" src="./assets/animals/anm-bear.png" alt=""><span class="nm">外套</span></div>
+            <div class="cat c5"><img class="av" src="./assets/animals/anm-rabbit.png" alt=""><span class="nm">上衣</span></div>
+          </div>
+
+          <!-- hot -->
+          <div class="sec"><div class="sec-h"><span class="sec-t">热销爆款</span><span class="sec-more">查看全部 ›</span></div></div>
+          <div class="grid">
+            <div class="card">
+              <div class="img"><span class="badge">热销</span><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-18-23.png" alt=""></div>
+              <div class="info"><div class="nm">法式碎花连衣裙 夏季新款</div><div class="pr"><span class="price">¥199</span><span class="ori">¥299</span></div><div class="sold">已售 1.2万</div></div>
+            </div>
+            <div class="card">
+              <div class="img"><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-18-22.png" alt=""></div>
+              <div class="info"><div class="nm">直筒显瘦牛仔裤 经典蓝</div><div class="pr"><span class="price">¥159</span></div><div class="sold">已售 8600</div></div>
+            </div>
+            <div class="card">
+              <div class="img"><span class="badge">热销</span><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-18-56.png" alt=""></div>
+              <div class="info"><div class="nm">复古棕色皮衣外套</div><div class="pr"><span class="price">¥399</span><span class="ori">¥599</span></div><div class="sold">已售 3200</div></div>
+            </div>
+            <div class="card">
+              <div class="img"><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-19-25.png" alt=""></div>
+              <div class="info"><div class="nm">软糯针织开衫 粉色</div><div class="pr"><span class="price">¥129</span></div><div class="sold">已售 5400</div></div>
+            </div>
+          </div>
+
+          <!-- new -->
+          <div class="sec"><div class="sec-h"><span class="sec-t">新品上架</span></div></div>
+          <div class="grid" style="margin-bottom:8px">
+            <div class="card">
+              <div class="img"><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-17-53.png" alt=""></div>
+              <div class="info"><div class="nm">儿童黄色套装 纯棉</div><div class="pr"><span class="price">¥89</span></div><div class="sold">已售 2100</div></div>
+            </div>
+            <div class="card">
+              <div class="img"><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-19-25.png" alt=""></div>
+              <div class="info"><div class="nm">甜美粉色毛衣 秋冬</div><div class="pr"><span class="price">¥149</span><span class="ori">¥199</span></div><div class="sold">已售 980</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- custom tab bar -->
+        <div class="tabbar">
+          <div class="tab on"><svg class="ico" style="width:26px;height:26px"><use href="#i-home-on"/></svg><span class="lab">首页</span></div>
+          <div class="tab"><svg class="ico" style="width:26px;height:26px"><use href="#i-grid"/></svg><span class="lab">商品</span></div>
+          <div class="tab"><svg class="ico" style="width:26px;height:26px"><use href="#i-cart"/><span class="badge">3</span></svg><span class="lab">购物车</span></div>
+          <div class="tab"><svg class="ico" style="width:26px;height:26px"><use href="#i-profile"/></svg><span class="lab">我的</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ COMPARISON ============ -->
+    <div class="panel">
+      <h2>真实图 vs 占位兜底</h2>
+      <div class="sub">左：接入真实服饰图（推荐，边框 + 硬阴影包裹实物）。右：无图时回退的 <b>NO IMAGE</b> 白描边占位（同一套糖果令牌）。</div>
+      <div class="cmp">
+        <div class="col">
+          <h3>真实服饰图</h3>
+          <div class="pc">
+            <div class="im"><img src="./assets/clothes/Photorealistic_e_commerce_prod_2026-08-03T03-18-23.png" alt=""></div>
+            <div class="meta"><div class="t">法式碎花连衣裙</div><div class="p">¥199</div></div>
+          </div>
+        </div>
+        <div class="col">
+          <h3>NO IMAGE 占位</h3>
+          <div class="pc">
+            <div class="im"><div id="ph"></div></div>
+            <div class="meta"><div class="t">商品名称</div><div class="p">¥199</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>落地清单</b>：真实图接入后，卡片观感干净讨喜；粗描边 + 硬阴影让照片「贴」在纸面上，糖果色分类胶囊 + 动物头像强化了品牌记忆点。代码侧将新建 <b>ProductImage</b> 组件（有图用图 / 无图回退占位），并把当前 Editorial 米色主题整体换肤为糖果新粗野令牌。确认效果后我直接落地到 <b>user-miniapp</b> 代码。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SVG sprite -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="#E8F7FF" stroke="#16130F" stroke-width="2.4"/><path d="M15 15 L20 20" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home-on" viewBox="0 0 24 24"><path d="M4 11 L12 4.5 L20 11 V20 H4 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 20 V14.5 H14 V20 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FFD23F" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="#2EC4F1" stroke="#16130F" stroke-width="2.4"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="#3DDC97" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/></symbol>
+  <symbol id="i-grid-on" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/><rect x="13" y="13" width="7" height="7" rx="1.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/><circle cx="9" cy="18.4" r="1.7" fill="#16130F"/><circle cx="17" cy="18.4" r="1.7" fill="#16130F"/></symbol>
+  <symbol id="i-cart-on" viewBox="0 0 24 24"><path d="M3.5 4 H5.5 L6.8 14 H18 L19.4 6.5 H6.5" fill="#FF5470" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.2 4 A1.6 1.6 0 0 1 8.4 4" fill="none" stroke="#16130F" stroke-width="2.4"/><circle cx="9" cy="18.4" r="1.7" fill="#16130F"/><circle cx="17" cy="18.4" r="1.7" fill="#16130F"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4"/><path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FFF6E9" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-profile-on" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" fill="#FF5470" stroke="#16130F" stroke-width="2.4"/><path d="M5.5 20.5 C5.5 14 18.5 14 18.5 20.5 Z" fill="#FF5470" stroke="#16130F" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+</svg>
+
+<script>
+  // 注入 NO IMAGE 占位（与落地组件一致的白描边 SVG）
+  const INK='#16130F';
+  const ph = `<svg width="100%" height="100%" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid slice">
+      <rect x="8" y="8" width="224" height="224" rx="18" fill="#FFE9A8" stroke="${INK}" stroke-width="5"/>
+      <path d="M120 70 L132 82 H150 L162 96 L150 176 H90 L78 96 L90 82 H108 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M108 82 H132 L138 96 H102 Z" fill="#FFFFFF" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="120" cy="120" r="6" fill="${INK}"/>
+      <path d="M120 126 V160" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+      <text x="120" y="214" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="22" font-weight="900" fill="${INK}">NO IMAGE</text>
+      <path d="M196 36 l4 9 10 1 -7 7 2 10 -9 -5 -9 5 2 -10 -7 -7 10 -1 z" fill="#FF5470" stroke="${INK}" stroke-width="3" stroke-linejoin="round" transform="rotate(12 200 46)"/>
+    </svg>`;
+  document.getElementById('ph').innerHTML = ph;
+</script>
+</body>
+</html>

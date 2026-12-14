@@ -18,15 +18,16 @@ export default {
   ],
   window: {
     backgroundTextStyle: 'dark',
-    navigationBarBackgroundColor: '#1890ff',
-    navigationBarTitleText: '商家管理',
-    navigationBarTextStyle: 'white',
+    navigationStyle: 'custom',
   },
+  // 组件按需注入：减少首屏 JS 体积与启动耗时
+  lazyCodeLoading: 'requiredComponents',
   tabBar: {
-    color: '#999999',
-    selectedColor: '#1890ff',
-    backgroundColor: '#ffffff',
-    borderStyle: 'black',
+    custom: true,
+    color: '#9A8C7E',
+    selectedColor: '#FF5470',
+    backgroundColor: '#FBF6EC',
+    borderStyle: 'white',
     list: [
       {
         pagePath: 'pages/dashboard/index',

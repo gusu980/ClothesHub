@@ -1,15 +1,30 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Button } from '@tarojs/components'
-import { useNavigate, useParams } from 'react-router-dom'
+import { View, Text, Button, Image } from '@tarojs/components'
+import Taro, { useRouter } from '@tarojs/taro'
+import { safeBack } from '../../utils/nav';
+import PageHeader from '../../components/PageHeader';
 import { productService } from '../../services/product.service'
-import type { IProduct } from '@clotheshub/shared'
+import type { IProduct } from '../../types/shared'
+import searchIcon from '../../assets/icons/search.svg'
+import alertSuccessIcon from '../../assets/icons/alert-success.svg'
+import closeIcon from '../../assets/icons/close.svg'
+import { useShare } from '../../utils/share'
+import { resolveImageUrl } from '../../utils/image'
 
 export default function ProductDetailPage() {
-  const navigate = useNavigate()
-  const { id } = useParams<{ id: string }>()
+  const router = useRouter()
+  const id = router.params.id
   const [product, setProduct] = useState<IProduct | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  /** 分享商品给客户 */
+  useShare(() => ({
+    title: product ? `${product.name} ¥${product.price}` : 'ClothesHub 商品',
+    path: `/pages/product/detail?id=${id}`,
+    query: `id=${id}`,
+    imageUrl: resolveImageUrl(product?.mainImage),
+  }))
 
   useEffect(() => {
     if (id) loadProduct(Number(id))
@@ -35,8 +50,8 @@ export default function ProductDetailPage() {
   if (error || !product) {
     return (
       <View className="empty">
-        <Text className="icon">🔍</Text>{error || '商品不存在'}
-        <Button className="btn btn-default" style={{ marginTop: 12 }} onClick={() => navigate('/products')}>返回</Button>
+        <Image className="icon" src={searchIcon} mode="aspectFit" /><Text>{error || '商品不存在'}</Text>
+        <Button className="btn btn-default" style={{ marginTop: 12 }} onClick={() => safeBack('/pages/dashboard/index')}>返回</Button>
       </View>
     )
   }
@@ -45,13 +60,17 @@ export default function ProductDetailPage() {
 
   return (
     <View>
-      <View className="page-header flex-between">
-        <View><Button className="btn btn-small btn-default" onClick={() => navigate('/products')}>← 返回</Button></View>
-        <View style={{ display: 'flex', gap: 8 }}>
-          <Button className="btn btn-small btn-primary" onClick={() => navigate(`/products/${p.id}/edit`)}>编辑</Button>
-          <Text className={`tag ${p.status === 1 ? 'tag-green' : 'tag-gray'}`}>{p.status === 1 ? '在售' : '已下架'}</Text>
-        </View>
-      </View>
+      <PageHeader
+        title="商品详情"
+        fallbackUrl="/pages/dashboard/index"
+        fallbackIsTab
+        extra={
+          <View style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Button className="btn btn-small btn-primary" onClick={() => Taro.navigateTo({ url: '/pages/product/edit?id=' + p.id })}>编辑</Button>
+            <Text className={`tag ${p.status === 1 ? 'tag-green' : 'tag-gray'}`}>{p.status === 1 ? '在售' : '已下架'}</Text>
+          </View>
+        }
+      />
       <View className="card">
         <Text style={{ fontSize: 16, marginBottom: 8, fontWeight: 'bold' }}>{p.name}</Text>
         <View className="flex-row" style={{ marginBottom: 8 }}>
@@ -80,7 +99,12 @@ export default function ProductDetailPage() {
         <View className="card-header">
           <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>试衣设置</Text>
         </View>
-        <Text style={{ fontSize: 13, color: p.tryonEnabled ? '#52c41a' : '#999' }}>{p.tryonEnabled ? '✅ 已开启在线试衣' : '❌ 未开启在线试衣'}</Text>
+        <View className="flex-row">
+          <Image className="inline-icon" src={p.tryonEnabled ? alertSuccessIcon : closeIcon} mode="aspectFit" />
+          <Text style={{ fontSize: 13, color: p.tryonEnabled ? 'var(--success)' : 'var(--ink-muted)' }}>
+            {p.tryonEnabled ? '已开启在线试衣' : '未开启在线试衣'}
+          </Text>
+        </View>
       </View>
     </View>
   )

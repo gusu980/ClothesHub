@@ -1,16 +1,17 @@
-import { View, Text, Button } from '@tarojs/components';
-import { useNavigate } from 'react-router-dom';
+import { View, Text, Image } from '@tarojs/components';
+import giftIcon from '../../assets/icons/gift.svg';
+import PageHeader from '../../components/PageHeader';
 
 export default function ActivityPage() {
-  const navigate = useNavigate();
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>活动专区</Text>
-      </View>
-      <View className="card" style={{ textAlign: 'center', padding: 30, background: 'linear-gradient(135deg,#ff4d8f,#ff8a65)', color: '#fff' }}>
-        <View style={{ fontSize: 40 }}><Text>🎉</Text></View>
+      <PageHeader
+        title="活动专区"
+        fallbackUrl="/pages/home/index"
+        fallbackIsTab
+      />
+      <View className="card" style={{ textAlign: 'center', padding: 30, background: 'var(--brand, #FF5470)', color: '#fff' }}>
+        <View style={{ fontSize: 40 }}><Image src={giftIcon} style={{ width: 40, height: 40 }} mode="aspectFit" /></View>
         <Text style={{ fontSize: 18, marginTop: 8, fontWeight: 700 }}>618年中大促</Text>
         <Text style={{ fontSize: 13, opacity: 0.8 }}>全场满200减30 · 新品8折</Text>
         <Text style={{ fontSize: 12, opacity: 0.7 }}>2026.06.01 - 2026.06.18</Text>

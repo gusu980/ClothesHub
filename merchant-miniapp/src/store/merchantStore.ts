@@ -1,14 +1,15 @@
 import { create } from 'zustand';
+import Taro from '@tarojs/taro';
 import { authService } from '../services/auth.service';
 
-/** 安全地从 localStorage 解析 JSON */
+/** 安全地从微信存储解析 JSON */
 function safeJsonParse<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = Taro.getStorageSync(key);
     if (!raw || raw === 'undefined' || raw === 'null') return null;
     return JSON.parse(raw) as T;
   } catch {
-    localStorage.removeItem(key);
+    Taro.removeStorageSync(key);
     return null;
   }
 }
@@ -22,7 +23,7 @@ interface MerchantState {
 }
 
 export const useMerchantStore = create<MerchantState>((set) => ({
-  token: localStorage.getItem('merchant_token') || null,
+  token: Taro.getStorageSync('merchant_token') || null,
   user: safeJsonParse<MerchantState['user']>('merchant_user'),
 
   login: async (tenantId: string, password: string) => {
@@ -34,19 +35,19 @@ export const useMerchantStore = create<MerchantState>((set) => ({
       tenantId: tenant.id,
       tenantName: tenant.name,
     };
-    localStorage.setItem('merchant_token', token);
-    localStorage.setItem('merchant_user', JSON.stringify(user));
+    Taro.setStorageSync('merchant_token', token);
+    Taro.setStorageSync('merchant_user', JSON.stringify(user));
     set({ token, user });
   },
 
   logout: () => {
-    localStorage.removeItem('merchant_token');
-    localStorage.removeItem('merchant_user');
+    Taro.removeStorageSync('merchant_token');
+    Taro.removeStorageSync('merchant_user');
     set({ token: null, user: null });
   },
 
   init: () => {
-    const token = localStorage.getItem('merchant_token') || null;
+    const token = Taro.getStorageSync('merchant_token') || null;
     const user = safeJsonParse<MerchantState['user']>('merchant_user');
     set({ token, user });
   },

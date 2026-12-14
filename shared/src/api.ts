@@ -25,6 +25,7 @@ export interface IPaginationQuery {
 /** 租户列表查询参数 */
 export interface ITenantQuery extends IPaginationQuery {
   status?: number;
+  auditStatus?: number;
   keyword?: string;
 }
 
@@ -68,6 +69,7 @@ export interface IHomeData {
   banners: IBanner[];
   hotProducts: import('./product').IProduct[];
   newProducts: import('./product').IProduct[];
+  recommendProducts?: import('./product').IProduct[];
 }
 
 /** 广告/Banner */

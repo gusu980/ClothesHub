@@ -3,10 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
     "taro:dev": "taro build --type weapp --watch",
     "taro:build": "taro build --type weapp",
     "taro:dev:h5": "taro build --type h5 --watch",
@@ -23,20 +20,16 @@
     "@tarojs/runtime": "^4.2.0",
     "@tarojs/taro": "^4.2.0",
     "@tarojs/webpack5-runner": "^4.2.0",
-    "axios": "^1.16.1",
     "dayjs": "^1.11.21",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-router-dom": "^7.15.1",
-    "zustand": "^5.0.14"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^4.5.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tarojs/cli": "^4.2.0",
-    "@types/node": "^24.12.3",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.1",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
     "babel-preset-taro": "^4.2.0",
     "eslint": "^10.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
@@ -44,7 +37,6 @@
     "globals": "^17.6.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12",
     "webpack": "^5.91.0"
   }
 }

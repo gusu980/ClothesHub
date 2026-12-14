@@ -4,7 +4,7 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client"],
+    // 原依赖 vite/client 提供的 *.svg 等资源模块声明；vite 链路已移除，改由 src/types/assets.d.ts 声明
     "skipLibCheck": true,
 
     /* Bundler mode */

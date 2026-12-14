@@ -9,5 +9,6 @@ router.use(authMiddleware, requireAuth, requireRole('user'));
 
 router.get('/credits', controller.credits);
 router.post('/watch-ad', controller.watchAd);
+router.post('/generate', controller.generate);
 
 export const userTryonRouter = router;

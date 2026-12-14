@@ -13,12 +13,12 @@
     "setup": "bash scripts/setup.sh",
     "dev:server": "npm run dev -w server",
     "dev:admin": "npm run dev -w admin-web",
-    "dev:merchant": "npm run dev -w merchant-miniapp",
-    "dev:user": "npm run dev -w user-miniapp",
+    "dev:merchant": "npm run taro:dev -w merchant-miniapp",
+    "dev:user": "npm run taro:dev -w user-miniapp",
     "build": "npm run build -ws --if-present",
     "taro:build": "bash scripts/build-weapp.sh",
-    "taro:build:merchant": "npm run taro:build:weapp -w merchant-miniapp || npx taro build --type weapp -w merchant-miniapp",
-    "taro:build:user": "npm run taro:build:weapp -w user-miniapp || npx taro build --type weapp -w user-miniapp",
+    "taro:build:merchant": "npm run taro:build -w merchant-miniapp",
+    "taro:build:user": "npm run taro:build -w user-miniapp",
     "db:migrate": "cd server && npx prisma migrate dev",
     "db:seed": "cd server && npx prisma db seed",
     "db:reset": "cd server && npx prisma migrate reset --force",
@@ -29,5 +29,13 @@
     "@babel/preset-typescript": "^7.29.7",
     "@tarojs/taro-loader": "^4.2.0",
     "webpack": "^5.91.0"
+  },
+  "overrides": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   }
 }

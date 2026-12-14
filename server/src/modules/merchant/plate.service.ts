@@ -19,10 +19,12 @@ export class MerchantPlateService {
   ) {
     const where: any = { tenantId };
     if (filter.status !== undefined && filter.status !== '') {
-      where.status = parseInt(filter.status as string, 10);
+      const parsed = parseInt(filter.status as string, 10);
+      if (!Number.isNaN(parsed)) where.status = parsed;
     }
     if (filter.productId) {
-      where.productId = parseInt(filter.productId, 10);
+      const parsed = parseInt(filter.productId, 10);
+      if (!Number.isNaN(parsed)) where.productId = parsed;
     }
 
     const [items, total] = await Promise.all([
@@ -50,21 +52,20 @@ export class MerchantPlateService {
       throw new BusinessError('SKU 不存在', 404);
     }
 
-    // 查询当前已有的最大序号
-    const existingPlates = await prisma.numberPlate.findMany({
-      where: { tenantId, productId: body.productId, skuId: body.skuId },
-      select: { plateCode: true },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    let maxSeq = 0;
-    for (const p of existingPlates) {
-      const parts = p.plateCode.split(':');
-      const seq = parseInt(parts[parts.length - 1], 10);
-      if (seq > maxSeq) maxSeq = seq;
-    }
-
     return prisma.$transaction(async (tx) => {
+      // 最大序号读取放在事务内，缩小并发窗口（plateCode 有 unique 约束兜底）
+      const existingPlates = await tx.numberPlate.findMany({
+        where: { tenantId, productId: body.productId, skuId: body.skuId },
+        select: { plateCode: true },
+      });
+
+      let maxSeq = 0;
+      for (const p of existingPlates) {
+        const parts = p.plateCode.split(':');
+        const seq = parseInt(parts[parts.length - 1], 10);
+        if (!Number.isNaN(seq) && seq > maxSeq) maxSeq = seq;
+      }
+
       const plates = [];
       for (let i = 1; i <= body.count; i++) {
         const seq = String(maxSeq + i).padStart(3, '0');

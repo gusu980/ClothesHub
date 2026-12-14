@@ -11,6 +11,7 @@ router.post('/', controller.create);
 router.get('/', controller.list);
 router.get('/:id', controller.detail);
 router.post('/:id/pay', controller.pay);
+router.post('/:id/confirm-pay', controller.confirmPay);
 router.post('/:id/cancel', controller.cancel);
 router.post('/:id/confirm', controller.confirm);
 router.post('/:id/refund', controller.refund);

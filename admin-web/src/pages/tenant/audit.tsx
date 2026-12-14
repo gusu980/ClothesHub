@@ -4,14 +4,9 @@ import { Table, Card, Button, Tag, Space, Modal, Input, message } from 'antd';
 import { CheckOutlined, CloseOutlined, ReloadOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { tenantService } from '../../services/tenant.service';
-import type { ITenant } from '@clotheshub/shared';
-
-/** 审核状态标签：待审核(蓝)、已通过(绿)、已驳回(红) */
-const AuditStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '已通过', color: 'success' },
-  2: { label: '已驳回', color: 'error' },
-};
+import { getErrorMessage } from '../../services/apiError';
+import { AuditStatusMap } from '../../constants/statusMaps';
+import type { ITenant } from '../../types/shared';
 
 const { TextArea } = Input;
 
@@ -29,11 +24,11 @@ export default function TenantAuditPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch tenants with auditStatus=0 (pending review)
-      const res = await tenantService.getList({ status: 0, page: 1, pageSize: 100 });
+      // 拉取待审核商家（auditStatus=0）
+      const res = await tenantService.getList({ auditStatus: 0, page: 1, pageSize: 100 });
       setData(res.data?.list || []);
-    } catch (err: any) {
-      message.error(err.message || '加载审核列表失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '加载审核列表失败'));
     } finally {
       setLoading(false);
     }
@@ -55,8 +50,8 @@ export default function TenantAuditPage() {
           await tenantService.approve(id);
           message.success('审核通过，已开通试用');
           fetchData();
-        } catch (err: any) {
-          message.error(err.message || '审核操作失败');
+        } catch (err) {
+          message.error(getErrorMessage(err, '审核操作失败'));
         }
       },
     });
@@ -73,8 +68,8 @@ export default function TenantAuditPage() {
       message.success('已驳回该申请');
       setRejectModal({ visible: false, tenantId: '', tenantName: '', remark: '' });
       fetchData();
-    } catch (err: any) {
-      message.error(err.message || '驳回操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '驳回操作失败'));
     }
   };
 

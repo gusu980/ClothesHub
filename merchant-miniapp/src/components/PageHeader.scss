@@ -1,0 +1,115 @@
+/**
+ * PageHeader —— 全局统一页面头部（商家端）
+ * 涉及物理尺寸精度的值一律用大写 PX 阻止 Taro 转 rpx。
+ */
+
+.ph-wrap {
+  background: #ffffff;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1PX solid var(--gray-200, #ebe8e4);
+}
+
+/* ---------- 第 1 行：导航栏 ---------- */
+.ph-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12PX;
+  /* 右侧固定预留 100PX 给微信胶囊按钮 */
+  padding-right: 100PX;
+  min-height: 44PX;
+}
+
+.ph-slot {
+  display: flex;
+  align-items: center;
+  min-width: 40PX;
+  height: 44PX;
+  flex-shrink: 0;
+}
+
+.ph-slot-left {
+  justify-content: flex-start;
+}
+
+.ph-slot-right {
+  justify-content: flex-end;
+  gap: 4PX;
+}
+
+.ph-btn {
+  width: 40PX;
+  height: 44PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8PX;
+  transition: background-color 0.15s ease;
+}
+
+.ph-btn-hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.ph-btn-icon {
+  width: 20PX;
+  height: 20PX;
+}
+
+/* 右侧文字型操作（如「+ 新建」） */
+.ph-action {
+  font-size: 14PX;
+  font-weight: 500;
+  color: var(--primary, #ff5470);
+  padding: 6PX 4PX;
+  white-space: nowrap;
+}
+
+/* ---------- 居中标题 ---------- */
+.ph-title-box {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6PX;
+  max-width: 55%;
+  pointer-events: none;
+}
+
+.ph-title-icon {
+  width: 18PX;
+  height: 18PX;
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+.ph-title {
+  font-size: 17PX;
+  font-weight: 600;
+  color: var(--gray-900, #1a1816);
+  letter-spacing: 0.5PX;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 副标题行 ---------- */
+.ph-subtitle-row {
+  padding: 0 16PX 10PX;
+  display: flex;
+  justify-content: center;
+}
+
+.ph-subtitle {
+  font-size: 13PX;
+  color: var(--gray-500, #999999);
+}
+
+/* ---------- 第 2 行：附加内容 ---------- */
+.ph-extra-row {
+  padding: 10PX 16PX 14PX;
+}

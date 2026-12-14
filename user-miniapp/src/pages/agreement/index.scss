@@ -1,0 +1,77 @@
+/* 协议页（隐私政策 / 用户协议） */
+.agreement-page {
+  background: var(--color-bg);
+}
+
+/* 主卡片：3px 墨边 + 硬偏移阴影 */
+.agreement-card {
+  margin: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: var(--border-neo);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-neo);
+}
+
+.agreement-title {
+  display: block;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.agreement-updated {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+.agreement-lead {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  color: var(--color-text-secondary);
+  padding: var(--space-3);
+  margin-bottom: var(--space-5);
+  background: var(--brand-3);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-md);
+}
+
+.agreement-section {
+  margin-bottom: var(--space-4);
+}
+
+.agreement-h {
+  display: block;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.agreement-p {
+  display: block;
+  font-size: var(--text-sm);
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+}
+
+.agreement-footer {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: var(--border-neo-sm);
+}
+
+.agreement-footer-text {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.agreement-spacer {
+  height: 40PX;
+}

@@ -1,32 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Descriptions, Tag, Button, Space, Skeleton, message } from 'antd';
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { tenantService } from '../../services/tenant.service';
-import type { ITenant } from '@clotheshub/shared';
-
-/** 租户状态映射 */
-const TenantStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '正常', color: 'success' },
-  2: { label: '已禁用', color: 'error' },
-  3: { label: '到期冻结', color: 'warning' },
-  4: { label: '已注销', color: 'default' },
-};
-
-/** 审核状态映射 */
-const AuditStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '待审核', color: 'processing' },
-  1: { label: '已通过', color: 'success' },
-  2: { label: '已驳回', color: 'error' },
-};
-
-const PlanMap: Record<string, { label: string; color: string }> = {
-  trial: { label: '试用版', color: 'blue' },
-  free: { label: '免费版', color: 'green' },
-  standard: { label: '标准版', color: 'purple' },
-  premium: { label: '高级版', color: 'gold' },
-};
+import { getErrorMessage } from '../../services/apiError';
+import { TenantStatusMap, AuditStatusMap, PlanMap } from '../../constants/statusMaps';
+import type { ITenant } from '../../types/shared';
 
 export default function TenantDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -35,22 +14,30 @@ export default function TenantDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // mounted flag：组件卸载后不再 setState
+  const mountedRef = useRef(true);
   useEffect(() => {
-    if (id) loadTenant(id);
-  }, [id]);
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
-  const loadTenant = async (tenantId: string) => {
+  const loadTenant = useCallback(async (tenantId: string) => {
     setLoading(true);
     setError('');
     try {
       const res = await tenantService.getDetail(tenantId);
-      setTenant(res.data);
-    } catch (err: any) {
-      setError(err.message || '加载商家详情失败');
+      if (mountedRef.current) setTenant(res.data);
+    } catch (err) {
+      if (mountedRef.current) setError(getErrorMessage(err, '加载商家详情失败'));
     } finally {
-      setLoading(false);
+      if (mountedRef.current) setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (id) loadTenant(id);
+  }, [id, loadTenant]);
 
   if (loading) {
     return <Skeleton active paragraph={{ rows: 10 }} />;
@@ -74,8 +61,8 @@ export default function TenantDetailPage() {
       await tenantService.updateStatus(tenant.id, { status: 2 });
       message.success('已禁用该商家');
       loadTenant(tenant.id);
-    } catch (err: any) {
-      message.error(err.message || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 
@@ -84,8 +71,8 @@ export default function TenantDetailPage() {
       await tenantService.updateStatus(tenant.id, { status: 1 });
       message.success('已启用该商家');
       loadTenant(tenant.id);
-    } catch (err: any) {
-      message.error(err.message || '操作失败');
+    } catch (err) {
+      message.error(getErrorMessage(err, '操作失败'));
     }
   };
 

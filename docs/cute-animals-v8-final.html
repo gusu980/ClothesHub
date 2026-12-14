@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClothesHub 动物伙伴 v8 — 真实抠图落地预览</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#E8E4DE;font-family:-apple-system,"SF Pro","Helvetica Neue",Arial,sans-serif;padding:24px 16px;color:#16130F}
+  h1{font-size:22px;font-weight:900;margin-bottom:6px}
+  .sub{font-size:13px;color:#666;margin-bottom:20px}
+  .grid{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+
+  /* ── 手机框 ── */
+  .phone{width:390px;height:844px;border:3px solid #16130F;border-radius:40px;
+    background:#FBF6EC;position:relative;overflow:hidden;
+    box-shadow:8px 8px 0 rgba(22,19,15,.18);flex-shrink:0}
+  .phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:120px;height:28px;background:#16130F;border-radius:0 0 18px 18px;z-index:20}
+  .statusbar{height:48px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;z-index:10}
+
+  /* ── 搜索栏 ── */
+  .search-bar{margin:8px 14px 6px;display:flex;align-items:center;gap:8px;
+    background:#fff;border:2.5px solid #16130F;border-radius:20px;padding:8px 14px;
+    box-shadow:3px 3px 0 #16130F}
+  .search-bar svg{width:18px;height:18px;flex-shrink:0}
+  .search-bar span{font-size:12.5px;color:#aaa}
+
+  /* ── 胶囊分类条 ── */
+  .cat-row{display:flex;gap:7px;padding:8px 12px;overflow-x:auto}
+  .cat-pill{display:flex;align-items:center;gap:5px;padding:6px 12px;
+    border:2.5px solid #16130F;border-radius:19px;background:#fff;
+    box-shadow:2px 2px 0 #16130F;white-space:nowrap;cursor:pointer;
+    transition:transform .06s,box-shadow .06s;flex-shrink:0}
+  .cat-pill:active{transform:translateY(1px);box-shadow:1px 1px 0 #16130F}
+  .cat-pill.active{background:#FF5470;color:#fff}
+  .cat-pill.active .cat-txt{color:#fff}
+  .cat-avatar{width:26px;height:26px;border-radius:50%;border:2px solid #16130F;
+    object-fit:cover;overflow:hidden;flex-shrink:0;background:#f0ece4}
+  .cat-avatar img{width:100%;height:100%;object-fit:cover}
+  .cat-txt{font-size:11.5px;font-weight:800;color:#16130F}
+
+  /* ── 商品网格 ── */
+  .prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 14px}
+  .p-card{border:2.5px solid #16130F;border-radius:14px;background:#fff;
+    overflow:hidden;box-shadow:3px 3px 0 #16130F;position:relative}
+  .p-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    position:relative}
+  .p-img.c1{background:#FFF3CD}
+  .p-img.c2{background:#D4EDDA}
+  .p-img.c3{background:#E8D4F0}
+  .p-img svg{width:52%;height:52%}
+  .noimage-tag{position:absolute;bottom:6px;left:0;right:0;text-align:center;
+    font-size:9px;font-weight:900;color:#16130F;letter-spacing:.6px;opacity:.65}
+  .animal-sticker{position:absolute;right:6px;bottom:6px;width:34px;height:34px;
+    border-radius:50%;border:2.5px solid #16130F;overflow:hidden;
+    box-shadow:2px 2px 0 #16130F;background:#fff}
+  .animal-sticker img{width:100%;height:100%;object-fit:cover}
+  .p-body{padding:7px 9px}
+  .p-name{font-size:12.5px;font-weight:800;line-height:1.3;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .p-price{font-size:14.5px;font-weight:900;color:#FF5470;margin-top:3px}
+  .p-old{font-size:10.5px;color:#bbb;text-decoration:line-through}
+
+  /* ── TabBar ── */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:82px;
+    border-top:3px solid #16130F;background:#FAF8F5;display:flex;z-index:18}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    cursor:pointer;transition:transform .08s}
+  .tab:active{transform:scale(.92)}
+  .tab svg{width:25px;height:25px}
+  .tab.active svg [data-fill]{fill:#FF5470}
+  .tab-txt{font-size:10px;font-weight:800;color:#999}
+  .tab.active .tab-txt{color:#FF5470;font-weight:900}
+
+  /* ── 右侧面板 ── */
+  .panel{max-width:420px}
+  .panel h2{font-size:17px;font-weight:900;margin-bottom:10px}
+  .animal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .animal-card{border:2.5px solid #16130F;border-radius:16px;background:#fff;
+    overflow:hidden;box-shadow:3px 3px 0 #16130F;text-align:center;
+    cursor:pointer;transition:transform .06s}
+  .animal-card:active{transform:translateY(1px)}
+  .animal-card img{width:100%;aspect-ratio:1;object-fit:contain;padding:8px;background:#FAF8F5}
+  .animal-name{padding:6px;font-size:11.5px;font-weight:800;color:#16130F;border-top:2.5px solid #16130F}
+  .animal-card.used{background:#FFF3CD}
+  .animal-card.used .animal-name{background:#FFE066}
+  .badge{display:inline-block;font-size:9px;font-weight:900;
+    background:#FF5470;color:#fff;padding:1px 6px;border-radius:8px;margin-left:4px}
+  .map-table{margin-top:16px;border:2.5px solid #16130F;border-radius:14px;
+    background:#fff;box-shadow:3px 3px 0 #16130F;overflow:hidden}
+  .map-table h3{font-size:14px;font-weight:900;padding:10px 14px;
+    border-bottom:2.5px solid #16130F;background:#FAF8F5}
+  .map-row{display:flex;padding:8px 14px;border-bottom:1.5px dashed #ddd;align-items:center;font-size:12.5px}
+  .map-row:last-child{border-bottom:none}
+  .map-cat{font-weight:900;width:60px}
+  .map-animal{flex:1;display:flex;align-items:center;gap:6px}
+  .map-animal img{width:28px;height:28px;border-radius:50%;border:2px solid #16130F;object-fit:cover}
+</style>
+</head>
+<body>
+
+<h1>🐾 ClothesHub 动物伙伴 v8 — 真实抠图落地</h1>
+<p class="sub">左侧手机 = 最终界面效果（胶囊分类 + 动物头像 + 商品贴纸 + TabBar）；右侧 = 9 只动物原图 + 分类映射</p>
+
+<div class="grid">
+
+<!-- ═══ 手机 ═══ -->
+<div class="phone">
+  <div class="phone-notch"></div>
+  <div class="statusbar">9:41</div>
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2.5"><circle cx="10" cy="10" r="7"/><path d="M15 15l5 5"/></svg>
+    <span>搜索商品、品牌…</span>
+  </div>
+  <div class="cat-row">
+    <div class="cat-pill active"><div class="cat-avatar"><img src="assets/animals/anm-elephant.png" alt="童装"></div><span class="cat-txt">童装</span></div>
+    <div class="cat-pill"><div class="cat-avatar"><img src="assets/animals/anm-fox.png" alt="裙装"></div><span class="cat-txt">裙装</span></div>
+    <div class="cat-pill"><div class="cat-avatar"><img src="assets/animals/anm-cat-bw.png" alt="裤装"></div><span class="cat-txt">裤装</span></div>
+    <div class="cat-pill"><div class="cat-avatar"><img src="assets/animals/anm-bear.png" alt="外套"></div><span class="cat-txt">外套</span></div>
+    <div class="cat-pill"><div class="cat-avatar"><img src="assets/animals/anm-rabbit.png" alt="上衣"></div><span class="cat-txt">上衣</span></div>
+  </div>
+  <div class="prod-grid">
+    <div class="p-card">
+      <div class="p-img c1">
+        <svg viewBox="0 0 80 80" fill="none" stroke="#16130F" stroke-width="2.5"><path d="M25 20h30l8 45H17z" fill="#fff"/><path d="M33 20c0-8 14-8 14 0" fill="none"/><circle cx="40" cy="38" r="6" fill="#FFD23F"/></svg>
+        <span class="noimage-tag">NO IMAGE</span>
+        <div class="animal-sticker"><img src="assets/animals/anm-elephant.png" alt=""></div>
+      </div>
+      <div class="p-body"><div class="p-name">儿童纯棉连体衣 春季新款</div><div class="p-price">¥89 <span class="p-old">¥129</span></div></div>
+    </div>
+    <div class="p-card">
+      <div class="p-img c2">
+        <svg viewBox="0 0 80 80" fill="none" stroke="#16130F" stroke-width="2.5"><path d="M22 18h36v48H22z" fill="#fff"/><path d="M22 32h36M22 44h20" fill="none"/></svg>
+        <span class="noimage-tag">NO IMAGE</span>
+        <div class="animal-sticker"><img src="assets/animals/anm-fox.png" alt=""></div>
+      </div>
+      <div class="p-body"><div class="p-name">法式碎花连衣裙 收腰A字裙</div><div class="p-price">¥168 <span class="p-old">¥239</span></div></div>
+    </div>
+    <div class="p-card">
+      <div class="p-img c3">
+        <svg viewBox="0 0 80 80" fill="none" stroke="#16130F" stroke-width="2.5"><rect x="24" y="16" width="32" height="50" rx="4" fill="#fff"/><path d="M24 28h32M24 40h32" fill="none"/></svg>
+        <span class="noimage-tag">NO IMAGE</span>
+        <div class="animal-sticker"><img src="assets/animals/anm-cat-bw.png" alt=""></div>
+      </div>
+      <div class="p-body"><div class="p-name">高腰阔腿牛仔裤 直筒垂感</div><div class="p-price">¥139 <span class="p-old">¥199</span></div></div>
+    </div>
+    <div class="p-card">
+      <div class="p-img c1">
+        <svg viewBox="0 0 80 80" fill="none" stroke="#16130F" stroke-width="2.5"><path d="M20 22h40l-4 46H24z" fill="#fff"/><path d="M20 22l8-6h24l8 6" fill="none"/></svg>
+        <span class="noimage-tag">NO IMAGE</span>
+        <div class="animal-sticker"><img src="assets/animals/anm-bear.png" alt=""></div>
+      </div>
+      <div class="p-body"><div class="p-name">短款羽绒服 轻薄保暖</div><div class="p-price">¥359 <span class="p-old">¥499</span></div></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tab active"><svg viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" data-fill=""/><polyline points="9 22 9 12 15 12 15 22" fill="none"/></svg><span class="tab-txt">首页</span></div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" data-fill=""/><rect x="14" y="3" width="7" height="7" data-fill=""/><rect x="3" y="14" width="7" height="7" data-fill=""/><rect x="14" y="14" width="7" height="7" data-fill=""/></svg><span class="tab-txt">分类</span></div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6" data-fill=""/></svg><span class="tab-txt">购物车</span></div>
+    <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="#16130F" stroke-width="2.2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" data-fill=""/><circle cx="12" cy="7" r="4"/></svg><span class="tab-txt">我的</span></div>
+  </div>
+</div>
+
+<!-- ═══ 右侧面板 ═══ -->
+<div class="panel">
+  <h2>🎨 9 只动物原图展示</h2>
+  <div class="animal-grid">
+    <div class="animal-card used"><img src="assets/animals/anm-elephant.png" alt="蓝象"><div class="animal-name">蓝象<span class="badge">✅童装</span></div></div>
+    <div class="animal-card used"><img src="assets/animals/anm-fox.png" alt="橙狐"><div class="animal-name">橙狐<span class="badge">✅裙装</span></div></div>
+    <div class="animal-card used"><img src="assets/animals/anm-cat-bw.png" alt="黑白猫"><div class="animal-name">黑白猫<span class="badge">✅裤装</span></div></div>
+    <div class="animal-card used"><img src="assets/animals/anm-bear.png" alt="棕熊"><div class="animal-name">棕熊<span class="badge">✅外套</span></div></div>
+    <div class="animal-card used"><img src="assets/animals/anm-rabbit.png" alt="粉兔"><div class="animal-name">粉兔<span class="badge">✅上衣</span></div></div>
+    <div class="animal-card"><img src="assets/animals/anm-giraffe.png" alt="长颈鹿"><div class="animal-name">长颈鹿</div></div>
+    <div class="animal-card"><img src="assets/animals/anm-pig.png" alt="粉猪"><div class="animal-name">粉猪</div></div>
+    <div class="animal-card"><img src="assets/animals/anm-penguin.png" alt="企鹅"><div class="animal-name">企鹅</div></div>
+    <div class="animal-card"><img src="assets/animals/anm-cat-orange.png" alt="橘虎猫"><div class="animal-name">橘虎猫</div></div>
+  </div>
+  <div class="map-table">
+    <h3>📋 分类 → 动物 映射</h3>
+    <div class="map-row"><span class="map-cat">童装</span><div class="map-animal"><img src="assets/animals/anm-elephant.png" alt=""> 蓝象 — 温和可靠</div></div>
+    <div class="map-row"><span class="map-cat">裙装</span><div class="map-animal"><img src="assets/animals/anm-fox.png" alt=""> 橙狐 — 灵动时尚</div></div>
+    <div class="map-row"><span class="map-cat">裤装</span><div class="map-animal"><img src="assets/animals/anm-cat-bw.png" alt=""> 黑白猫 — 个性格调</div></div>
+    <div class="map-row"><span class="map-cat">外套</span><div class="map-animal"><img src="assets/animals/anm-bear.png" alt=""> 棕熊 — 温暖憨厚</div></div>
+    <div class="map-row"><span class="map-cat">上衣</span><div class="map-animal"><img src="assets/animals/anm-rabbit.png" alt=""> 粉兔 — 柔嫩可爱</div></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+document.querySelectorAll('.animal-card').forEach(card => {
+  card.addEventListener('click', () => { card.style.transform = 'scale(0.95)'; setTimeout(() => card.style.transform = '', 100); });
+});
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', () => { document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active')); pill.classList.add('active'); });
+});
+</script>
+</body>
+</html>

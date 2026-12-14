@@ -1,0 +1,104 @@
+/* ==================== 浮动药丸 TabBar（Neo-Brutalism Floating Pill） ==================== */
+/*
+  布局结构（修复版）：
+  ┌─────────────────────────────────┐ ← 容器 .neo-tabbar（fixed, height:56PX）
+  │  ┌─────────────────────────────┐│
+  │  │     .neo-tabbar__pill       ││ ← 药丸背景（absolute, inset:0, 填满容器）
+  │  │  首页   商品   购物车  我的  ││ ← item（flex:1, z-index:1 浮于药丸上）
+  │  └─────────────────────────────┘│
+  └─────────────────────────────────┘  ← bottom: env(safe-area-inset-bottom)（贴安全区上方）
+
+  关键修正（R7）：
+  - 容器高度固定 56PX，不包含安全区（之前 calc(56PX+safe) 导致 flex 居中偏移）
+  - 容器 bottom 设为 safe-area-inset-bottom（整体浮在安全区上方）
+  - 药丸用 inset:0 铺满容器（与容器完全等大）
+  - item 在 56PX 容器内居中 = 在药丸内居中（不再超出）
+*/
+
+.neo-tabbar {
+  position: fixed;
+  /* 左右各缩进 12PX，与屏幕边缘保持间距 */
+  left: 12PX;
+  right: 12PX;
+  /* 贴安全区上方，不覆盖 Home Indicator */
+  bottom: env(safe-area-inset-bottom);
+  z-index: 100;
+  display: flex;
+  align-items: center;       /* 垂直居中：item 在 56PX 内居中 = 在药丸内居中 */
+  /* 固定 56PX 内容区（物理像素，大写 PX 阻止 Taro 转换） */
+  height: 56PX;
+  overflow: hidden;          /* 裁切任何意外溢出 */
+  border-radius: 28PX;       /* 容器也圆角，与药丸一致 */
+}
+
+/* 药丸背景层（绝对定位铺满容器，inset:0 即贴合容器四边） */
+.neo-tabbar__pill {
+  position: absolute;
+  inset: 0;                  /* top:0; right:0; bottom:0; left:0 → 与容器等大 */
+  background: #fff;
+  border-radius: 28PX;
+  box-shadow: 4PX 4PX 0 #16130F;  /* 新粗野风：硬偏移阴影，无模糊 */
+  border: 2PX solid #16130F;  /* 直接用墨色值，避免 var() 在自定义组件中解析异常 */
+  z-index: 0;
+}
+
+/* Tab 项（均分宽度，浮于药丸之上） */
+.neo-tabbar__item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2PX;
+  min-height: 44PX;
+  min-width: 44PX;
+  position: relative;
+  z-index: 1;
+}
+
+/* 图标容器 */
+.neo-tabbar__icon {
+  position: relative;
+  width: 24PX;
+  height: 24PX;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neo-tabbar__img {
+  width: 24PX;
+  height: 24PX;
+  display: block;
+}
+
+/* 文字标签 */
+.neo-tabbar__label {
+  font-size: 10PX;
+  font-weight: 600;
+  color: #9A8C7E;            /* 直接用 --ink-muted 的值 */
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.neo-tabbar__item.is-active .neo-tabbar__label {
+  color: #FF5470;             /* 直接用 --brand 的值 */
+  font-weight: 700;
+}
+
+/* 角标（购物车数量） */
+.neo-tabbar__badge {
+  position: absolute;
+  top: -6PX;
+  right: -10PX;
+  min-width: 16PX;
+  height: 16PX;
+  padding: 0 4PX;
+  background: #FF5470;
+  color: #fff;
+  font-size: 10PX;
+  line-height: 16PX;
+  text-align: center;
+  border: 2PX solid #16130F;
+  border-radius: 999PX;
+}

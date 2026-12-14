@@ -1,8 +1,15 @@
-import { View, Text, Button } from '@tarojs/components';
+import { View, Text, Button, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import Taro from '@tarojs/taro';
 import { orderService } from '../../services/order.service';
-import type { IOrder } from '@clotheshub/shared';
+import type { IOrder } from '../../types/shared';
+import { goPage } from '../../utils/tabNav';
+import clockIcon from '../../assets/icons/clock.svg';
+import orderIcon from '../../assets/icons/order.svg';
+import checkIcon from '../../assets/icons/check.svg';
+import locationIcon from '../../assets/icons/location.svg';
+import truckIcon from '../../assets/icons/truck.svg';
+import arrowLeftIcon from '../../assets/icons/arrow-left.svg';
 
 const STATUS_LABEL: Record<string, string> = {
   pending: '待支付',
@@ -16,7 +23,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 const STATUS_STYLE: Record<string, { bg: string; color: string }> = {
   pending: { bg: '#fff7e6', color: '#fa8c16' },
-  paid: { bg: '#e6f7ff', color: '#1890ff' },
+  paid: { bg: '#e6f7ff', color: '#3DA5FF' },
   shipped: { bg: '#f6ffed', color: '#52c41a' },
   completed: { bg: '#f6ffed', color: '#52c41a' },
   cancelled: { bg: '#f5f5f5', color: '#999' },
@@ -37,8 +44,8 @@ function getActiveStep(status: string): number {
 }
 
 export default function OrderDetailPage() {
-  const navigate = useNavigate();
-  const { id } = useParams<{ id: string }>();
+  const router = Taro.useRouter();
+  const id = router.params.id;
   const orderId = Number(id);
 
   const [order, setOrder] = useState<IOrder | null>(null);
@@ -81,7 +88,7 @@ export default function OrderDetailPage() {
   };
 
   const handlePay = () => {
-    navigate(`/order/payment/${orderId}`);
+    Taro.navigateTo({ url: '/pages/order/payment?id=' + orderId });
   };
 
   const handleConfirm = async () => {
@@ -100,19 +107,29 @@ export default function OrderDetailPage() {
   };
 
   const handleRefund = () => {
-    navigate(`/orders/${orderId}/refund`);
+    Taro.navigateTo({ url: '/pages/order/refund?id=' + orderId });
+  };
+
+  /** 去评价：跳评价页并带上订单 id + 首个商品 id（评价按 userId+productId+orderId 校验） */
+  const handleReview = () => {
+    const firstProductId = order?.items?.[0]?.productId;
+    if (!firstProductId) {
+      showToast('订单商品信息缺失，无法评价');
+      return;
+    }
+    Taro.navigateTo({ url: `/pages/review/index?productId=${firstProductId}&orderId=${orderId}` });
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   if (!order) {
     return (
       <View className="empty">
-        <View className="icon"><Text>📋</Text></View>
+        <View className="icon"><Image src={orderIcon} className="icon-img" mode="aspectFit" /></View>
         <Text>订单不存在</Text>
-        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => navigate('/orders')}>返回</Button>
+        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => goPage('/pages/order/list')}>返回</Button>
       </View>
     );
   }
@@ -124,7 +141,7 @@ export default function OrderDetailPage() {
   return (
     <View style={{ paddingBottom: 80 }}>
       <View style={{ padding: '12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <Button className="btn btn-outline btn-small" onClick={() => navigate('/orders')}>←</Button>
+        <Button className="btn btn-outline btn-small" onClick={() => goPage('/pages/order/list')}><Image src={arrowLeftIcon} style={{ width: 18, height: 18 }} mode="aspectFit" /></Button>
         <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>订单详情</Text>
         <Text style={{ padding: '2px 10px', borderRadius: 10, fontSize: 12, background: statusStyle.bg, color: statusStyle.color }}>
           {STATUS_LABEL[order.status] || order.status}
@@ -139,9 +156,9 @@ export default function OrderDetailPage() {
                 <View style={{
                   width: 24, height: 24, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: 12, color: idx <= activeStep ? '#fff' : '#999',
-                  background: idx <= activeStep ? 'linear-gradient(135deg,#ff4d8f,#ff6b9d)' : '#e0e0e0',
+                  background: idx <= activeStep ? 'var(--brand, #FF5470)' : '#e0e0e0',
                 }}>
-                  <Text>{idx < activeStep ? '✓' : idx + 1}</Text>
+                  {idx < activeStep ? <Image src={checkIcon} style={{ width: 14, height: 14 }} mode="aspectFit" /> : <Text>{idx + 1}</Text>}
                 </View>
                 <View style={{ fontSize: 11, color: idx <= activeStep ? '#ff4d8f' : '#999', marginTop: 4 }}><Text>{label}</Text></View>
               </View>
@@ -173,7 +190,10 @@ export default function OrderDetailPage() {
 
       {order.addressSnapshot && (
         <View className="card">
-          <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>📍 收货信息</Text>
+          <View style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Image src={locationIcon} style={{ width: 18, height: 18 }} mode="aspectFit" />
+            <Text style={{ fontSize: 14, fontWeight: 700 }}>收货信息</Text>
+          </View>
           <View style={{ fontSize: 13 }}><Text>{order.addressSnapshot.name} {order.addressSnapshot.phone}</Text></View>
           <View style={{ fontSize: 12, color: '#999', marginTop: 2 }}>
             <Text>{order.addressSnapshot.province}{order.addressSnapshot.city}{order.addressSnapshot.district} {order.addressSnapshot.detail}</Text>
@@ -183,7 +203,10 @@ export default function OrderDetailPage() {
 
       {order.status === 'shipped' && order.shipNo && (
         <View className="card">
-          <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>🚚 物流信息</Text>
+          <View style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <Image src={truckIcon} style={{ width: 18, height: 18 }} mode="aspectFit" />
+            <Text style={{ fontSize: 14, fontWeight: 700 }}>物流信息</Text>
+          </View>
           <View style={{ fontSize: 13, color: '#666' }}><Text>快递公司：{order.shipCompany || '暂无'}</Text></View>
           <View style={{ fontSize: 13, color: '#666', marginTop: 4 }}><Text>运单号：{order.shipNo}</Text></View>
           <View style={{ fontSize: 12, color: '#999', marginTop: 4 }}><Text>发货时间：{order.shipTime || '暂无'}</Text></View>
@@ -241,7 +264,10 @@ export default function OrderDetailPage() {
           </>
         )}
         {order.status === 'completed' && (
-          <Button className="btn btn-outline" style={{ width: '100%' }} onClick={handleRefund}>申请售后</Button>
+          <>
+            <Button className="btn btn-outline" style={{ flex: 1 }} onClick={handleRefund}>申请售后</Button>
+            <Button className="btn btn-primary" style={{ flex: 1 }} onClick={handleReview}>去评价</Button>
+          </>
         )}
         {order.status === 'paid' && (
           <Button className="btn btn-outline" style={{ width: '100%' }} onClick={handleRefund}>申请售后</Button>

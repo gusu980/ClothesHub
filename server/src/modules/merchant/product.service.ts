@@ -53,10 +53,12 @@ export class MerchantProductService {
   ) {
     const where: any = { tenantId };
     if (filter.status !== undefined && filter.status !== '') {
-      where.status = parseInt(filter.status as string, 10);
+      const parsed = parseInt(filter.status as string, 10);
+      if (!Number.isNaN(parsed)) where.status = parsed;
     }
     if (filter.categoryId) {
-      where.categoryId = parseInt(filter.categoryId, 10);
+      const parsed = parseInt(filter.categoryId, 10);
+      if (!Number.isNaN(parsed)) where.categoryId = parsed;
     }
     if (filter.keyword) {
       where.name = { contains: filter.keyword };
@@ -173,9 +175,24 @@ export class MerchantProductService {
 
       // 处理 SKU 更新
       if (body.skus) {
+        // 水平越权防护：body.skus[].id 必须属于当前租户的当前商品
+        const skuIds = body.skus.map((s) => s.id).filter((sid): sid is number => !!sid);
+        if (skuIds.length > 0) {
+          const owned = await tx.productSku.findMany({
+            where: { id: { in: skuIds }, productId: id, product: { tenantId } },
+            select: { id: true },
+          });
+          const ownedIds = new Set(owned.map((s) => s.id));
+          for (const sid of skuIds) {
+            if (!ownedIds.has(sid)) {
+              throw new BusinessError('SKU 不存在或不属于当前商品', 403);
+            }
+          }
+        }
+
         for (const sku of body.skus) {
           if (sku.id) {
-            // 更新已有 SKU
+            // 更新已有 SKU（已校验归属，productId 不变）
             await tx.productSku.update({
               where: { id: sku.id },
               data: {
@@ -186,7 +203,7 @@ export class MerchantProductService {
               },
             });
           } else {
-            // 创建新 SKU
+            // 创建新 SKU：productId 固定为当前商品 id，不接受请求体传入
             await tx.productSku.create({
               data: {
                 productId: id,

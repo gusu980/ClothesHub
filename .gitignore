@@ -35,6 +35,9 @@ logs/
 pid
 *.pid
 seed.js
+*.db
+*.sqlite
+*.sqlite3
 
 # WorkBuddy (local AI assistant)
 .workbuddy/

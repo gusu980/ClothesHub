@@ -47,9 +47,10 @@
     "disableSWC": true
   },
   "compileType": "miniprogram",
-  "libVersion": "3.3.4",
+  "libVersion": "3.16.1",
   "appid": "wxb3948fa0aed64790",
   "projectname": "clotheshub-merchant",
+  "miniprogramRoot": "dist/",
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",

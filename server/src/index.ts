@@ -39,15 +39,45 @@ import { userHomeRouter } from './modules/user/home.route';
 import { userBannerRouter } from './modules/user/banner.route';
 import { userActivityRouter } from './modules/user/activity.route';
 import { userTryonRouter } from './modules/user/tryon.route';
+import { userCategoryRouter } from './modules/user/category.route';
+import { userUploadRouter } from './modules/user/upload.route';
 
 const app = new Koa();
 
 // ---- 全局中间件 ----
-app.use(cors());
+// CORS：生产环境仅放行 ADMIN_ORIGIN / MERCHANT_ORIGIN 白名单（逗号分隔可配多个），
+// 开发环境保持 origin: true 便于本地联调
+const CORS_WHITELIST = [
+  process.env.ADMIN_ORIGIN,
+  process.env.MERCHANT_ORIGIN,
+]
+  .flatMap((v) => (v || '').split(','))
+  .map((v) => v.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin: (ctx) => {
+    if (process.env.NODE_ENV !== 'production') {
+      return ctx.headers.origin || '*';
+    }
+    const origin = ctx.headers.origin || '';
+    // 不在白名单内则不回写 Access-Control-Allow-Origin，浏览器将拦截跨域响应
+    return CORS_WHITELIST.includes(origin) ? origin : '';
+  },
+  credentials: true,
+}));
 app.use(bodyParser());
 app.use(errorMiddleware);
 
 // 静态文件服务：uploads 目录
+// Koa 2 的 app.use() 只接受一个中间件，没有路径前缀重载，
+// 因此先把 /uploads/xxx 重写为 /xxx，再交给 koa-static 从 uploads 根目录取文件。
+app.use(async (ctx, next) => {
+  if (ctx.path.startsWith('/uploads/')) {
+    ctx.path = ctx.path.replace(/^\/uploads/, '');
+  }
+  await next();
+});
 app.use(serve(path.resolve(process.cwd(), env.UPLOAD_DIR)));
 
 // ---- 路由挂载 ----
@@ -113,6 +143,10 @@ app.use(userActivityRouter.routes());
 app.use(userActivityRouter.allowedMethods());
 app.use(userTryonRouter.routes());
 app.use(userTryonRouter.allowedMethods());
+app.use(userCategoryRouter.routes());
+app.use(userCategoryRouter.allowedMethods());
+app.use(userUploadRouter.routes());
+app.use(userUploadRouter.allowedMethods());
 
 // 健康检查
 app.use(async (ctx) => {
@@ -125,7 +159,8 @@ app.use(async (ctx) => {
 app.listen(env.PORT, () => {
   console.log(`🚀 ClothesHub API Server running on http://localhost:${env.PORT}`);
   console.log(`📋 API Base: http://localhost:${env.PORT}/api`);
-  console.log(`🔑 Admin login: POST /api/admin/auth/login { username: "admin", password: "admin123" }`);
+  // 不打印默认账号密码（防止日志泄露凭据），仅提示存在默认管理员
+  console.log(`🔑 如已初始化数据库，默认管理员账号已创建，请尽快修改默认密码`);
 });
 
 export default app;

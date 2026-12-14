@@ -8,9 +8,16 @@ export class UserReviewService {
     // 检查订单是否属于该用户且已完成
     const order = await prisma.order.findFirst({
       where: { id: body.orderId, userId, status: { in: ['completed', 'shipped'] } },
+      include: { items: { select: { productId: true } } },
     });
     if (!order) {
       throw new BusinessError('订单不存在或未完成', 400);
+    }
+
+    // 归属校验：评价的商品必须在该订单的商品中存在
+    const inOrder = order.items.some((item) => item.productId === body.productId);
+    if (!inOrder) {
+      throw new BusinessError('该商品不在订单中，无法评价', 400);
     }
 
     // 检查是否已评价

@@ -25,6 +25,8 @@ async function main() {
   await prisma.category.deleteMany();
   await prisma.supplier.deleteMany();
   await prisma.staff.deleteMany();
+  await prisma.ad.deleteMany();
+  await prisma.activity.deleteMany();
   await prisma.tenant.deleteMany();
   await prisma.user.deleteMany();
   await prisma.admin.deleteMany();
@@ -163,6 +165,7 @@ async function main() {
       tenantId: 'T001', name: '卡通T恤', categoryId: cat1_2.id,
       price: 89, originalPrice: 129, costPrice: 35,
       mainImage: '/uploads/product-tshirt-1.jpg',
+      images: ['/uploads/product-tshirt-1.jpg', '/uploads/product-tshirt-2.jpg'],
       description: '纯棉卡通印花T恤，柔软亲肤', tryonEnabled: 1, status: 1, soldCount: 620,
     },
   });
@@ -174,6 +177,7 @@ async function main() {
       tenantId: 'T001', name: '运动套装', categoryId: cat1_4.id,
       price: 159, originalPrice: 219, costPrice: 65,
       mainImage: '/uploads/product-sport-1.jpg',
+      images: ['/uploads/product-sport-1.jpg', '/uploads/product-sport-2.jpg'],
       description: '儿童运动套装，活力四射', tryonEnabled: 0, status: 1, soldCount: 280,
     },
   });
@@ -185,6 +189,7 @@ async function main() {
       tenantId: 'T001', name: '毛线背心', categoryId: cat1_5.id,
       price: 69, originalPrice: 99, costPrice: 28,
       mainImage: '/uploads/product-vest-1.jpg',
+      images: ['/uploads/product-vest-1.jpg', '/uploads/product-vest-2.jpg'],
       description: '温暖毛线背心，秋冬必备', tryonEnabled: 0, status: 0, soldCount: 45,
     },
   });
@@ -196,6 +201,7 @@ async function main() {
       tenantId: 'T002', name: '阔腿牛仔裤', categoryId: cat2_3.id,
       price: 259, originalPrice: 359, costPrice: 110,
       mainImage: '/uploads/product-jeans-1.jpg',
+      images: ['/uploads/product-jeans-1.jpg', '/uploads/product-jeans-2.jpg'],
       description: '高腰阔腿牛仔裤，显瘦利器', tryonEnabled: 0, status: 1, soldCount: 210,
     },
   });
@@ -207,6 +213,7 @@ async function main() {
       tenantId: 'T002', name: '丝绒连衣裙', categoryId: cat2_2.id,
       price: 399, originalPrice: 599, costPrice: 160,
       mainImage: '/uploads/product-velvet-1.jpg',
+      images: ['/uploads/product-velvet-1.jpg', '/uploads/product-velvet-2.jpg'],
       description: '丝绒面料连衣裙，优雅大气', tryonEnabled: 1, status: 1, soldCount: 156,
     },
   });
@@ -218,6 +225,7 @@ async function main() {
       tenantId: 'T002', name: '羊绒大衣', categoryId: cat2_5.id,
       price: 899, originalPrice: 1299, costPrice: 380,
       mainImage: '/uploads/product-coat-1.jpg',
+      images: ['/uploads/product-coat-1.jpg', '/uploads/product-coat-2.jpg'],
       description: '100%羊绒大衣，奢华质感', tryonEnabled: 0, status: 1, soldCount: 89,
     },
   });

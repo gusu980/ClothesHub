@@ -44,9 +44,16 @@ export class MerchantSupplierService {
     if (!existing) {
       throw new BusinessError('供应商不存在', 404);
     }
+    // 逐字段白名单构造更新数据，防止请求体透传注入（如 tenantId / id）
+    const data: { name?: string; contactName?: string; contactPhone?: string; address?: string; status?: number } = {};
+    if (body.name !== undefined) data.name = body.name;
+    if (body.contactName !== undefined) data.contactName = body.contactName;
+    if (body.contactPhone !== undefined) data.contactPhone = body.contactPhone;
+    if (body.address !== undefined) data.address = body.address;
+    if (body.status !== undefined) data.status = body.status;
     return prisma.supplier.update({
       where: { id },
-      data: body,
+      data,
     });
   }
 

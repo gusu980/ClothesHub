@@ -1,17 +1,28 @@
 import { useState, useEffect } from 'react'
-import { View, Text, Button } from '@tarojs/components'
-import { useNavigate, useParams } from 'react-router-dom'
+import { View, Text, Button, Image } from '@tarojs/components'
+import { useRouter } from '@tarojs/taro'
+import { safeBack } from '../../utils/nav';
 import { orderService } from '../../services/order.service'
-import type { IOrder } from '@clotheshub/shared'
+import type { IOrder } from '../../types/shared'
+import searchIcon from '../../assets/icons/search.svg'
+import PageHeader from '../../components/PageHeader';
+import { useShare } from '../../utils/share';
 
 const statusMap: Record<string, string> = { pending: '待支付', paid: '已支付', shipped: '已发货', completed: '已完成', received: '已完成', refunding: '退款中', refunded: '已退款', closed: '已关闭', cancelled: '已取消' }
 
 export default function OrderDetailPage() {
-  const navigate = useNavigate()
-  const { id } = useParams<{ id: string }>()
+  const router = useRouter()
+  const id = router.params.id
   const [order, setOrder] = useState<IOrder | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  /** 分享订单（商家把订单详情发给客户） */
+  useShare(() => ({
+    title: order ? `订单 ${order.orderNo}` : 'ClothesHub 订单',
+    path: `/pages/order/detail?id=${id}`,
+    query: `id=${id}`,
+  }))
 
   useEffect(() => {
     if (id) loadOrder(Number(id))
@@ -37,8 +48,8 @@ export default function OrderDetailPage() {
   if (error || !order) {
     return (
       <View className="empty">
-        <Text className="icon">🔍</Text>{error || '订单不存在'}
-        <Button className="btn btn-default" style={{ marginTop: 12 }} onClick={() => navigate('/orders')}>返回</Button>
+        <Image className="icon" src={searchIcon} mode="aspectFit" /><Text>{error || '订单不存在'}</Text>
+        <Button className="btn btn-default" style={{ marginTop: 12 }} onClick={() => safeBack('/pages/dashboard/index')}>返回</Button>
       </View>
     )
   }
@@ -47,9 +58,7 @@ export default function OrderDetailPage() {
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-small btn-default" onClick={() => navigate('/orders')}>← 返回</Button>
-      </View>
+      <PageHeader title="订单详情" fallbackUrl="/pages/order/list" fallbackIsTab />
       <View className="card">
         <View className="flex-between">
           <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>{o.orderNo}</Text>

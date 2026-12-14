@@ -1,0 +1,477 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== 用户系统 ====================
+
+model Admin {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  name      String   @db.VarChar(50)
+  role      String   @default("admin") @db.VarChar(20)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  phone        String?   @unique @db.VarChar(20)
+  password     String?   @db.VarChar(255)
+  nickname     String?   @db.VarChar(50)
+  avatar       String?   @db.VarChar(500)
+  membership   String    @default("normal") @db.VarChar(20)
+  tryonCredits Int       @default(0)
+  tenantId     String?   @db.VarChar(20)
+  addresses    Address[]
+  favorites    Favorite[]
+  coupons      UserCoupon[]
+  cartItems    CartItem[]
+  orders       Order[]
+  reviews      Review[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// ==================== 租户系统 ====================
+
+model Tenant {
+  id           String     @id @db.VarChar(20)
+  name         String     @db.VarChar(100)
+  logo         String?    @db.VarChar(500)
+  contactName  String     @db.VarChar(50)
+  contactPhone String     @db.VarChar(20)
+  licenseImage String?    @db.VarChar(500)
+  idCardImage  String?    @db.VarChar(500)
+  description  String?    @db.Text
+  status       Int        @default(0) // 0待审核/1正常/2已禁用/3到期冻结/4已注销
+  auditStatus  Int        @default(0) // 0待审核/1通过/2驳回
+  auditRemark  String?    @db.VarChar(500)
+  auditedAt    DateTime?
+  plan         String     @default("trial") @db.VarChar(20) // trial/free/standard/premium
+  trialStart   DateTime?
+  trialEnd     DateTime?
+  password     String     @db.VarChar(255)
+  products     Product[]
+  orders       Order[]
+  suppliers    Supplier[]
+  categories   Category[]
+  ads          Ad[]
+  activities   Activity[]
+  coupons      Coupon[]
+  numberPlates NumberPlate[]
+  staff        Staff[]
+  posOrders    PosOrder[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([status])
+  @@index([plan])
+}
+
+model Staff {
+  id        Int      @id @default(autoincrement())
+  tenantId  String   @db.VarChar(20)
+  name      String   @db.VarChar(50)
+  phone     String   @db.VarChar(20)
+  role      String   @default("staff") @db.VarChar(20) // owner/manager/staff
+  status    Int      @default(1) // 0禁用/1正常
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== 商品系统 ====================
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  tenantId  String    @db.VarChar(20)
+  name      String    @db.VarChar(50)
+  icon      String?   @db.VarChar(100)
+  parentId  Int?
+  sort      Int       @default(0)
+  status    Int       @default(1) // 0禁用/1正常
+  children  Category[]  @relation("CategoryTree")
+  parent    Category?   @relation("CategoryTree", fields: [parentId], references: [id])
+  products  Product[]
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([tenantId])
+  @@index([parentId])
+}
+
+model Product {
+  id            Int       @id @default(autoincrement())
+  tenantId      String    @db.VarChar(20)
+  name          String    @db.VarChar(100)
+  categoryId    Int
+  price         Decimal   @db.Decimal(10, 2)
+  originalPrice Decimal?  @db.Decimal(10, 2)
+  costPrice     Decimal?  @db.Decimal(10, 2)
+  mainImage     String?   @db.VarChar(500)
+  images        Json?     // 图片URL数组
+  description   String?   @db.Text
+  tryonEnabled  Int       @default(0) // 0不支持/1支持
+  status        Int       @default(1) // 0下架/1上架
+  soldCount     Int       @default(0)
+  category      Category  @relation(fields: [categoryId], references: [id])
+  tenant        Tenant    @relation(fields: [tenantId], references: [id])
+  skus          ProductSku[]
+  orderItems    OrderItem[]
+  favorites     Favorite[]
+  reviews       Review[]
+  numberPlates  NumberPlate[]
+  stockLogs     StockLog[]
+  cartItems     CartItem[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([tenantId])
+  @@index([categoryId])
+  @@index([status])
+}
+
+model ProductSku {
+  id         Int      @id @default(autoincrement())
+  productId  Int
+  color      String   @db.VarChar(50)
+  size       String   @db.VarChar(50)
+  price      Decimal  @db.Decimal(10, 2)
+  stock      Int      @default(0)
+  version    Int      @default(0) // 乐观锁
+  product    Product  @relation(fields: [productId], references: [id])
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+  numberPlates NumberPlate[]
+  stockLogs  StockLog[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([productId, color, size])
+  @@index([productId])
+}
+
+// ==================== 库存系统 ====================
+
+model Supplier {
+  id           Int       @id @default(autoincrement())
+  tenantId     String    @db.VarChar(20)
+  name         String    @db.VarChar(100)
+  contactName  String    @db.VarChar(50)
+  contactPhone String    @db.VarChar(20)
+  address      String?   @db.VarChar(255)
+  status       Int       @default(1) // 0禁用/1正常
+  tenant       Tenant    @relation(fields: [tenantId], references: [id])
+  stockLogs    StockLog[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([tenantId])
+}
+
+model NumberPlate {
+  id        Int        @id @default(autoincrement())
+  tenantId  String     @db.VarChar(20)
+  plateCode String     @unique @db.VarChar(50) // 格式: tenantId:productId:skuId:序号
+  productId Int
+  skuId     Int
+  status    Int        @default(0) // 0可用/1已售/2已退
+  product   Product    @relation(fields: [productId], references: [id])
+  sku       ProductSku @relation(fields: [skuId], references: [id])
+  tenant    Tenant     @relation(fields: [tenantId], references: [id])
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([tenantId])
+  @@index([productId])
+  @@index([skuId])
+  @@index([status])
+}
+
+model StockLog {
+  id         Int       @id @default(autoincrement())
+  tenantId   String    @db.VarChar(20)
+  productId  Int
+  skuId      Int
+  type       String    @db.VarChar(20) // purchase(入库)/sale(出库)/return(退货)/adjust(调整)/plate(号码牌)
+  quantity   Int       // 正数=入库，负数=出库
+  remark     String?   @db.VarChar(255)
+  supplierId Int?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+  product    Product   @relation(fields: [productId], references: [id])
+  sku        ProductSku @relation(fields: [skuId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  @@index([tenantId])
+  @@index([productId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+// ==================== 订单系统 ====================
+
+model Order {
+  id             Int         @id @default(autoincrement())
+  orderNo        String      @unique @db.VarChar(30)
+  tenantId       String      @db.VarChar(20)
+  userId         Int
+  status         String      @db.VarChar(20) // pending/paid/shipped/completed/cancelled/refunding/refunded
+  totalAmount    Decimal     @db.Decimal(10, 2)
+  discountAmount Decimal     @default(0) @db.Decimal(10, 2)
+  finalAmount    Decimal     @db.Decimal(10, 2)
+  payMethod      String?     @db.VarChar(20) // wechat/alipay/mock
+  payTime        DateTime?
+  shipNo         String?     @db.VarChar(50) // 物流单号
+  shipCompany    String?     @db.VarChar(50) // 物流公司
+  shipTime       DateTime?
+  completeTime   DateTime?
+  cancelTime     DateTime?
+  cancelReason   String?     @db.VarChar(255)
+  addressSnapshot Json?      // 下单时地址快照
+  remark         String?     @db.VarChar(255)
+  couponId       Int?
+  user           User        @relation(fields: [userId], references: [id])
+  tenant         Tenant      @relation(fields: [tenantId], references: [id])
+  items          OrderItem[]
+  refund         Refund?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id          Int     @id @default(autoincrement())
+  orderId     Int
+  productId   Int
+  skuId       Int
+  productName String  @db.VarChar(100)
+  skuColor    String  @db.VarChar(50)
+  skuSize     String  @db.VarChar(50)
+  unitPrice   Decimal @db.Decimal(10, 2)
+  quantity    Int
+  order       Order   @relation(fields: [orderId], references: [id])
+  product     Product @relation(fields: [productId], references: [id])
+  sku         ProductSku @relation(fields: [skuId], references: [id])
+
+  @@index([orderId])
+}
+
+model Refund {
+  id           Int     @id @default(autoincrement())
+  orderId      Int     @unique
+  type         String  @db.VarChar(20) // refund_only(仅退款)/return_refund(退货退款)
+  reason       String  @db.VarChar(255)
+  amount       Decimal @db.Decimal(10, 2)
+  status       String  @db.VarChar(20) // pending/approved/rejected/completed
+  rejectReason String? @db.VarChar(255)
+  order        Order   @relation(fields: [orderId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ==================== 购物车 ====================
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  skuId     Int
+  quantity  Int      @default(1)
+  checked   Int      @default(1) // 0未选中/1选中
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+  sku       ProductSku @relation(fields: [skuId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, skuId])
+  @@index([userId])
+}
+
+// ==================== 地址 ====================
+
+model Address {
+  id        Int     @id @default(autoincrement())
+  userId    Int
+  name      String  @db.VarChar(50)
+  phone     String  @db.VarChar(20)
+  province  String  @db.VarChar(50)
+  city      String  @db.VarChar(50)
+  district  String  @db.VarChar(50)
+  detail    String  @db.VarChar(255)
+  isDefault Int     @default(0) // 0否/1是
+  user      User    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+// ==================== 收藏 ====================
+
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId])
+}
+
+// ==================== 优惠券 ====================
+
+model Coupon {
+  id         Int          @id @default(autoincrement())
+  tenantId   String       @db.VarChar(20)
+  name       String       @db.VarChar(100)
+  type       String       @db.VarChar(20) // fixed(满减)/percent(折扣)
+  value      Decimal      @db.Decimal(10, 2) // 满减金额或折扣率
+  minAmount  Decimal      @default(0) @db.Decimal(10, 2) // 最低消费
+  totalCount Int          // 总发放量
+  usedCount  Int          @default(0) // 已使用量
+  startTime  DateTime
+  endTime    DateTime
+  status     Int          @default(1) // 0禁用/1正常
+  tenant     Tenant       @relation(fields: [tenantId], references: [id])
+  userCoupons UserCoupon[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([tenantId])
+}
+
+model UserCoupon {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  couponId  Int
+  status    Int      @default(0) // 0未使用/1已使用/2已过期
+  usedAt    DateTime?
+  user      User     @relation(fields: [userId], references: [id])
+  coupon    Coupon   @relation(fields: [couponId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, couponId])
+  @@index([userId])
+  @@index([couponId])
+}
+
+// ==================== 评价 ====================
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  productId Int
+  orderId   Int
+  rating    Int      // 1-5 星
+  content   String?  @db.Text
+  images    Json?    // 图片URL数组
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@index([userId])
+}
+
+// ==================== 广告 & 活动 ====================
+
+model Ad {
+  id        Int      @id @default(autoincrement())
+  tenantId  String   @db.VarChar(20)
+  title     String   @db.VarChar(100)
+  type      String   @db.VarChar(20) // banner/popup
+  position  String?  @db.VarChar(50) // home_top/category_top
+  imageUrl  String?  @db.VarChar(500)
+  linkUrl   String?  @db.VarChar(500)
+  status    Int      @default(1) // 0禁用/1正常
+  startTime DateTime
+  endTime   DateTime
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model Activity {
+  id         Int      @id @default(autoincrement())
+  tenantId   String   @db.VarChar(20)
+  name       String   @db.VarChar(100)
+  type       String   @db.VarChar(20) // full_reduce(满减)/discount(折扣)/gift(赠品)
+  config     Json     // 活动配置，如 {full: 200, reduce: 30}
+  pushStatus Int      @default(0) // 0未推送/1已推送
+  status     Int      @default(1) // 0禁用/1正常
+  startTime  DateTime
+  endTime    DateTime
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+// ==================== POS 收银 ====================
+
+model PosOrder {
+  id             Int            @id @default(autoincrement())
+  tenantId       String         @db.VarChar(20)
+  orderNo        String         @unique @db.VarChar(30)
+  totalAmount    Decimal        @db.Decimal(10, 2)
+  discountAmount Decimal        @default(0) @db.Decimal(10, 2)
+  finalAmount    Decimal        @db.Decimal(10, 2)
+  payMethod      String         @db.VarChar(20) // cash/wechat/alipay/mock
+  payStatus      Int            @default(0) // 0未支付/1已支付/2已退款
+  items          PosOrderItem[]
+  tenant         Tenant         @relation(fields: [tenantId], references: [id])
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([tenantId])
+  @@index([createdAt])
+}
+
+model PosOrderItem {
+  id          Int       @id @default(autoincrement())
+  posOrderId  Int
+  plateId     Int?
+  productId   Int
+  skuId       Int
+  productName String    @db.VarChar(100)
+  skuColor    String    @db.VarChar(50)
+  skuSize     String    @db.VarChar(50)
+  price       Decimal   @db.Decimal(10, 2)
+  quantity    Int
+  posOrder    PosOrder  @relation(fields: [posOrderId], references: [id])
+
+  @@index([posOrderId])
+}
+
+// ==================== 公告 ====================
+
+model Announcement {
+  id        Int      @id @default(autoincrement())
+  title     String   @db.VarChar(100)
+  content   String   @db.Text
+  status    Int      @default(1) // 0草稿/1已发布
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}

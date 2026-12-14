@@ -1,4 +1,4 @@
-// Enums
+// Enums（运行时值，使用普通 export）
 export {
   TenantStatus,
   AuditStatus,

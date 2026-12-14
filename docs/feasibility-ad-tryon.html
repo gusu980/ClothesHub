@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ClothesHub · 看广告收益覆盖换衣工作流成本 · 可行性调研</title>
+<style>
+  :root{
+    --ink:#16130F; --paper:#FBF6EC; --brand:#FF5470; --brand2:#FF8A3D;
+    --mint:#25D0A0; --blue:#3DA5FF; --purple:#A66BFF; --yellow:#FFD23F;
+    --line:#E7DFD0; --muted:#6f655a;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.7;font-size:15px;}
+  .wrap{max-width:920px;margin:0 auto;padding:32px 22px 64px;}
+  h1{font-size:27px;margin:0 0 6px;letter-spacing:-.5px;}
+  h2{font-size:20px;margin:38px 0 12px;padding-left:12px;border-left:5px solid var(--brand);}
+  h3{font-size:16px;margin:22px 0 8px;color:#3a332c;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:24px;}
+  .card{background:#fff;border:2px solid var(--ink);border-radius:14px;
+    box-shadow:4px 4px 0 var(--ink);padding:18px 20px;margin:14px 0;}
+  .verdict{border-color:var(--brand);box-shadow:4px 4px 0 var(--brand);}
+  .verdict .tag{display:inline-block;background:var(--brand);color:#fff;font-weight:800;
+    padding:3px 12px;border-radius:999px;font-size:13px;margin-bottom:10px;}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px;}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:center;}
+  th{background:#fff7e8;font-weight:700;}
+  td.l,th.l{text-align:left;}
+  .ok{color:#0a8a5e;font-weight:700;}
+  .warn{color:#c2740a;font-weight:700;}
+  .bad{color:#d23b3b;font-weight:700;}
+  code{background:#f1ead9;padding:1px 6px;border-radius:6px;font-size:13px;}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1.5px solid var(--ink);}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;}
+  .flow .step{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;}
+  .flow .arr{font-weight:800;color:var(--muted);}
+  ul{margin:8px 0;padding-left:20px;}
+  li{margin:5px 0;}
+  .note{border-left:4px solid var(--blue);background:#eef6ff;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:13.5px;}
+  .red{border-left-color:var(--brand);background:#fff0f3;}
+  .footer{margin-top:40px;color:var(--muted);font-size:12px;border-top:1px dashed var(--line);padding-top:14px;}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px;}
+  .kv b{font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>看广告收益覆盖换衣工作流成本 · 可行性调研</h1>
+  <div class="sub">ClothesHub 用户端「在线试衣」商业化模型 · 调研日期 2026-09-21 · 依据微信流量主规则 + RunningHub 公开定价</div>
+
+  <div class="card verdict">
+    <span class="tag">结论 TL;DR</span>
+    <p style="margin:6px 0 0;"><b>单位经济层面基本可行、处于临界持平区间。</b>一次完成的激励视频广告约带来 <b>0.015–0.03 元</b>收益，一次 RunningHub 换衣 API 调用约耗 <b>0.008–0.034 元</b>——两者在同一数量级。在 eCPM 较高、换衣耗时较短时（约 1 条广告可覆盖 1.5–3.5 次换衣）<b>可盈利</b>；在 eCPM 偏低（低线城市用户群）或换衣链路偏重时（1 条广告需覆盖 4–16 次换衣）<b>会亏损</b>。该模型<strong>必须达到微信流量主开通门槛（累计 UV ≥ 1000）并具备一定规模</strong>才稳。建议不做严格 1:1 绑定，而以「广告奖励 + 自有免费额度」组合兜底。</p>
+  </div>
+
+  <h2>1. 方案概述</h2>
+  <p>闭环逻辑：用户在小程序内观看<strong>微信激励视频广告</strong> → 看完回调后端 <code>POST /api/user/tryon/watch-ad</code> 发放 +1 次试衣额度（<code>tryonCredits</code>）→ 用户消耗额度调用 <code>POST /api/user/tryon/generate</code>，后端对接 <strong>RunningHub 换衣工作流 API</strong> 生成试衣图。</p>
+  <div class="flow">
+    <span class="step">📺 微信激励视频</span><span class="arr">→</span>
+    <span class="step">onClose(isEnded)</span><span class="arr">→</span>
+    <span class="step">watch-ad +1 额度</span><span class="arr">→</span>
+    <span class="step">generate 扣额度</span><span class="arr">→</span>
+    <span class="step">RunningHub 换衣 API</span><span class="arr">→</span>
+    <span class="step">试衣结果图</span>
+  </div>
+  <div class="note">现有代码已具备前半段骨架：<code>user-miniapp/src/pages/tryon/entry.tsx</code>（看广告入口）、<code>server/src/modules/user/tryon.controller.ts</code>（<code>watch-ad</code> 已 +1，<code>TRYON_AD_REWARD=1</code>）、<code>DEFAULT_TRYON_CREDITS=3</code>（新用户赠 3 次）。仅 <code>generate</code> 目前为 Mock，需替换为真实 RunningHub 调用。</div>
+
+  <h2>2. 微信流量主 · 激励视频广告</h2>
+  <div class="kv">
+    <b>开通门槛</b><span>累计独立访客（UV）≥ 1000，且无严重违规记录（来自微信广告流量主成长营官方文档）</span>
+    <b>广告形态</b><span>激励视频广告（用户主动看完换奖励）、插屏、Banner。本场景用<strong>激励视频</strong>最契合「看完得试衣次数」</span>
+    <b>计费构成</b><span>展示收益（eCPM，每千次曝光）+ 点击收益。激励视频行业 eCPM 均值约 <strong>15–30 元/千次</strong>，单次点击约 0.25 元</span>
+    <b>单条完成收益</b><span>≈ eCPM ÷ 1000 ≈ <strong>0.015–0.03 元</strong>（中性取 0.02 元）；低质流量可跌至 1–5 元 → 0.001–0.005 元</span>
+    <b>接入方式</b><span><code>wx.createRewardedVideoAd({ adUnitId })</code>，监听 <code>onClose</code>，仅当 <code>res.isEnded</code> 为真才算「看完」发放奖励</span>
+  </div>
+  <div class="red"><b>政策红线（必读）：</b>① 调起广告的入口必须<strong>明确写明「需观看视频」</strong>，否则正式版审核会失败；② 不得<strong>强制</strong>观看、不得诱导分享换奖励；③ 试衣属<strong>增值功能而非核心购买链路</strong>，「看广告得试衣次数」属合规的激励广告用法；④ 同一主体最多关联 50 个小程序结算。</div>
+
+  <h2>3. RunningHub · 换衣工作流 API</h2>
+  <p>RunningHub（<code>runninghub.ai</code> / <code>runninghub.cn</code>）是云端 ComfyUI 平台，提供现成的<strong>「虚拟试穿 / 虚拟换装」工作流</strong>：上传 2 张图（人像模特 + 衣服平铺图），经 FLUX + <code>IC_TRY_ON_v3_e4</code> LoRA + ControlNet Inpainting 生成试衣图。平台提供<strong>工作流 API</strong>，可把工作流嵌入自有后端系统。</p>
+  <div class="kv">
+    <b>计费方式</b><span>按平台运行时间（秒）计费：Standard（24G 显存）<strong>0.2 RH 币/秒</strong>，Plus（48G 显存）<strong>0.4 RH 币/秒</strong></span>
+    <b>RH 币价值</b><span>个人版 $9.99 ≈ 72 元 = 50,000 RH 币 → <strong>1 RH 币 ≈ 0.0014 元</strong></span>
+    <b>单次换衣耗时</b><span>FLUX dev fp8 + ControlNet + LoRA，典型 30–60 秒</span>
+    <b>单次换衣成本</b><span>轻量 30s×Standard ≈ <strong>0.0086 元</strong>；典型 45s×Standard ≈ <strong>0.013 元</strong>；偏重 60s×Plus ≈ <strong>0.034 元</strong>（若含高清放大可至 0.05 元）</span>
+    <b>API 权限</b><span>需<strong>专业版 Plus 套餐</strong>（含 API 调用、并发 5、去水印）。有<strong>每月固定成本</strong>，需摊入规模</span>
+  </div>
+
+  <h2>4. 单位经济性对比（持平点测算）</h2>
+  <table>
+    <thead><tr><th class="l">场景</th><th>广告 eCPM</th><th>单广告收益</th><th>换衣耗时/档位</th><th>单次换衣成本</th><th>平衡比<br>（需几条广告/1次换衣）</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr><td class="l">乐观</td><td>30 元</td><td>0.030 元</td><td>30s / Standard</td><td>0.0086 元</td><td>0.29（1 广告覆盖 ≈3.5 次）</td><td class="ok">盈利</td></tr>
+      <tr><td class="l">中性</td><td>20 元</td><td>0.020 元</td><td>45s / Standard</td><td>0.013 元</td><td>0.65（1 广告覆盖 ≈1.5 次）</td><td class="warn">微利 / 持平</td></tr>
+      <tr><td class="l">保守</td><td>8 元</td><td>0.008 元</td><td>60s / Plus</td><td>0.034 元</td><td>4.25（需 4+ 广告）</td><td class="bad">亏损</td></tr>
+      <tr><td class="l">极差</td><td>3 元</td><td>0.003 元</td><td>60s / Plus+放大</td><td>0.050 元</td><td>16.7（需 17 广告）</td><td class="bad">严重亏损</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">注：RH 币与 eCPM 均为公开区间估算，实际随用户地域、广告主出价、换衣步数/分辨率浮动。平衡比 = 单次换衣成本 ÷ 单广告收益。</p>
+
+  <h2>5. 可行性结论与策略</h2>
+  <ul>
+    <li><span class="pill" style="border-color:var(--mint)">可行</span> 技术链路完全打通：微信激励视频 + 现有 <code>watch-ad</code> 接口 + RunningHub 工作流 API，无不可逾越障碍。</li>
+    <li><span class="pill" style="border-color:var(--yellow)">临界</span> 单条广告收益与单次换衣成本在同一数量级，<strong>不是「一条广告稳赚一次换衣」</strong>，而是随 eCPM 波动在「盈利 ↔ 亏损」间摇摆。</li>
+    <li><strong>不建议严格 1:1 绑定</strong>：现有代码「1 广告 = +1 次试衣」在中性/保守场景会略亏或持平。建议组合——新用户赠 3 次 + 每日分享 +1 次 + 看广告 +1 次，用免费额度兜底活跃，广告收益覆盖<em>增量</em>调用。</li>
+    <li><strong>加实时护栏</strong>：后端监控近 7 日平均 eCPM 与 RunningHub 单次成本，当「单试衣净成本 > 阈值」时自动降级为「试衣功能维护中」或降低广告奖励频率。</li>
+    <li><strong>固定成本摊薄</strong>：RunningHub 专业版 Plus 月费 + 服务器成本，需日调用量达数百次以上才被摊平。</li>
+    <li><strong>隐私合规</strong>：真人照片上传须用户主动勾选授权协议，照片仅用于试衣生成，支持随时删除（PRD 已列风险项）。</li>
+  </ul>
+
+  <h2>6. 落地架构建议（改造成本低）</h2>
+  <h3>前端（user-miniapp）</h3>
+  <ul>
+    <li><code>pages/tryon/entry.tsx</code> 接入 <code>wx.createRewardedVideoAd</code>；<code>onClose</code> 中 <code>res.isEnded</code> 才调 <code>watchAdForCredit()</code> → 后端 <code>/tryon/watch-ad</code>。</li>
+    <li>广告位入口文案明确写「观看视频得 1 次试衣」，满足审核要求。</li>
+  </ul>
+  <h3>后端（server）</h3>
+  <ul>
+    <li><code>tryon.controller.ts</code> 的 <code>generate</code> 由 Mock 改为：调用 RunningHub 工作流 API（上传 <code>userImage</code> + <code>clothImage</code>，轮询/回调取 <code>resultImage</code>），成功才扣 1 额度。</li>
+    <li>新增 RunningHub 密钥管理（环境变量）、超时（30s）与降级（失败返回「暂不可用」，不扣额度）。</li>
+    <li>试衣历史落 <code>tryon_history</code>，记录成本便于后续核算。</li>
+  </ul>
+
+  <h2>7. 风险与下一步</h2>
+  <table>
+    <thead><tr><th class="l">风险</th><th>等级</th><th>应对</th></tr></thead>
+    <tbody>
+      <tr><td class="l">UV 不足 1000，无法开通流量主</td><td class="bad">高（前置）</td><td>先靠自有免费额度运营试衣；自然增长达门槛再开放广告</td></tr>
+      <tr><td class="l">eCPM 长期偏低导致单调用亏损</td><td class="warn">中</td><td>实时护栏 + 不严格 1:1 + 控制免费额度发放节奏</td></tr>
+      <tr><td class="l">RunningHub 成本/时延波动</td><td class="warn">中</td><td>超时降级、失败不扣额度、换衣结果异步回调</td></tr>
+      <tr><td class="l">微信审核（人像类功能）</td><td class="warn">中</td><td>首版用预置模特；真人上传需授权协议</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>下一步（待用户决策）：</strong>本调研为方案可行性论证。是否进入开发，取决于①当前小程序 UV 是否已达 1000；②是否接受「中性场景临界持平」的单位经济。按用户指令「调试完再处理」，真实 RunningHub 接入延后至当前 UI 联调与调试完成之后。</div>
+
+  <div class="footer">本文档为内部可行性调研，定价数据来自微信广告官方文档与 RunningHub 公开套餐说明（2026-09 检索），实际以平台实时报价为准。</div>
+</div>
+</body>
+</html>

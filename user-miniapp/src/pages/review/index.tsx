@@ -1,16 +1,22 @@
-import { View, Text, Button, Textarea } from '@tarojs/components';
+import { View, Text, Button, Textarea, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { productService } from '../../services/product.service';
+import Taro from '@tarojs/taro';
 import { reviewService } from '../../services/review.service';
-import type { IProduct, IReview } from '@clotheshub/shared';
+import type { IReview } from '../../types/shared';
+import clockIcon from '../../assets/icons/clock.svg';
+import editIcon from '../../assets/icons/edit.svg';
+import noteIcon from '../../assets/icons/note.svg';
+import starIcon from '../../assets/icons/star.svg';
+import starOutlineIcon from '../../assets/icons/star-outline.svg';
+import PageHeader from '../../components/PageHeader';
 
 export default function ReviewPage() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const productId = Number(searchParams.get('productId')) || 0;
+  const router = Taro.useRouter();
+  const productId = Number(router.params.productId) || 0;
+  // 评价必须挂在已完成订单上（服务端校验 orderId 属于本人且订单已完成/已发货），
+  // 由「订单详情-去评价」入口传入；从商品评价列表进入时无 orderId，只能浏览不能提交
+  const orderId = Number(router.params.orderId) || 0;
 
-  const [product, setProduct] = useState<IProduct | null>(null);
   const [reviews, setReviews] = useState<IReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [rating, setRating] = useState(5);
@@ -23,18 +29,11 @@ export default function ReviewPage() {
     const fetchData = async () => {
       try {
         if (productId) {
-          const productRes = await productService.getDetail(productId);
-          setProduct(productRes.data);
-        }
-      } catch {
-        setProduct(null);
-      }
-      try {
-        if (productId) {
           const reviewRes = await reviewService.getList(productId, { page: 1, pageSize: 50 });
           setReviews(reviewRes.data || []);
         }
-      } catch {
+      } catch (err) {
+        console.error('[review] 评价列表加载失败', err);
         setReviews([]);
       } finally {
         setLoading(false);
@@ -49,6 +48,10 @@ export default function ReviewPage() {
   };
 
   const handleSubmit = async () => {
+    if (!productId || !orderId) {
+      showToast('缺少订单信息，请从订单详情进入评价');
+      return;
+    }
     if (!content.trim()) {
       showToast('请输入评价内容');
       return;
@@ -57,7 +60,7 @@ export default function ReviewPage() {
     try {
       await reviewService.create({
         productId,
-        orderId: 0,
+        orderId,
         rating,
         content,
       });
@@ -66,35 +69,38 @@ export default function ReviewPage() {
       setShowForm(false);
       const reviewRes = await reviewService.getList(productId, { page: 1, pageSize: 50 });
       setReviews(reviewRes.data || []);
-    } catch {
-      showToast('评价失败');
+    } catch (err: any) {
+      showToast(err?.message || '评价失败');
     } finally {
       setSubmitting(false);
     }
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Text>⏳</Text></View><Text>加载中...</Text></View>;
+    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
   }
 
   return (
     <View>
-      <View className="page-header">
-        <Button className="btn btn-outline btn-small" onClick={() => navigate(-1)}>← 返回</Button>
-        <Text style={{ marginTop: 8, fontSize: 18, color: '#333', fontWeight: 700 }}>商品评价 - {product?.name || '未知商品'}</Text>
-      </View>
-      <View style={{ padding: '0 12px' }}>
-        <Button className="btn btn-primary" onClick={() => setShowForm(true)}>✏️ 写评价</Button>
-      </View>
+      <PageHeader title="商品评价" fallbackUrl="/pages/home/index" fallbackIsTab />
+      {orderId ? (
+        <View style={{ padding: '0 12px' }}>
+          <Button className="btn btn-primary" onClick={() => setShowForm(true)}><Image src={editIcon} className="icon-inline" mode="aspectFit" /> 写评价</Button>
+        </View>
+      ) : (
+        <View style={{ padding: '0 12px', fontSize: 12, color: '#999' }}>
+          <Text>评价需从「我的订单 → 订单详情 → 去评价」进入</Text>
+        </View>
+      )}
       {showForm && (
         <View className="card">
           <View style={{ marginBottom: 12 }}>
             <Text style={{ fontSize: 13 }}>评分：</Text>
-            {[1, 2, 3, 4, 5].map(s => (
-              <Text key={s} onClick={() => setRating(s)} style={{ fontSize: 24, color: s <= rating ? '#fa8c16' : '#ddd' }}>
-                {s <= rating ? '★' : '☆'}
-              </Text>
-            ))}
+            <View className="rating rating-lg">
+              {[1, 2, 3, 4, 5].map(s => (
+                <Image key={s} src={s <= rating ? starIcon : starOutlineIcon} className="rating-star" mode="aspectFit" onClick={() => setRating(s)} />
+              ))}
+            </View>
           </View>
           <Textarea className="input" placeholder="分享你的使用体验..." value={content} onInput={(e: any) => setContent(e.detail.value)} style={{ height: 80 }} />
           <View className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }}>
@@ -107,7 +113,7 @@ export default function ReviewPage() {
       )}
       {reviews.length === 0 ? (
         <View className="empty" style={{ padding: 20 }}>
-          <View style={{ fontSize: 32 }}><Text>📝</Text></View>
+          <View style={{ fontSize: 32 }}><Image src={noteIcon} style={{ width: 32, height: 32 }} mode="aspectFit" /></View>
           <View style={{ marginTop: 8, color: '#999' }}><Text>暂无评价</Text></View>
         </View>
       ) : (
@@ -115,7 +121,11 @@ export default function ReviewPage() {
           <View key={r.id} className="card">
             <View className="flex-row" style={{ marginBottom: 4 }}>
               <Text style={{ fontSize: 13, fontWeight: 500 }}>{r.user?.nickname || '用户'}</Text>
-              <Text style={{ fontSize: 12, color: '#fa8c16' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</Text>
+              <View className="rating">
+                {[...Array(5)].map((_, i) => (
+                  <Image key={i} src={i < r.rating ? starIcon : starOutlineIcon} className="rating-star" mode="aspectFit" />
+                ))}
+              </View>
             </View>
             <Text style={{ fontSize: 13, color: '#333' }}>{r.content}</Text>
             <View style={{ fontSize: 11, color: '#999', marginTop: 4 }}><Text>{r.createdAt}</Text></View>

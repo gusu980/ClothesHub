@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClothesHub — 动物伙伴（原图裁剪·一比一）</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#f0ece4;font-family:-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:28px}
+  h1{font-size:22px;font-weight:900;color:#16130F;letter-spacing:-.5px}
+  p.sub{color:#666;font-size:13px;max-width:520px;text-align:center;line-height:1.6}
+  .row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+
+  /* ── 手机框 ── */
+  .phone{width:390px;height:844px;background:#FAF8F5;border-radius:44px;border:3px solid #16130F;
+    box-shadow:8px 8px 0 #16130F;overflow:hidden;position:relative;flex-shrink:0}
+  .phone::before{content:'';position:absolute;top:12px;left:50%;transform:translateX(-50%);
+    width:100px;height:28px;background:#16130F;border-radius:14px;z-index:10}
+  .status{height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 24px 6px;
+    font-size:13px;font-weight:700;color:#16130F;z-index:9;position:relative}
+  .screen{height:calc(100% - 52px);overflow-y:auto;position:relative}
+
+  /* ── 导航栏 ── */
+  .nav{padding:14px 18px 10px;display:flex;align-items:center;gap:10px;
+    background:#FAF8F5;border-bottom:3px solid #16130F}
+  .nav-title{font-size:18px;font-weight:900;color:#16130F;letter-spacing:-.3px}
+  .nav-badge{margin-left:auto;background:#FF5470;color:#fff;font-size:11px;font-weight:900;
+    padding:3px 8px;border-radius:99px;border:2px solid #16130F;box-shadow:2px 2px 0 #16130F}
+
+  /* ── 胶囊分类条 ── */
+  .pill-bar{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;
+    border-bottom:3px solid #16130F;background:#fff}
+  .pill{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:99px;
+    border:2.5px solid #16130F;background:#f8f4ef;box-shadow:2px 2px 0 #16130F;
+    white-space:nowrap;font-size:13px;font-weight:800;color:#16130F;cursor:pointer;
+    transition:transform .08s,box-shadow .08s;flex-shrink:0;user-select:none}
+  .pill:active{transform:translate(2px,2px);box-shadow:0 0 0 #16130F}
+  .pill.active{background:#FF5470;color:#fff}
+  .pill-img{width:34px;height:34px;border-radius:50%;border:2px solid #16130F;
+    object-fit:cover;box-shadow:1.5px 1.5px 0 rgba(22,19,15,.25);display:block;flex-shrink:0;
+    background:#eee}
+
+  /* ── 商品网格 ── */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px}
+  .card{border:3px solid #16130F;border-radius:14px;overflow:hidden;
+    background:#fff;box-shadow:4px 4px 0 #16130F}
+  .card-img{aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+    background:var(--bg);position:relative;overflow:hidden}
+  .card-img img{width:72%;height:72%;object-fit:contain}
+  .card-body{padding:8px 10px}
+  .card-name{font-size:13px;font-weight:800;color:#16130F;line-height:1.3;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card-price{font-size:15px;font-weight:900;color:#FF5470;margin-top:4px}
+  .card-old{font-size:11px;color:#999;text-decoration:line-through;margin-left:4px}
+
+  /* ── TabBar ── */
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:82px;
+    border-top:3px solid #16130F;background:#FAF8F5;display:flex;z-index:10}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    cursor:pointer;transition:transform .08s}
+  .tab:active{transform:scale(.92)}
+  .tab-icon{width:26px;height:26px}
+  .tab-icon.active svg{fill:#FF5470}
+  .tab-txt{font-size:10px;font-weight:800;color:#999}
+  .tab.active .tab-txt{color:#FF5470;font-weight:900}
+
+  /* ── 原图展示区 ── */
+  .src-panel{max-width:480px;border:3px solid #16130F;border-radius:16px;overflow:hidden;
+    background:#fff;box-shadow:6px 6px 0 #16130F}
+  .src-panel h3{font-size:15px;font-weight:900;color:#16130F;padding:12px 16px;
+    border-bottom:3px solid #16130F;background:#FAF8F5}
+  .src-img{width:100%;display:block}
+  .grid-preview{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:12px;background:#eee}
+  .grid-cell{aspect-ratio:1;border:2px solid #16130F;border-radius:10px;overflow:hidden;
+    background:#fff;cursor:pointer;transition:transform .15s;position:relative}
+  .grid-cell:hover{transform:scale(1.06);z-index:2}
+  .grid-cell img{width:100%;height:100%;object-fit:cover;display:block}
+  .grid-cell .lbl{position:absolute;bottom:3px;left:3px;right:3px;
+    background:rgba(22,19,15,.78);color:#fff;font-size:10px;font-weight:700;
+    text-align:center;padding:2px 0;border-radius:6px}
+
+  /* ── 说明 ── */
+  .note{max-width:520px;font-size:12.5px;color:#555;line-height:1.7;
+    background:#fff;border:2px dashed #ccc;border-radius:12px;padding:16px 18px}
+  .note strong{color:#16130F}
+</style>
+</head>
+<body>
+
+<h1>🐾 动物伙伴 — 原图一比一裁剪</h1>
+<p class="sub">直接使用参考图的原始像素裁剪，不做任何重绘。每只动物保持原画的线条质感、配色和比例。</p>
+
+<div class="row">
+
+  <!-- ═══════════ 手机1：用户端首页（胶囊分类+商品卡片） ═══════════ -->
+  <div class="phone">
+    <div class="status"><span>16:27</span><span>●●●●●</span></div>
+    <div class="screen">
+      <div class="nav">
+        <span class="nav-title">ClothesHub</span>
+        <span class="nav-badge">NEW</span>
+      </div>
+
+      <!-- 胶囊分类：每只动物来自原图裁剪 -->
+      <div class="pill-bar" id="pillBar"></div>
+
+      <!-- 商品网格：NO IMAGE 占位 + 动物装饰 -->
+      <div class="grid" id="prodGrid"></div>
+
+      <!-- TabBar -->
+      <div style="height:90px"></div>
+      <div class="tabbar">
+        <div class="tab active"><svg class="tab-icon active" viewBox="0 0 24 24" width="24" height="24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" fill="#FF5470" stroke="#16130F" stroke-width="2"/></svg><span class="tab-txt">首页</span></div>
+        <div class="tab"><svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24"><path d="M4 6h16v12H4z" fill="none" stroke="#16130F" stroke-width="2"/><circle cx="8" cy="11" r="2" fill="#16130F"/><path d="M14 9l5 5M19 9l-5 5" stroke="#16130F" stroke-width="2"/></svg><span class="tab-txt">商品</span></div>
+        <div class="tab"><svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 245c-.15.98.74 1.84 1.71 1.84h12.23l-.07-.83c-.21-2.31-1.86-4.17-4.12-4.67V11h7l2-4H6.43L5.25 4H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="none" stroke="#16130F" stroke-width="2"/></svg><span class="tab-txt">购物车</span></div>
+        <div class="tab"><svg class="tab-icon" viewBox="0 0 24 24" width="24" height"><circle cx="12" cy="8" r="4" fill="none" stroke="#16130F" stroke-width="2"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7" fill="none" stroke="#16130F" stroke-width="2"/></svg><span class="tab-txt">我的</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ 原图裁剪展示 ═══════════ -->
+  <div class="src-panel">
+    <h3>📐 九宫格原图 · 裁剪预览</h3>
+    <img class="src-img" id="srcImg" crossorigin="anonymous" alt="九宫格动物">
+    <div class="grid-preview" id="gridPreview"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════ 说明 ═══════════ -->
+<div class="note">
+  <strong>🔧 落地方式：</strong>将原图按 3×3 网格裁剪为 9 张独立 PNG（每张约 120×120px），存为 <code>src/assets/animals/cat-{name}.png</code>。<br>
+  微信小程序中用 <code>&lt;Image&gt;</code> 组件加载，无需 canvas 重绘——<strong>零失真、零变形、100% 还原原画风格</strong>。<br>
+  <strong>🎯 选用的 5 只：</strong>蓝象(童装) · 橙狐(裙装) · 长颈鹿(裤装) · 棕熊(外套) · 粉兔(上衣)<br>
+  <strong>⚠️ 注意：</strong>图片含水印（搜图网），落地时需替换为无水印正版素材或自行去底。
+</div>
+
+<script>
+const SRC = 'animals-source.png';
+
+// 九宫格定义：名称 / 对应分类 / 是否选用
+const ANIMALS = [
+  { name:'橙狐狸', cat:'裙装',   use:true,  color:'#E07840' },
+  { name:'粉猪',   cat:'—',       use:false, color:'#F4A7B9' },
+  { name:'黑白猫', cat:'—',       use:false, color:'#333' },
+  { name:'棕熊',   cat:'外套',   use:true,  color:'#9E7E5B' },
+  { name:'粉兔',   cat:'上衣',   use:true,  color:'#F0C9C9' },
+  { name:'企鹅',   cat:'—',       use:false, color:'#333' },
+  { name:'蓝象',   cat:'童装',   use:true,  color:'#5B9BD5' },
+  { name:'橘虎猫', cat:'—',       use:false, color:'#E88D4E' },
+  { name:'黄长颈鹿',cat:'裤装',  use:true,  color:'#E8A854' },
+];
+
+// 胶囊分类数据（对应上面 use:true 的5只）
+const PILLS = [
+  { label:'童装', animalIdx:6, color:'#5B9BD5', bg:'#EBF5FF' },
+  { label:'裙装', animalIdx:0, color:'#E07840', bg:'#FFF0E5' },
+  { label:'裤装', animalIdx:8, color:'#E8A854', bg:'#FFF8E5' },
+  { label:'外套', animalIdx:3, color:'#9E7E5B', bg:'#F5F0E5' },
+  { label:'上衣', animalIdx:4, color:'#F0C9C9', bg:'#FFF0F0' },
+];
+
+// 商品数据（NO IMAGE 卡片 + 动物装饰）
+const PRODUCTS = [
+  { name:'儿童纯棉卫衣 · 春季新款', price:'¥129', old:'¥199', bg:'#FFF8E5', animalIdx:6 },
+  { name:'法式碎花连衣裙', price:'¥259', old:'¥399', bg:'#FFE5EC', animalIdx:0 },
+  { name:'高腰阔腿牛仔裤', price:'¥189', old:'¥269', bg:'#F0FFE5', animalIdx:8 },
+  { name:'羊毛双面呢大衣', price:'¥599', old:'¥899', bg:'#F5F0E5', animalIdx:3 },
+];
+
+const img = new Image();
+img.crossOrigin = 'anonymous';
+img.src = SRC;
+
+img.onload = () => {
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const cW = Math.floor(W / 3), cH = Math.floor(H / 3);
+
+  // 辅助：裁剪指定格子的 canvas → dataURL
+  function crop(col, row, size) {
+    const s = size || 160;
+    const cv = document.createElement('canvas');
+    cv.width = s; cv.height = s;
+    const ctx = cv.getContext('2d');
+    ctx.drawImage(img, col * cW, row * cH, cW, cH, 0, 0, s, s);
+    return cv.toDataURL('image/png');
+  }
+
+  // ── 1) 渲染九宫格裁剪预览 ──
+  const gp = document.getElementById('gridPreview');
+  ANIMALS.forEach((a, i) => {
+    const col = i % 3, row = Math.floor(i / 3);
+    const div = document.createElement('div');
+    div.className = 'grid-cell';
+    const url = crop(col, row, 200);
+    div.innerHTML = `<img src="${url}" alt="${a.name}"><div class="lbl">${a.name}${a.use ? ' ✅' : ''}</div>`;
+    gp.appendChild(div);
+  });
+
+  // ── 2) 渲染胶囊分类条 ──
+  const bar = document.getElementById('pillBar');
+  PILLS.forEach((p, i) => {
+    const col = p.animalIdx % 3, row = Math.floor(p.animalIdx / 3);
+    const url = crop(col, row, 80);
+    const pill = document.createElement('div');
+    pill.className = 'pill' + (i === 0 ? ' active' : '');
+    pill.innerHTML = `<img class="pill-img" src="${url}">${p.label}`;
+    pill.onclick = () => {
+      bar.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+      pill.classList.add('active');
+    };
+    bar.appendChild(pill);
+  });
+
+  // ── 3) 渲染商品网格（NO IMAGE 白描边占位 + 右下角动物贴纸） ──
+  const grid = document.getElementById('prodGrid');
+  PRODUCTS.forEach(prod => {
+    const col = prod.animalIdx % 3, row = Math.floor(prod.animalIdx / 3);
+    const url = crop(col, row, 120);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="card-img" style="background:${prod.bg}">
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+            text-align:center;width:80%">
+          <div style="font-size:28px;font-weight:900;color:#ddd;letter-spacing:1px;
+              font-style:italic">NO IMAGE</div>
+          <div style="font-size:10px;color:#bbb;margin-top:2px;font-weight:700">PHOTO COMING SOON</div>
+        </div>
+        <img src="${url}" style="
+          position:absolute;right:6px;bottom:6px;width:42px;height:42px;
+          border:2px solid #16130F;border-radius:50%;
+          box-shadow:2px 2px 0 rgba(22,19,15,.3);object-fit:cover;
+          background:#fff">
+      </div>
+      <div class="card-body">
+        <div class="card-name">${prod.name}</div>
+        <div class="card-price">${prod.price}<span class="card-old">${prod.old}</span></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+};
+
+img.onerror = () => {
+  document.getElementById('pillBar').innerHTML = '<p style="padding:12px;color:red">图片加载失败，请确认文件路径</p>';
+};
+</script>
+</body>
+</html>
