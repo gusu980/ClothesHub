@@ -14,6 +14,7 @@ export class MerchantDashboardController {
       todayOrders,
       todayRevenue,
       productCount,
+      activeProductCount,
       lowStockSkus,
     ] = await Promise.all([
       // 今日订单数
@@ -29,8 +30,10 @@ export class MerchantDashboardController {
           createdAt: { gte: todayStart },
         },
       }),
-      // 商品数
+      // 商品总数
       prisma.product.count({ where: { tenantId } }),
+      // 在售商品数（status = 1）
+      prisma.product.count({ where: { tenantId, status: 1 } }),
       // 库存预警（stock < 10）
       prisma.productSku.count({
         where: {
@@ -40,11 +43,13 @@ export class MerchantDashboardController {
       }),
     ]);
 
+    // 字段名与 shared/src/api.ts 的 IMerchantDashboard 契约保持一致
     ctx.body = ok({
+      totalProducts: productCount,
+      activeProducts: activeProductCount,
       todayOrders,
-      todayRevenue: todayRevenue._sum.finalAmount || 0,
-      productCount,
-      lowStockWarning: lowStockSkus,
+      totalRevenue: todayRevenue._sum.finalAmount || 0,
+      lowStock: lowStockSkus,
     });
   };
 }

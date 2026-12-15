@@ -41,7 +41,7 @@ export default function StaffPage() {
 
   return (
     <View>
-      <PageHeader title="员工管理" subtitle={`{staff.length} 名员工`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
+      <PageHeader title="员工管理" subtitle={`${staff.length} 名员工`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
 

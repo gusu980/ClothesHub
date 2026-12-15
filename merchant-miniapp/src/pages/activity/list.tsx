@@ -41,7 +41,7 @@ export default function ActivityPage() {
 
   return (
     <View className="dashboard-container">
-      <PageHeader title="活动管理" subtitle={`共 {activities.length} 个活动`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
+      <PageHeader title="活动管理" subtitle={`共 ${activities.length} 个活动`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 

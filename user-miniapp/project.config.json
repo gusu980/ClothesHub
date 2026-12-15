@@ -1,5 +1,6 @@
 {
   "description": "ClothesHub 用户端小程序",
+  "appid": "wxeda2027a9d2f6e7e",
   "packOptions": {
     "ignore": [],
     "include": []

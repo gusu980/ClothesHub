@@ -41,7 +41,7 @@ export default function AdPage() {
 
   return (
     <View className="dashboard-container">
-      <PageHeader title="广告位管理" subtitle={`共 {ads.length} 个广告位`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
+      <PageHeader title="广告位管理" subtitle={`共 ${ads.length} 个广告位`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 

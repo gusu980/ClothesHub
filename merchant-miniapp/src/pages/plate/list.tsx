@@ -108,7 +108,7 @@ export default function PlateListPage() {
 
   return (
     <View className="dashboard-container">
-      <PageHeader title="号码牌管理" subtitle={`共 {filteredPlates.length} 个号码牌`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
+      <PageHeader title="号码牌管理" subtitle={`共 ${filteredPlates.length} 个号码牌`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       <View className="flex-row" style={{ marginBottom: 20, flexWrap: 'wrap' }}>
         {[{ v: '', l: '全部' }, { v: 0, l: '可用' }, { v: 1, l: '已售' }, { v: 2, l: '已退' }].map(s => (

@@ -821,3 +821,19 @@ page {
 .p-3 { padding: var(--space-3); }
 .p-4 { padding: var(--space-4); }
 .p-5 { padding: var(--space-5); }
+
+/* 功能菜单图标（设置页等列表项内的小图标） */
+.menu-icon {
+  width: 44px;
+  height: 44px;
+  margin-right: var(--space-3);
+  flex-shrink: 0;
+}
+
+/* 个人资料头像（设置页顶部头像） */
+.profile-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin-bottom: var(--space-3);
+}
