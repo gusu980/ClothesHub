@@ -6,6 +6,7 @@ import type { ICartItem } from '../../types/shared';
 import cartIcon from '../../assets/icons/cart.svg';
 import boxIcon from '../../assets/icons/box.svg';
 import PageHeader from '../../components/PageHeader';
+import './index.scss';
 
 export default function CartPage() {
   const [cartItems, setCartItems] = useState<ICartItem[]>([]);
@@ -100,49 +101,32 @@ export default function CartPage() {
           <View className="empty-state-icon"><Image src={cartIcon} className="empty-state-img" mode="aspectFit" /></View>
           <Text className="empty-state-title">购物车空空如也</Text>
           <Text className="empty-state-desc">去发现心仪的商品吧</Text>
-          <Button className="btn btn-primary btn-sm" style={{ marginTop: 20 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>
+          <Button className="btn btn-primary btn-sm cart-shop-btn" onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>
             去逛逛
           </Button>
         </View>
       ) : (
         <>
-          <View style={{ padding: 'var(--space-3) var(--space-4)' }}>
+          <View>
             {cartItems.map(item => (
-              <View
-                key={item.id}
-                className="card"
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 12,
-                  padding: 12,
-                  marginBottom: 8,
-                }}
-              >
+              <View key={item.id} className="card cart-item">
                 <Input
                   type="checkbox"
                   checked={item.checked === 1}
                   onClick={() => handleToggleCheck(item)}
-                  style={{ marginTop: 24 }}
+                  className="cart-item-check"
                 />
-                <View style={{
-                  width: 80, height: 80,
-                  background: 'var(--paper, #FBF6EC)',
-                  borderRadius: 10,
-                  border: '2px solid var(--color-border-subtle, #E7DFD2)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  flexShrink: 0,
-                }}>
-                  <Image src={boxIcon} style={{ width: 40, height: 40 }} mode="aspectFit" />
+                <View className="cart-item-thumb">
+                  <Image src={boxIcon} className="cart-item-thumb-img" mode="aspectFit" />
                 </View>
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={{ fontSize: 14, fontWeight: 500, color: 'var(--color-text)', display: 'block' }}>{item.product?.name || '商品'}</Text>
-                  <Text style={{ fontSize: 12, color: 'var(--color-text-muted)', display: 'block', marginTop: 2 }}>{item.sku?.color || ''}/{item.sku?.size || ''}</Text>
-                  <View className="flex-between" style={{ marginTop: 8 }}>
-                    <Text style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-primary)' }}>¥{item.sku?.price || 0}</Text>
-                    <View className="flex-row" style={{ gap: 8 }}>
+                <View className="cart-item-info">
+                  <Text className="cart-item-name">{item.product?.name || '商品'}</Text>
+                  <Text className="cart-item-sku">{item.sku?.color || ''}/{item.sku?.size || ''}</Text>
+                  <View className="flex-between cart-item-row">
+                    <Text className="cart-item-price">¥{item.sku?.price || 0}</Text>
+                    <View className="flex-row cart-item-qty-group">
                       <Button className="btn btn-sm btn-secondary" onClick={() => handleUpdateQuantity(item, item.quantity - 1)}>-</Button>
-                      <Text style={{ fontSize: 14, fontWeight: 600, minWidth: 20, textAlign: 'center' }}>{item.quantity}</Text>
+                      <Text className="cart-item-qty">{item.quantity}</Text>
                       <Button className="btn btn-sm btn-secondary" onClick={() => handleUpdateQuantity(item, item.quantity + 1)}>+</Button>
                     </View>
                   </View>
@@ -152,22 +136,13 @@ export default function CartPage() {
           </View>
 
           {/* Bottom checkout bar */}
-          <View style={{
-            position: 'fixed', bottom: 56, left: 0, right: 0,
-            background: 'var(--color-surface)',
-            padding: '12px 16px',
-            paddingBottom: 'calc(12px + env(safe-area-inset-bottom))',
-            display: 'flex', alignItems: 'center', gap: 12,
-            borderTop: '1px solid var(--color-border-subtle)',
-            zIndex: 50,
-          }}>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 13, color: 'var(--color-text-muted)' }}>合计 </Text>
-              <Text style={{ fontSize: 22, fontWeight: 700, color: 'var(--color-primary)' }}>¥{total.toFixed(2)}</Text>
+          <View className="cart-footer">
+            <View className="flex-1">
+              <Text className="cart-footer-total-label">合计 </Text>
+              <Text className="cart-footer-total">¥{total.toFixed(2)}</Text>
             </View>
             <Button
-              className="btn btn-primary"
-              style={{ minWidth: 120 }}
+              className="btn btn-primary cart-checkout-btn"
               disabled={selectedCount === 0}
               onClick={() => {
                 // 带上勾选商品 id，确认订单页据此过滤（与购物车数据源解耦）

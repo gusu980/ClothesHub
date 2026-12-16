@@ -4,7 +4,6 @@ import Taro from '@tarojs/taro'
 import { productService } from '../../services/product.service'
 import type { IProduct, ICategory } from '../../types/shared'
 import emptyBoxIcon from '../../assets/icons/empty-box.svg'
-import { getNavBarPaddingTop, getNavBarRightPadding } from '../../utils/safeArea'
 import PageHeader from '../../components/PageHeader';
 
 export default function ProductListPage() {
@@ -65,20 +64,20 @@ export default function ProductListPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader
         title="商品管理"
         subtitle={`共 ${total} 个商品`}
         showBack={false}
         extra={
-          <Text className="ph-action" onClick={() => navigateTo('/pages/product/edit')}>+ 新建</Text>
+          <Text className="ph-action" onClick={() => navigateTo('/pages/product/edit')}>+ 新增</Text>
         }
-      />
-
-      {/* 搜索栏 */}
-      <View className="search-bar" style={{ '--sbh': getNavBarPaddingTop(44), '--sbr': getNavBarRightPadding() }}>
-        <Input className="input" placeholder="搜索商品名称/SKU" value={keyword} onInput={e => setKeyword(e.detail.value)} />
-      </View>
+      >
+        {/* 搜索栏（渲染在 ph-extra-row，由头部统一适配状态栏/胶囊） */}
+        <View className="search-bar search-bar-header">
+          <Input className="input" placeholder="搜索商品名称/SKU" value={keyword} onInput={e => setKeyword(e.detail.value)} />
+        </View>
+      </PageHeader>
 
       {/* 错误提示 */}
       {error && <View className="error-card mb-4"><Text>{error}</Text></View>}

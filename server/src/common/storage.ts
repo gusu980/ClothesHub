@@ -95,14 +95,19 @@ class CloudBaseStorage implements IStorage {
   constructor(envId: string, cloudPrefix: string) {
     this.envId = envId;
     this.cloudPrefix = cloudPrefix.replace(/^\/+/, '').replace(/\/+$/, '');
-    // 延迟加载 SDK：本地开发没装也不报错
+    // 延迟加载 SDK：本地开发没装也不报错。
+    // 注意：@cloudbase/node-sdk 因传递依赖含多个高危漏洞（request/axios/jsonwebtoken 等）
+    // 已从 package.json 移除。云端部署时如需云存储，请单独安装：
+    //   npm i @cloudbase/node-sdk
+    // 并评估其传递依赖的安全风险（或改用 COS SDK 等替代方案）。
     let cloudbase: any;
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       cloudbase = require('@cloudbase/node-sdk');
     } catch {
       throw new Error(
-        '未安装 @cloudbase/node-sdk，无法使用云存储。请执行：npm i @cloudbase/node-sdk',
+        'STORAGE_DRIVER=cloudbase 需要 @cloudbase/node-sdk，但未安装。' +
+          '请执行：npm i @cloudbase/node-sdk（注意评估其传递依赖的安全风险）',
       );
     }
     this.app = cloudbase.init({ env: envId });

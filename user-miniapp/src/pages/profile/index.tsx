@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { View, Text, Button, Image } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import { useUserStore } from '../../store/userStore';
 import avatarIcon from '../../assets/icons/avatar.svg';
+import chevronIcon from '../../assets/icons/chevron-right.svg';
 import PageHeader from '../../components/PageHeader';
 
 const menus = [
@@ -17,7 +19,13 @@ const menus = [
 const TAB_PATHS = ['/pages/home/index', '/pages/product/list', '/pages/cart/index', '/pages/profile/index'];
 
 export default function ProfilePage() {
-  const { user, logout } = useUserStore();
+  const { user, logout, init } = useUserStore();
+
+  // 挂载时从 storage 重新同步登录态（store 初始值只在模块加载时读一次，
+  // 401 登出等外部清缓存场景下 store 可能与实际不一致）
+  useEffect(() => {
+    init();
+  }, [init]);
 
   const handleNavigate = (path: string) => {
     if (!path) return;
@@ -54,7 +62,7 @@ export default function ProfilePage() {
               <View className="profile-menu-icon" style={{ background: m.color }} />
               <Text style={{ fontSize: 16, color: 'var(--color-text)' }}>{m.label}</Text>
             </View>
-            <Text style={{ color: 'var(--color-text-muted)', fontSize: 18 }}>›</Text>
+            <Image src={chevronIcon} className="chevron" mode="aspectFit" />
           </View>
         ))}
       </View>

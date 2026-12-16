@@ -5,11 +5,10 @@ import { productService } from '../../services/product.service';
 import { categoryService, flattenCategoryTree } from '../../services/category.service';
 import type { IProduct, ICategory } from '../../types/shared';
 import { animalForCategory } from '../../utils/categoryAssets';
+import ProductImage from '../../components/ProductImage';
 import searchIcon from '../../assets/icons/search.svg';
-import clockIcon from '../../assets/icons/clock.svg';
 import boxIcon from '../../assets/icons/box.svg';
-import sparkleIcon from '../../assets/icons/sparkle.svg';
-import { getNavBarPaddingTop, getNavBarRightPadding } from '../../utils/safeArea'
+import { getNavBarPaddingTop, getNavBarRightPadding } from '../../utils/safeArea';
 
 export default function CategoryPage() {
   const [activeCat, setActiveCat] = useState(0);
@@ -52,17 +51,19 @@ export default function CategoryPage() {
   }, [activeCat]);
 
   return (
-    <View>
-      <View className="search-bar" style={{ '--sbh': getNavBarPaddingTop(44), '--sbr': getNavBarRightPadding(),  padding: '12px' }}>
+    <View className="page">
+      {/* 顶部全局搜索栏（与首页同款 search-bar-inner 样式） */}
+      <View className="search-bar" style={{ '--sbh': getNavBarPaddingTop(44), '--sbr': getNavBarRightPadding() }}>
         <View
+          className="search-bar-inner"
           onClick={() => Taro.navigateTo({ url: '/pages/search/index' })}
-          style={{ padding: '10px 12px', background: '#f0f0f0', borderRadius: 20, fontSize: 14, color: '#999' }}
         >
-          <Image src={searchIcon} className="icon-inline" mode="aspectFit" /><Text>搜索商品</Text>
+          <Image src={searchIcon} className="search-bar-icon" mode="aspectFit" style={{ width: 18, height: 18 }} />
+          <Text className="search-bar-placeholder">搜索商品</Text>
         </View>
       </View>
       <View style={{ display: 'flex', height: 'calc(100vh - 170px)' }}>
-        <View style={{ width: 80, background: '#f8f8f8', overflowY: 'auto' }}>
+        <View style={{ width: 80, background: 'var(--color-bg)', overflowY: 'auto' }}>
           {allCategories.map(c => (
             <View
               key={c.id}
@@ -70,12 +71,12 @@ export default function CategoryPage() {
               style={{
                 padding: '14px 8px', textAlign: 'center', fontSize: 13,
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-                color: activeCat === c.id ? '#ff4d8f' : '#666',
-                background: activeCat === c.id ? '#fff' : 'transparent',
-                borderLeft: activeCat === c.id ? '3px solid #ff4d8f' : '3px solid transparent',
+                color: activeCat === c.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                background: activeCat === c.id ? 'var(--color-surface)' : 'transparent',
+                borderLeft: activeCat === c.id ? '3px solid var(--color-primary)' : '3px solid transparent',
               }}
             >
-              <View style={{ width: 26, height: 26, borderRadius: '50%', overflow: 'hidden', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 26, height: 26, borderRadius: '50%', overflow: 'hidden', background: 'var(--color-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Image src={animalForCategory(c.id, c.name)} style={{ width: 26, height: 26 }} mode="aspectFit" />
               </View>
               <Text>{c.name}</Text>
@@ -84,20 +85,28 @@ export default function CategoryPage() {
         </View>
         <View style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
           {loading ? (
-            <View className="empty" style={{ padding: 40 }}>
-              <View style={{ fontSize: 24 }}><Image src={clockIcon} style={{ width: 24, height: 24 }} mode="aspectFit" /></View>
-              <View style={{ marginTop: 8, color: '#999' }}><Text>加载中...</Text></View>
+            <View className="loading-state" style={{ padding: 'var(--space-8) var(--space-4)' }}>
+              <View className="loading-spinner" />
+              <Text className="loading-text">加载中...</Text>
             </View>
           ) : products.length === 0 ? (
-            <View className="empty"><View className="icon"><Image src={boxIcon} className="icon-img" mode="aspectFit" /></View><Text>暂无商品</Text></View>
+            <View className="empty-state">
+              <View className="empty-state-icon"><Image src={boxIcon} className="empty-state-img" mode="aspectFit" /></View>
+              <Text className="empty-state-title">暂无商品</Text>
+              <Text className="empty-state-desc">换个分类看看吧</Text>
+            </View>
           ) : (
             <View className="product-grid" style={{ gridTemplateColumns: 'repeat(2,1fr)', padding: 0 }}>
               {products.map(p => (
                 <View key={p.id} className="product-card" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + p.id })}>
-                  <View className="img-placeholder" style={{ height: 150 }}>{p.tryonEnabled ? <Image src={sparkleIcon} className="icon-img" mode="aspectFit" /> : <Image src={boxIcon} className="icon-img" mode="aspectFit" />}</View>
-                  <View className="info">
-                    <View className="name"><Text>{p.name}</Text></View>
-                    <View className="price-row"><Text className="price">¥{p.price}</Text></View>
+                  <View className="product-card-img">
+                    <ProductImage src={p.mainImage} categoryId={p.categoryId} categoryName={p.category?.name} />
+                  </View>
+                  <View className="product-card-info">
+                    <Text className="product-card-name">{p.name}</Text>
+                    <View className="product-card-price-row">
+                      <Text className="product-card-price">¥{p.price}</Text>
+                    </View>
                   </View>
                 </View>
               ))}

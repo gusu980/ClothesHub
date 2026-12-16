@@ -5,6 +5,10 @@
 
 .ph-wrap {
   background: #ffffff;
+  /* 负 margin 抵消 .mp-page 的左右 padding，让 sticky 头部全宽；
+     左右内边距用 PageHeader 自身的 padding 补回 */
+  margin: 0 calc(-1 * var(--space-5));
+  padding: 0 var(--space-5);
   position: sticky;
   top: 0;
   z-index: 100;

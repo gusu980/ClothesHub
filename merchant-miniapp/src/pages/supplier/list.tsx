@@ -96,7 +96,7 @@ export default function SupplierPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader
         title="供应商管理"
         subtitle={`共 ${suppliers.length} 家供应商`}
@@ -112,43 +112,43 @@ export default function SupplierPage() {
       ) : (
         <>
           {suppliers.map(s => (
-            <View key={s.id} className="card" style={{ marginBottom: 12 }}>
+            <View key={s.id} className="card">
               <View className="flex-between">
-                <Text style={{ fontSize: 16, fontWeight: '600', color: '#1a1a2e' }}>{s.name}</Text>
-                <Text className={`tag ${s.status === 1 ? 'tag-green' : 'tag-gray'}`}>{s.status === 1 ? '合作中' : '已停用'}</Text>
+                <Text className="list-item-title">{s.name}</Text>
+                <Text className={`tag ${s.status === 1 ? 'tag-success' : 'tag-neutral'}`}>{s.status === 1 ? '合作中' : '已停用'}</Text>
               </View>
-              <Text style={{ fontSize: 13, color: '#666', marginTop: 8 }}>联系人：{s.contactName} · {s.contactPhone}</Text>
-              {s.address && <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>地址：{s.address}</Text>}
-              <Button className="btn btn-small btn-default" style={{ marginTop: 12 }} onClick={() => openEdit(s)}>编辑</Button>
+              <Text className="list-item-desc">联系人：{s.contactName} · {s.contactPhone}</Text>
+              {s.address && <Text className="list-item-meta">地址：{s.address}</Text>}
+              <Button className="btn btn-sm btn-secondary" style={{ marginTop: 12 }} onClick={() => openEdit(s)}>编辑</Button>
             </View>
           ))}
-          {suppliers.length === 0 && <View className="empty"><Image className="icon" src={supplierIcon} mode="aspectFit" /><Text>暂无供应商</Text></View>}
+          {suppliers.length === 0 && <View className="empty"><View className="icon"><Image className="icon-img" src={supplierIcon} mode="aspectFit" /></View><Text>暂无供应商</Text></View>}
         </>
       )}
 
       {showModal && (
         <View className="modal-overlay" onClick={() => setShowModal(false)}>
           <View className="modal-sheet" onClick={e => e.stopPropagation()}>
-            <Text style={{ fontSize: 18, marginBottom: 24, textAlign: 'center', fontWeight: '600', color: '#1a1a2e' }}>{editingSupplier ? '编辑供应商' : '新增供应商'}</Text>
+            <Text className="modal-title">{editingSupplier ? '编辑供应商' : '新增供应商'}</Text>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">名称 *</Text>
               <Input className="input" value={formName} onInput={e => setFormName(e.detail.value)} placeholder="供应商名称" />
             </View>
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">联系人 *</Text>
               <Input className="input" value={formContactName} onInput={e => setFormContactName(e.detail.value)} placeholder="联系人姓名" />
             </View>
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">联系电话 *</Text>
               <Input className="input" value={formContactPhone} onInput={e => setFormContactPhone(e.detail.value)} placeholder="联系电话" />
             </View>
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">地址</Text>
               <Input className="input" value={formAddress} onInput={e => setFormAddress(e.detail.value)} placeholder="地址（选填）" />
             </View>
             {editingSupplier && (
-              <View className="form-item">
+              <View className="form-group">
                 <Text className="form-label">状态</Text>
                 <Picker
                   mode="selector"
@@ -160,7 +160,7 @@ export default function SupplierPage() {
                     setFormStatus(idx === 0 ? 1 : 0)
                   }}
                 >
-                  <View className="input picker-input">
+                  <View className="input input-picker">
                     <Text>{statusIndex === 0 ? '合作中' : '已停用'}</Text>
                   </View>
                 </Picker>
@@ -169,7 +169,7 @@ export default function SupplierPage() {
 
             {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 
-            <Button className="btn btn-primary" style={{ width: '100%', marginTop: 8, height: 48 }} onClick={handleSave} disabled={saving}>
+            <Button className="btn btn-primary btn-block" style={{ height: 48 }} onClick={handleSave} disabled={saving}>
               {saving ? '保存中...' : '确认保存'}
             </Button>
           </View>

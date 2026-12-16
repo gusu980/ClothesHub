@@ -1,4 +1,4 @@
-/* ===== 搜索页样式 ===== */
+/* ===== 搜索页样式（只放页面特化类；区块标题等复用全局类） ===== */
 
 /* 搜索输入框（去除默认边框） */
 .search-input {
@@ -7,60 +7,39 @@
   width: 100%;
 }
 
-/* 区块标题行 */
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 'var(--space-3)';
-}
-
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: '8PX';
-  font-size: '15PX';
-  font-weight: 600;
-  color: #1A1A1A;
-}
-
-.section-action {
-  font-size: '13PX';
-  color: #999;
-}
-
 /* 标签列表 */
 .tag-list {
   display: flex;
   flex-wrap: wrap;
-  gap: '12PX';
+  gap: var(--space-2);
 }
 
-/* 历史标签 */
+/* 历史标签：派生自全局 .tag.tag-outline（糖果风：墨边 + 圆角药丸） */
 .history-tag {
   position: relative;
   display: inline-flex;
   align-items: center;
-  padding: '8PX 14PX';
-  padding-right: '30PX';
-  background: #FFFFFF;
-  border-radius: '16PX';
-  border: 1PX solid #EDEDED;
+  padding: 6px 14px;
+  padding-right: 30px;
+  background: var(--color-surface);
+  border: var(--border-neo-sm);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-neo-sm);
 }
 
 .tag-text {
-  font-size: '13PX';
-  color: #444;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
   line-height: 1.4;
 }
 
 .tag-close {
   position: absolute;
-  right: '6PX';
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
-  width: '18PX';
-  height: '18PX';
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,10 +50,10 @@
 .hot-tag {
   display: inline-flex;
   align-items: center;
-  padding: 8PX 16PX;
+  padding: 8px 16px;
   background: var(--brand-3);
   border: var(--border-neo-sm);
-  border-radius: 16PX;
+  border-radius: var(--radius-full);
   box-shadow: var(--shadow-neo-sm);
 }
 

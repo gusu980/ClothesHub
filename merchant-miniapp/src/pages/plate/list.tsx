@@ -8,9 +8,9 @@ import tagIcon from '../../assets/icons/tag.svg'
 import PageHeader from '../../components/PageHeader';
 
 const plateStatusMap: Record<number, { label: string; color: string }> = {
-  0: { label: '可用', color: 'tag-green' },
-  1: { label: '已售', color: 'tag-gray' },
-  2: { label: '已退', color: 'tag-orange' },
+  0: { label: '可用', color: 'tag-success' },
+  1: { label: '已售', color: 'tag-neutral' },
+  2: { label: '已退', color: 'tag-warning' },
 }
 
 export default function PlateListPage() {
@@ -92,7 +92,7 @@ export default function PlateListPage() {
     const res = await Taro.showModal({
       title: '确认作废',
       content: '确认作废该号码牌？此操作不可撤销',
-      confirmColor: '#ff4d4f',
+      confirmColor: '#FF4D6D',
     })
     if (!res.confirm) return
     try {
@@ -107,12 +107,12 @@ export default function PlateListPage() {
   const filteredPlates = plates
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader title="号码牌管理" subtitle={`共 ${filteredPlates.length} 个号码牌`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       <View className="flex-row" style={{ marginBottom: 20, flexWrap: 'wrap' }}>
         {[{ v: '', l: '全部' }, { v: 0, l: '可用' }, { v: 1, l: '已售' }, { v: 2, l: '已退' }].map(s => (
-          <Text key={String(s.v)} className={`tag ${statusFilter === s.v ? 'tag-blue' : 'tag-gray'}`} onClick={() => setStatusFilter(s.v as any)}>{s.l}</Text>
+          <Text key={String(s.v)} className={`tag ${statusFilter === s.v ? 'tag-info' : 'tag-neutral'}`} onClick={() => setStatusFilter(s.v as any)}>{s.l}</Text>
         ))}
       </View>
 
@@ -125,38 +125,38 @@ export default function PlateListPage() {
       ) : (
         <>
           {filteredPlates.map(p => {
-            const statusInfo = plateStatusMap[p.status] || { label: '未知', color: 'tag-gray' }
+            const statusInfo = plateStatusMap[p.status] || { label: '未知', color: 'tag-neutral' }
             return (
-              <View key={p.id} className="card" style={{ marginBottom: 12 }}>
+              <View key={p.id} className="card">
                 <View className="flex-between">
                   <View>
-                    <Text style={{ fontSize: 15, fontWeight: '600', color: '#1a1a2e' }}>{p.plateCode}</Text>
-                    <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+                    <Text className="list-item-title">{p.plateCode}</Text>
+                    {p.product && <Text className="list-item-desc">{p.product.name}</Text>}
+                    {p.sku && <Text className="list-item-desc">{p.sku.color}/{p.sku.size}</Text>}
+                    <Text className="list-item-meta">
                       商品ID: {p.productId} · SKU ID: {p.skuId}
                     </Text>
-                    {p.product && <Text style={{ fontSize: 13, color: '#666', marginTop: 4 }}>{p.product.name}</Text>}
-                    {p.sku && <Text style={{ fontSize: 12, color: '#999' }}>{p.sku.color}/{p.sku.size}</Text>}
                   </View>
                   <View style={{ textAlign: 'right' }}>
                     <Text className={`tag ${statusInfo.color}`}>{statusInfo.label}</Text>
                     {p.status === 0 && (
-                      <Button className="btn btn-small btn-danger" style={{ marginTop: 8 }} onClick={() => handleInvalidate(p.id)}>作废</Button>
+                      <Button className="btn btn-sm btn-danger" style={{ marginTop: 8 }} onClick={() => handleInvalidate(p.id)}>作废</Button>
                     )}
                   </View>
                 </View>
               </View>
             )
           })}
-          {filteredPlates.length === 0 && <View className="empty"><Image className="icon" src={tagIcon} mode="aspectFit" /><Text>暂无号码牌</Text></View>}
+          {filteredPlates.length === 0 && <View className="empty"><View className="icon"><Image className="icon-img" src={tagIcon} mode="aspectFit" /></View><Text>暂无号码牌</Text></View>}
         </>
       )}
 
       {showModal && (
         <View className="modal-overlay" onClick={() => setShowModal(false)}>
           <View className="modal-sheet" onClick={e => e.stopPropagation()}>
-            <Text style={{ fontSize: 18, marginBottom: 24, textAlign: 'center', fontWeight: '600', color: '#1a1a2e' }}>批量生成号码牌</Text>
+            <Text className="modal-title">批量生成号码牌</Text>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">选择商品</Text>
               <Picker
                 mode="selector"
@@ -170,13 +170,13 @@ export default function PlateListPage() {
                   setSkuIndex(0)
                 }}
               >
-                <View className="input picker-input">
+                <View className="input input-picker">
                   <Text>{productIndex > 0 ? products[productIndex]?.name : '请选择商品'}</Text>
                 </View>
               </Picker>
             </View>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">选择SKU</Text>
               <Picker
                 mode="selector"
@@ -188,20 +188,20 @@ export default function PlateListPage() {
                   setGenSkuId(selectedProduct?.skus?.[idx]?.id || 0)
                 }}
               >
-                <View className="input picker-input">
+                <View className="input input-picker">
                   <Text>{skuIndex > 0 && selectedProduct?.skus?.[skuIndex] ? `${selectedProduct.skus[skuIndex].color}/${selectedProduct.skus[skuIndex].size}` : '请选择SKU'}</Text>
                 </View>
               </Picker>
             </View>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">生成数量</Text>
               <Input className="input" type="number" value={genQuantity} onInput={e => setGenQuantity(Number(e.detail.value))} placeholder="生成数量" />
             </View>
 
             {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 
-            <Button className="btn btn-primary" style={{ width: '100%', marginTop: 8, height: 48 }} onClick={handleGenerate} disabled={generating}>
+            <Button className="btn btn-primary btn-block" style={{ height: 48 }} onClick={handleGenerate} disabled={generating}>
               {generating ? '生成中...' : '确认生成'}
             </Button>
           </View>

@@ -67,7 +67,7 @@ export default function OrderListPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       {/* 页面标题 */}
       <PageHeader title="订单管理" subtitle={`共 ${total} 个订单`} showBack={false} />
 
@@ -109,8 +109,8 @@ export default function OrderListPage() {
               ))}
 
               {/* 金额和时间 */}
-              <View className="flex-between mt-3 pt-3" style={{ borderTop: '1px solid var(--border)' }}>
-                <Text style={{ fontSize: 18, fontWeight: '700', color: 'var(--danger)' }}>¥{o.finalAmount}</Text>
+              <View className="flex-between mt-3" style={{ paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+                <Text style={{ fontSize: 18, fontWeight: 700, color: 'var(--danger)' }}>¥{o.finalAmount}</Text>
                 <Text className="list-item-meta">{o.createdAt ? new Date(o.createdAt).toLocaleDateString() : ''}</Text>
               </View>
 

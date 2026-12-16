@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
 import { reviewService } from '../../services/review.service';
 import type { IReview } from '../../types/shared';
-import clockIcon from '../../assets/icons/clock.svg';
 import editIcon from '../../assets/icons/edit.svg';
 import noteIcon from '../../assets/icons/note.svg';
 import starIcon from '../../assets/icons/star.svg';
@@ -77,18 +76,26 @@ export default function ReviewPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
+    return (
+      <View className="page">
+        <PageHeader title="商品评价" fallbackUrl="/pages/home/index" fallbackIsTab />
+        <View className="loading-state">
+          <View className="loading-spinner" />
+          <Text className="loading-text">加载中...</Text>
+        </View>
+      </View>
+    );
   }
 
   return (
-    <View>
+    <View className="page">
       <PageHeader title="商品评价" fallbackUrl="/pages/home/index" fallbackIsTab />
       {orderId ? (
-        <View style={{ padding: '0 12px' }}>
+        <View style={{ margin: '0 var(--space-4) var(--space-3)' }}>
           <Button className="btn btn-primary" onClick={() => setShowForm(true)}><Image src={editIcon} className="icon-inline" mode="aspectFit" /> 写评价</Button>
         </View>
       ) : (
-        <View style={{ padding: '0 12px', fontSize: 12, color: '#999' }}>
+        <View style={{ margin: '0 var(--space-4) var(--space-3)', fontSize: 12, color: 'var(--color-text-muted)' }}>
           <Text>评价需从「我的订单 → 订单详情 → 去评价」进入</Text>
         </View>
       )}
@@ -102,19 +109,20 @@ export default function ReviewPage() {
               ))}
             </View>
           </View>
-          <Textarea className="input" placeholder="分享你的使用体验..." value={content} onInput={(e: any) => setContent(e.detail.value)} style={{ height: 80 }} />
+          <Textarea className="form-input" placeholder="分享你的使用体验..." value={content} onInput={(e: any) => setContent(e.detail.value)} style={{ height: 80 }} />
           <View className="flex-row" style={{ marginTop: 8, justifyContent: 'flex-end' }}>
-            <Button className="btn btn-outline btn-small" onClick={() => setShowForm(false)}>取消</Button>
-            <Button className="btn btn-primary btn-small" onClick={handleSubmit} disabled={submitting}>
+            <Button className="btn btn-outline btn-sm" onClick={() => setShowForm(false)}>取消</Button>
+            <Button className="btn btn-primary btn-sm" onClick={handleSubmit} disabled={submitting}>
               {submitting ? '发布中...' : '发布'}
             </Button>
           </View>
         </View>
       )}
       {reviews.length === 0 ? (
-        <View className="empty" style={{ padding: 20 }}>
-          <View style={{ fontSize: 32 }}><Image src={noteIcon} style={{ width: 32, height: 32 }} mode="aspectFit" /></View>
-          <View style={{ marginTop: 8, color: '#999' }}><Text>暂无评价</Text></View>
+        <View className="empty-state">
+          <View className="empty-state-icon"><Image src={noteIcon} className="empty-state-img" mode="aspectFit" /></View>
+          <Text className="empty-state-title">暂无评价</Text>
+          <Text className="empty-state-desc">收到货后分享你的使用体验吧</Text>
         </View>
       ) : (
         reviews.map(r => (
@@ -127,19 +135,15 @@ export default function ReviewPage() {
                 ))}
               </View>
             </View>
-            <Text style={{ fontSize: 13, color: '#333' }}>{r.content}</Text>
-            <View style={{ fontSize: 11, color: '#999', marginTop: 4 }}><Text>{r.createdAt}</Text></View>
+            <Text style={{ fontSize: 13, color: 'var(--color-text)' }}>{r.content}</Text>
+            <View style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 4 }}><Text>{r.createdAt}</Text></View>
           </View>
         ))
       )}
 
       {/* Toast */}
       {toast && (
-        <View style={{
-          position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
-          borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
-        }}>
+        <View className="toast-inline">
           <Text>{toast}</Text>
         </View>
       )}

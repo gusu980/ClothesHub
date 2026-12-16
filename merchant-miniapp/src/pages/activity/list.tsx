@@ -40,7 +40,7 @@ export default function ActivityPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader title="活动管理" subtitle={`共 ${activities.length} 个活动`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
@@ -50,22 +50,22 @@ export default function ActivityPage() {
       ) : (
         <>
           {activities.map(a => (
-            <View key={a.id} className="card" style={{ marginBottom: 12 }}>
+            <View key={a.id} className="card">
               <View className="flex-between">
-                <Text style={{ fontSize: 16, fontWeight: '600', color: '#1a1a2e' }}>{a.name}</Text>
-                <Text className={`tag ${a.status === 1 ? 'tag-green' : 'tag-gray'}`}>{a.status === 1 ? '进行中' : '已结束'}</Text>
+                <Text className="list-item-title">{a.name}</Text>
+                <Text className={`tag ${a.status === 1 ? 'tag-success' : 'tag-neutral'}`}>{a.status === 1 ? '进行中' : '已结束'}</Text>
               </View>
-              <Text style={{ fontSize: 13, color: '#666', marginTop: 8 }}>
+              <Text className="list-item-desc">
                 {a.type === 'discount' ? '折扣活动' : a.type === 'full_reduce' ? '满减活动' : `活动类型：${a.type}`}
               </Text>
-              <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>时间：{a.startTime} ~ {a.endTime}</Text>
+              <Text className="list-item-meta">时间：{a.startTime} ~ {a.endTime}</Text>
               <View className="flex-row" style={{ marginTop: 12 }}>
-                <Text className={`tag ${a.pushStatus === 1 ? 'tag-green' : 'tag-gray'}`}>{a.pushStatus === 1 ? '已推送' : '未推送'}</Text>
-                {a.pushStatus === 0 && <Button className="btn btn-primary btn-small" onClick={() => handlePush(a.id)}>推送消息</Button>}
+                <Text className={`tag ${a.pushStatus === 1 ? 'tag-success' : 'tag-neutral'}`}>{a.pushStatus === 1 ? '已推送' : '未推送'}</Text>
+                {a.pushStatus === 0 && <Button className="btn btn-primary btn-sm" onClick={() => handlePush(a.id)}>推送消息</Button>}
               </View>
             </View>
           ))}
-          {activities.length === 0 && <View className="empty"><Image className="icon" src={activityIcon} mode="aspectFit" /><Text>暂无活动</Text></View>}
+          {activities.length === 0 && <View className="empty"><View className="icon"><Image className="icon-img" src={activityIcon} mode="aspectFit" /></View><Text>暂无活动</Text></View>}
         </>
       )}
     </View>

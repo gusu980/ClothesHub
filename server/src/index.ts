@@ -2,8 +2,10 @@ import Koa from 'koa';
 import cors from '@koa/cors';
 import bodyParser from 'koa-bodyparser';
 import serve from 'koa-static';
+import helmetMiddleware from 'helmet';
 import path from 'path';
 import { errorMiddleware } from './middleware/error';
+import { loginRateLimit } from './middleware/rateLimit';
 import { env } from './config';
 
 // ---- Admin 路由 ----
@@ -45,6 +47,23 @@ import { userUploadRouter } from './modules/user/upload.route';
 const app = new Koa();
 
 // ---- 全局中间件 ----
+// 安全响应头（CSP/X-Content-Type-Options/X-Frame-Options 等）。
+// 纯 API 服务无 HTML 输出，CSP 用 default-src 'none' 最严格。
+// helmet 是 Connect 风格中间件（req,res,next），用适配层桥接进 Koa。
+const securityHeaders = helmetMiddleware({
+  contentSecurityPolicy: {
+    directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+  },
+  crossOriginEmbedderPolicy: false,
+  crossOriginResourcePolicy: { policy: 'cross-origin' }, // uploads 图片需被小程序/管理端跨域加载
+});
+app.use(async (ctx, next) => {
+  await new Promise<void>((resolve, reject) => {
+    securityHeaders(ctx.req, ctx.res, (err?: unknown) => (err ? reject(err) : resolve()));
+  });
+  await next();
+});
+
 // CORS：生产环境仅放行 ADMIN_ORIGIN / MERCHANT_ORIGIN 白名单（逗号分隔可配多个），
 // 开发环境保持 origin: true 便于本地联调
 const CORS_WHITELIST = [
@@ -66,8 +85,11 @@ app.use(cors({
   },
   credentials: true,
 }));
-app.use(bodyParser());
+app.use(bodyParser({ jsonLimit: '1mb', enableTypes: ['json', 'form'] }));
 app.use(errorMiddleware);
+
+// 登录暴力破解防护：按 IP+路径 限流（仅命中 /auth/login 与 /auth/send-code）
+app.use(loginRateLimit);
 
 // 静态文件服务：uploads 目录
 // Koa 2 的 app.use() 只接受一个中间件，没有路径前缀重载，

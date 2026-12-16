@@ -2,7 +2,6 @@ import { View, Text, Input, Button, Textarea, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import { addressService } from '../../services/address.service';
 import type { IAddress, ICreateAddressDTO } from '../../types/shared';
-import clockIcon from '../../assets/icons/clock.svg';
 import locationIcon from '../../assets/icons/location.svg';
 import PageHeader from '../../components/PageHeader';
 
@@ -112,11 +111,19 @@ export default function AddressPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
+    return (
+      <View className="page">
+        <PageHeader title="收货地址" fallbackUrl="/pages/profile/index" fallbackIsTab />
+        <View className="loading-state">
+          <View className="loading-spinner" />
+          <Text className="loading-text">加载中...</Text>
+        </View>
+      </View>
+    );
   }
 
   return (
-    <View>
+    <View className="page">
       <PageHeader
         title="收货地址"
         fallbackUrl="/pages/profile/index"
@@ -124,26 +131,27 @@ export default function AddressPage() {
       />
 
       {addresses.length === 0 ? (
-        <View className="empty">
-          <View className="icon"><Image src={locationIcon} className="icon-img" mode="aspectFit" /></View>
-          <Text>暂无收货地址</Text>
+        <View className="empty-state">
+          <View className="empty-state-icon"><Image src={locationIcon} className="empty-state-img" mode="aspectFit" /></View>
+          <Text className="empty-state-title">暂无收货地址</Text>
+          <Text className="empty-state-desc">添加一个地址，下单更快一步</Text>
         </View>
       ) : (
         addresses.map(a => (
           <View key={a.id} className="card" style={{ position: 'relative' }}>
             <View className="flex-between">
               <Text style={{ fontSize: 14, fontWeight: 500 }}>{a.name} {a.phone}</Text>
-              {a.isDefault === 1 && <Text className="tag tag-pink">默认</Text>}
+              {a.isDefault === 1 && <Text className="tag tag-primary">默认</Text>}
             </View>
-            <View style={{ fontSize: 12, color: '#999', marginTop: 4 }}>
+            <View style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 4 }}>
               <Text>{a.province}{a.city}{a.district} {a.detail}</Text>
             </View>
-            <View style={{ display: 'flex', gap: 12, marginTop: 8, borderTop: '1px solid #f5f5f5', paddingTop: 8 }}>
+            <View style={{ display: 'flex', gap: 12, marginTop: 8, borderTop: '1px solid var(--color-border-subtle)', paddingTop: 8 }}>
               {a.isDefault !== 1 && (
-                <Text style={{ fontSize: 12, color: '#ff4d8f' }} onClick={() => handleSetDefault(a.id)}>设为默认</Text>
+                <Text style={{ fontSize: 12, color: 'var(--color-primary)' }} onClick={() => handleSetDefault(a.id)}>设为默认</Text>
               )}
-              <Text style={{ fontSize: 12, color: 'var(--brand, #FF5470)' }} onClick={() => openEditModal(a)}>编辑</Text>
-              <Text style={{ fontSize: 12, color: '#ff4d4f' }} onClick={() => setConfirmDelete(a.id)}>删除</Text>
+              <Text style={{ fontSize: 12, color: 'var(--color-primary)' }} onClick={() => openEditModal(a)}>编辑</Text>
+              <Text style={{ fontSize: 12, color: 'var(--color-danger)' }} onClick={() => setConfirmDelete(a.id)}>删除</Text>
             </View>
 
             {confirmDelete === a.id && (
@@ -152,10 +160,10 @@ export default function AddressPage() {
                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                 borderRadius: 8, gap: 12,
               }}>
-                <View style={{ fontSize: 14, color: '#333' }}><Text>确定删除该地址？</Text></View>
+                <View style={{ fontSize: 14, color: 'var(--color-text)' }}><Text>确定删除该地址？</Text></View>
                 <View style={{ display: 'flex', gap: 12 }}>
-                  <Button className="btn btn-outline btn-small" onClick={() => setConfirmDelete(null)}>取消</Button>
-                  <Button className="btn btn-primary btn-small" onClick={() => handleDelete(a.id)}>确定</Button>
+                  <Button className="btn btn-outline btn-sm" onClick={() => setConfirmDelete(null)}>取消</Button>
+                  <Button className="btn btn-primary btn-sm" onClick={() => handleDelete(a.id)}>确定</Button>
                 </View>
               </View>
             )}
@@ -163,9 +171,7 @@ export default function AddressPage() {
         ))
       )}
 
-      <View style={{ padding: '12px' }}>
-        <Button className="btn btn-primary" onClick={openAddModal}>+ 新增收货地址</Button>
-      </View>
+      <Button className="btn btn-primary" style={{ width: 'calc(100% - var(--space-8))', margin: '0 var(--space-4)' }} onClick={openAddModal}>+ 新增收货地址</Button>
 
       {showModal && (
         <View className="modal-overlay" onClick={() => setShowModal(false)}>
@@ -173,33 +179,33 @@ export default function AddressPage() {
             <Text style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>{editId ? '编辑地址' : '新增地址'}</Text>
 
             <View style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>收货人</Text>
-              <Input className="input" placeholder="请输入姓名" value={form.name} onInput={(e: any) => setForm({ ...form, name: e.detail.value })} />
+              <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>收货人</Text>
+              <Input className="form-input" placeholder="请输入姓名" value={form.name} onInput={(e: any) => setForm({ ...form, name: e.detail.value })} />
             </View>
 
             <View style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>手机号</Text>
-              <Input className="input" placeholder="请输入手机号" value={form.phone} onInput={(e: any) => setForm({ ...form, phone: e.detail.value })} />
+              <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>手机号</Text>
+              <Input className="form-input" placeholder="请输入手机号" value={form.phone} onInput={(e: any) => setForm({ ...form, phone: e.detail.value })} />
             </View>
 
             <View style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>省</Text>
-                <Input className="input" placeholder="省" value={form.province} onInput={(e: any) => setForm({ ...form, province: e.detail.value })} />
+                <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>省</Text>
+                <Input className="form-input" placeholder="省" value={form.province} onInput={(e: any) => setForm({ ...form, province: e.detail.value })} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>市</Text>
-                <Input className="input" placeholder="市" value={form.city} onInput={(e: any) => setForm({ ...form, city: e.detail.value })} />
+                <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>市</Text>
+                <Input className="form-input" placeholder="市" value={form.city} onInput={(e: any) => setForm({ ...form, city: e.detail.value })} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>区</Text>
-                <Input className="input" placeholder="区" value={form.district} onInput={(e: any) => setForm({ ...form, district: e.detail.value })} />
+                <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>区</Text>
+                <Input className="form-input" placeholder="区" value={form.district} onInput={(e: any) => setForm({ ...form, district: e.detail.value })} />
               </View>
             </View>
 
             <View style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 13, color: '#666', marginBottom: 4, display: 'block' }}>详细地址</Text>
-              <Textarea className="input" placeholder="请输入详细地址" value={form.detail} onInput={(e: any) => setForm({ ...form, detail: e.detail.value })} style={{ resize: 'none' }} />
+              <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', marginBottom: 4, display: 'block' }}>详细地址</Text>
+              <Textarea className="form-input" placeholder="请输入详细地址" value={form.detail} onInput={(e: any) => setForm({ ...form, detail: e.detail.value })} style={{ resize: 'none' }} />
             </View>
 
             <View style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
@@ -208,7 +214,7 @@ export default function AddressPage() {
                 checked={form.isDefault === 1}
                 onClick={() => setForm({ ...form, isDefault: form.isDefault === 1 ? 0 : 1 })}
               />
-              <Text style={{ fontSize: 13, color: '#666' }}>设为默认地址</Text>
+              <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>设为默认地址</Text>
             </View>
 
             <View style={{ display: 'flex', gap: 8 }}>
@@ -223,11 +229,7 @@ export default function AddressPage() {
 
       {/* Toast */}
       {toast && (
-        <View style={{
-          position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
-          borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
-        }}>
+        <View className="toast-inline">
           <Text>{toast}</Text>
         </View>
       )}

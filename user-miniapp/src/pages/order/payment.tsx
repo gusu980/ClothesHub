@@ -1,15 +1,13 @@
 import { View, Text, Button, Image } from '@tarojs/components';
 import { useState, useEffect } from 'react';
 import Taro from '@tarojs/taro';
-import { safeBack } from '../../utils/nav';
 import { orderService } from '../../services/order.service';
 import type { IOrder } from '../../types/shared';
 import { PayMethod } from '../../types/shared';
 import { goPage } from '../../utils/tabNav';
-import clockIcon from '../../assets/icons/clock.svg';
 import orderIcon from '../../assets/icons/order.svg';
 import payWechatIcon from '../../assets/icons/pay-wechat.svg';
-import arrowLeftIcon from '../../assets/icons/arrow-left.svg';
+import PageHeader from '../../components/PageHeader';
 
 // 服务端配置商户号后仅支持微信支付（非 wechat 直接抛错），故不提供支付宝选项
 const PAY_METHODS = [
@@ -114,84 +112,86 @@ export default function PaymentPage() {
     });
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
+    return (
+      <View className="page">
+        <PageHeader title="订单支付" fallbackUrl="/pages/home/index" fallbackIsTab />
+        <View className="loading-state">
+          <View className="loading-spinner" />
+          <Text className="loading-text">加载中...</Text>
+        </View>
+      </View>
+    );
   }
 
   if (!order) {
     return (
-      <View className="empty">
-        <View className="icon"><Image src={orderIcon} className="icon-img" mode="aspectFit" /></View>
-        <Text>订单不存在</Text>
-        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => goPage('/pages/order/list')}>返回订单列表</Button>
+      <View className="page">
+        <PageHeader title="订单支付" fallbackUrl="/pages/home/index" fallbackIsTab />
+        <View className="empty-state">
+          <View className="empty-state-icon"><Image src={orderIcon} className="empty-state-img" mode="aspectFit" /></View>
+          <Text className="empty-state-title">订单不存在</Text>
+          <Button className="btn btn-outline btn-sm" style={{ marginTop: 16 }} onClick={() => goPage('/pages/order/list')}>返回订单列表</Button>
+        </View>
       </View>
     );
   }
 
   return (
-    <View>
-      <View style={{ paddingTop: 'env(safe-area-inset-top)', padding: '12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <Button className="btn btn-outline btn-small" onClick={() => safeBack('/pages/home/index')}><Image src={arrowLeftIcon} style={{ width: 18, height: 18 }} mode="aspectFit" /></Button>
-        <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>订单支付</Text>
-      </View>
+    <View className="page">
+      <PageHeader title="订单支付" fallbackUrl="/pages/home/index" fallbackIsTab />
 
-      <View style={{ padding: '24px 12px', textAlign: 'center', background: 'var(--brand, #FF5470)', color: '#fff', margin: '0 0 12px' }}>
+      <View className="card" style={{ textAlign: 'center', background: 'var(--color-primary)', color: '#fff' }}>
         <View style={{ fontSize: 14, opacity: 0.9 }}><Text>支付金额</Text></View>
-        <View style={{ fontSize: 36, fontWeight: 700, marginTop: 4 }}><Text>¥{order.finalAmount}</Text></View>
+        <View style={{ fontSize: 28, fontWeight: 700, marginTop: 4 }}><Text>¥{order.finalAmount}</Text></View>
         <View style={{ fontSize: 12, opacity: 0.8, marginTop: 4 }}><Text>订单号：{order.orderNo}</Text></View>
       </View>
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>商品信息</Text>
+        <Text className="card-section-title">商品信息</Text>
         {order.items?.map((item, i) => (
-          <View key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}>
+          <View key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>
             <View>
               <View style={{ fontSize: 13 }}><Text>{item.productName}</Text></View>
-              <View style={{ fontSize: 11, color: '#999' }}><Text>{item.skuColor}/{item.skuSize} ×{item.quantity}</Text></View>
+              <View style={{ fontSize: 11, color: 'var(--color-text-muted)' }}><Text>{item.skuColor}/{item.skuSize} ×{item.quantity}</Text></View>
             </View>
-            <Text style={{ fontSize: 13, color: '#ff4d8f' }}>¥{item.unitPrice * item.quantity}</Text>
+            <Text style={{ fontSize: 13, color: 'var(--color-primary)' }}>¥{item.unitPrice * item.quantity}</Text>
           </View>
         ))}
       </View>
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>选择支付方式</Text>
+        <Text className="card-section-title">选择支付方式</Text>
         {PAY_METHODS.map((method) => (
           <View
             key={method.value}
             onClick={() => setPayMethod(method.value)}
             style={{
-              display: 'flex', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #f5f5f5',
+              display: 'flex', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid var(--color-border-subtle)',
               gap: 12,
             }}
           >
             <Image src={method.icon} style={{ width: 24, height: 24 }} mode="aspectFit" />
             <Text style={{ flex: 1, fontSize: 14 }}>{method.label}</Text>
             <View style={{
-              width: 20, height: 20, borderRadius: '50%', border: payMethod === method.value ? '6px solid #ff4d8f' : '2px solid #ddd',
+              width: 20, height: 20, borderRadius: '50%', border: payMethod === method.value ? '6px solid var(--color-primary)' : '2px solid var(--color-border-subtle)',
               transition: 'border 0.2s',
             }} />
           </View>
         ))}
       </View>
 
-      <View style={{ padding: '24px 12px' }}>
-        <Button
-          className="btn btn-primary"
-          onClick={handlePay}
-          disabled={paying}
-          style={{ opacity: paying ? 0.7 : 1 }}
-        >
-          {paying ? '支付中...' : `确认支付 ¥${order.finalAmount}`}
-        </Button>
-      </View>
+      <Button
+        className="btn btn-primary"
+        style={{ width: 'calc(100% - var(--space-8))', margin: '0 var(--space-4)' }}
+        onClick={handlePay}
+        disabled={paying}
+      >
+        {paying ? '支付中...' : `确认支付 ¥${order.finalAmount}`}
+      </Button>
 
       {/* Toast */}
       {toast && (
-        <View style={{
-          position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
-          borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
-        }}>
+        <View className="toast-inline">
           <Text>{toast}</Text>
         </View>
       )}

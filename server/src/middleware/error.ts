@@ -17,16 +17,16 @@ export const errorMiddleware: Koa.Middleware = async (ctx, next) => {
     }
 
     // JWT 相关错误
-    const error = e as { name?: string; message?: string; status?: number };
+    const error = e as { name?: string };
     if (error.name === 'UnauthorizedError') {
       ctx.status = 401;
       ctx.body = err('Token 无效或已过期，请重新登录', 401);
       return;
     }
 
-    // 其他系统错误
+    // 其他系统错误：内部细节只进日志，响应只给通用文案（防信息泄露）
     console.error('[Server Error]', e);
-    ctx.status = error.status || 500;
-    ctx.body = err(error.message || '服务器内部错误', 500);
+    ctx.status = 500;
+    ctx.body = err('服务器内部错误，请稍后重试', 500);
   }
 };

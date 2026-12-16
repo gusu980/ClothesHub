@@ -172,7 +172,7 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <View className="page" style={{ paddingBottom: 80 }}>
+    <View className="page">
       <PageHeader
         title={product.name}
         fallbackUrl="/pages/home/index"
@@ -236,7 +236,7 @@ export default function ProductDetailPage() {
 
       {/* SKU selection */}
       <View className="card" style={{ margin: '0 var(--space-4) var(--space-3)', padding: 'var(--space-4)' }}>
-        <Text style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12, display: 'block' }}>规格选择</Text>
+        <Text className="card-section-title">规格选择</Text>
         <View style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {product.skus?.map(s => (
             <Text
@@ -248,7 +248,7 @@ export default function ProductDetailPage() {
                 fontSize: 13,
                 background: selectedSku?.id === s.id ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
                 color: selectedSku?.id === s.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                border: selectedSku?.id === s.id ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                border: selectedSku?.id === s.id ? '2px solid var(--color-primary)' : '2px solid var(--color-border)',
                 fontWeight: selectedSku?.id === s.id ? 600 : 400,
               }}
             >
@@ -270,7 +270,7 @@ export default function ProductDetailPage() {
 
       {/* Description */}
       <View className="card" style={{ margin: '0 var(--space-4) var(--space-3)', padding: 'var(--space-4)' }}>
-        <Text style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)', marginBottom: 12, display: 'block' }}>商品详情</Text>
+        <Text className="card-section-title">商品详情</Text>
         <Text style={{ fontSize: 13, color: 'var(--color-text-secondary)', lineHeight: 1.8 }}>{product.description}</Text>
       </View>
 
@@ -278,12 +278,12 @@ export default function ProductDetailPage() {
       {reviews.length > 0 && (
         <View className="card" style={{ margin: '0 var(--space-4) var(--space-3)', padding: 'var(--space-4)' }}>
           <View className="flex-between" style={{ marginBottom: 12 }}>
-            <Text style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-text)' }}>用户评价({reviews.length})</Text>
+            <Text className="card-section-title" style={{ marginBottom: 0 }}>用户评价({reviews.length})</Text>
             <Text
               style={{ fontSize: 12, color: 'var(--color-primary)' }}
               onClick={() => Taro.navigateTo({ url: '/pages/review/index?productId=' + product.id })}
             >
-              查看全部 ›
+              查看全部
             </Text>
           </View>
           {reviews.slice(0, 3).map(r => (

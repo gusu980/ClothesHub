@@ -61,6 +61,7 @@ page {
   --surface: #ffffff;
   --surface-raised: #faf9f7;
   --border: var(--ink);
+  --border-subtle: #ECE3D5;   /* 卡片内分隔线（暖灰，与用户端对齐） */
   --border-focus: var(--brand);
   
   /* 阴影 - 硬偏移（新粗野风核心，无模糊） */
@@ -96,44 +97,9 @@ page {
   --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
-}
 
-/* ==================== 页面容器 ==================== */
-.app-container {
-  max-width: 430px;
-  margin: 0 auto;
-  min-height: 100vh;
-  background: var(--gray-100);
-  position: relative;
-}
-
-.app-content {
-  flex: 1;
-  padding: var(--space-4);
-  padding-bottom: 80px;
-}
-
-/* ==================== 页面头部 ==================== */
-.page-header {
-  padding-top: var(--sbh, env(safe-area-inset-top));
-  padding-left: var(--space-4);
-  padding-right: var(--sbr, 120rpx);
-  padding-bottom: var(--space-5);
-  margin-bottom: var(--space-5);
-  overflow: hidden;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--gray-900);
-  letter-spacing: -0.5px;
-}
-
-.page-subtitle {
-  font-size: 14px;
-  color: var(--gray-500);
-  margin-top: var(--space-1);
+  /* 页面背景（防止部分页面露出白底） */
+  background: var(--paper);
 }
 
 /* ==================== 卡片组件 ==================== */
@@ -294,10 +260,6 @@ page {
 }
 
 /* ==================== 输入框 ==================== */
-.input-group {
-  margin-bottom: var(--space-5);
-}
-
 .input-label {
   display: block;
   font-size: 14px;
@@ -393,9 +355,73 @@ page {
 }
 
 .empty-icon {
-  font-size: 64px;
+  width: 64px;
+  height: 64px;
   margin-bottom: var(--space-4);
   opacity: 0.6;
+}
+
+/* 空状态：糖果粗野风圆形图标容器（与用户端同档次） */
+.empty-state-icon {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: var(--border-neo);
+  box-shadow: var(--shadow-neo-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: var(--space-5);
+}
+
+.empty-state-icon .empty-state-img {
+  width: 70%;
+  height: 70%;
+  display: block;
+}
+
+/* 旧 .empty 结构：竖排空状态（图标圆底 + 文案） */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-10) var(--space-4);
+  text-align: center;
+  color: var(--gray-500);
+  font-size: 14px;
+  gap: var(--space-2);
+}
+
+.empty .icon {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: var(--border-neo);
+  box-shadow: var(--shadow-neo-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-2);
+}
+
+.empty .icon .icon-img {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+/* 行内语义图标：与文字并排 */
+.icon-inline {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 6px;
+  flex-shrink: 0;
 }
 
 .empty-title {
@@ -419,6 +445,11 @@ page {
 
 .search-bar .input {
   flex: 1;
+}
+
+/* 嵌在 PageHeader ph-extra-row 内的搜索栏：由头部自带间距，去掉底部外边距 */
+.search-bar-header {
+  margin-bottom: 0;
 }
 
 /* ==================== 列表项 ==================== */
@@ -451,6 +482,49 @@ page {
   margin-top: var(--space-2);
   display: flex;
   gap: var(--space-3);
+}
+
+/* 卡片内数据行：左标题右金额，底部分隔线（SKU 行 / 订单商品行 / POS 记录行等复用） */
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-row-label {
+  font-size: 13px;
+  color: var(--gray-600);
+}
+
+.data-row-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-align: right;
+}
+
+.data-row-value.price {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* 卡片内分隔行（1px 暖灰底分隔线） */
+.row-divider {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* 列表项右箭头（设置页等） */
+.chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.45;
 }
 
 /* ==================== 弹窗 ==================== */
@@ -510,9 +584,17 @@ page {
   margin-bottom: var(--space-2);
 }
 
-/* ==================== 首页专用样式 ==================== */
-.dashboard-container {
-  padding: var(--space-6) var(--space-5) calc(96px + env(safe-area-inset-bottom));
+/* ==================== 统一页面容器 ==================== */
+/* 所有页面根容器（顶部 padding 为 0，头部由 sticky PageHeader 自带；
+   底部预留 ≥ 80PX + 安全区，避免内容被浮动药丸 tabBar 遮挡。
+   注意：tabBar 高度用大写 PX（物理像素）不被编译转换，此处必须同样用大写 PX，
+   否则小写 px 会被 Taro 转成 rpx（80px→80rpx≈40px），小于 tabBar 的 56PX 导致遮挡） */
+.mp-page {
+  min-height: 100vh;
+  background: var(--paper);
+  /* 顶部 padding 为 0：头部由 sticky PageHeader 自带（全宽）；
+     左右/底部 padding 只作用于内容区 */
+  padding: 0 var(--space-5) calc(80PX + env(safe-area-inset-bottom));
 }
 
 /* 欢迎横幅 */
@@ -665,7 +747,8 @@ page {
 }
 
 .action-icon {
-  font-size: 32px;
+  width: 32px;
+  height: 32px;
   margin-right: var(--space-3);
   flex-shrink: 0;
 }
@@ -708,7 +791,8 @@ page {
 }
 
 .alert-icon {
-  font-size: 36px;
+  width: 36px;
+  height: 36px;
   flex-shrink: 0;
 }
 
@@ -731,22 +815,6 @@ page {
 .alert-card.warning .alert-title { color: #b37a1a; }
 .alert-card.warning .alert-desc { color: var(--warning); }
 .alert-card.success .alert-title { color: #1d7a3c; }
-
-/* ==================== 底部 TabBar ==================== */
-.bottom-tab {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 430px;
-  height: 64px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  display: flex;
-  z-index: 100;
-  padding-bottom: env(safe-area-inset-bottom);
-}
 
 /* ==================== 加载状态 ==================== */
 .loading-container {
@@ -836,4 +904,25 @@ page {
   height: 120px;
   border-radius: 50%;
   margin-bottom: var(--space-3);
+}
+
+/* 个人资料卡片（设置页顶部：加高 padding + 居中内容） */
+.profile-card {
+  padding: var(--space-8) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.profile-card .profile-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: var(--space-1);
+}
+
+/* 版本信息（设置页底部小字） */
+.version-text {
+  font-size: 12px;
+  display: block;
 }

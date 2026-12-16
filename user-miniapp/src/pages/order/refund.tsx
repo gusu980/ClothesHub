@@ -1,11 +1,10 @@
 import { View, Text, Input, Button, Picker, Textarea, Image } from '@tarojs/components';
 import { useState } from 'react';
 import Taro from '@tarojs/taro';
-import { safeBack } from '../../utils/nav';
 import { orderService } from '../../services/order.service';
 import { RefundType } from '../../types/shared';
 import bulbIcon from '../../assets/icons/bulb.svg';
-import arrowLeftIcon from '../../assets/icons/arrow-left.svg';
+import PageHeader from '../../components/PageHeader';
 
 const REFUND_TYPES = [
   { label: '仅退款', value: RefundType.REFUND_ONLY, desc: '未收到货或已收到货，只需退款' },
@@ -80,14 +79,11 @@ export default function RefundPage() {
   const reasonSelectorRange = ['请选择退款原因', ...REFUND_REASONS];
 
   return (
-    <View>
-      <View style={{ paddingTop: 'env(safe-area-inset-top)', padding: '12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid #f0f0f0' }}>
-        <Button className="btn btn-outline btn-small" onClick={() => safeBack('/pages/home/index')}><Image src={arrowLeftIcon} style={{ width: 18, height: 18 }} mode="aspectFit" /></Button>
-        <Text style={{ flex: 1, fontSize: 16, fontWeight: 600 }}>申请售后</Text>
-      </View>
+    <View className="page">
+      <PageHeader title="申请售后" fallbackUrl="/pages/home/index" fallbackIsTab />
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>退款类型</Text>
+        <Text className="card-section-title">退款类型</Text>
         {REFUND_TYPES.map((t) => (
           <View
             key={t.value}
@@ -95,32 +91,32 @@ export default function RefundPage() {
             style={{
               display: 'flex', alignItems: 'center', padding: '12px', marginBottom: 8,
               borderRadius: 8,
-              border: refundType === t.value ? '2px solid #ff4d8f' : '2px solid #eee',
-              background: refundType === t.value ? '#fff0f5' : '#fff',
+              border: refundType === t.value ? '2px solid var(--color-primary)' : '2px solid var(--color-border-subtle)',
+              background: refundType === t.value ? 'var(--color-primary-subtle)' : 'var(--color-surface)',
             }}
           >
             <View style={{
               width: 20, height: 20, borderRadius: '50%', marginRight: 12, flexShrink: 0,
-              border: refundType === t.value ? '6px solid #ff4d8f' : '2px solid #ddd',
+              border: refundType === t.value ? '6px solid var(--color-primary)' : '2px solid var(--color-border-subtle)',
             }} />
             <View>
               <View style={{ fontSize: 14, fontWeight: 500 }}><Text>{t.label}</Text></View>
-              <View style={{ fontSize: 12, color: '#999', marginTop: 2 }}><Text>{t.desc}</Text></View>
+              <View style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: 2 }}><Text>{t.desc}</Text></View>
             </View>
           </View>
         ))}
       </View>
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>退款原因</Text>
+        <Text className="card-section-title">退款原因</Text>
         <Picker mode='selector' range={reasonSelectorRange} value={reasonIndex} onChange={handleReasonChange}>
-          <View className="input" style={{ marginBottom: reason === '其他原因' ? 12 : 0 }}>
+          <View className="form-input" style={{ display: 'flex', alignItems: 'center', marginBottom: reason === '其他原因' ? 12 : 0 }}>
             <Text>{reasonIndex === 0 ? '请选择退款原因' : reasonSelectorRange[reasonIndex]}</Text>
           </View>
         </Picker>
         {reason === '其他原因' && (
           <Input
-            className="input"
+            className="form-input"
             placeholder="请输入退款原因"
             value={customReason}
             onInput={(e: any) => setCustomReason(e.detail.value)}
@@ -130,9 +126,9 @@ export default function RefundPage() {
       </View>
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 12, fontWeight: 700 }}>退款说明（选填）</Text>
+        <Text className="card-section-title">退款说明（选填）</Text>
         <Textarea
-          className="input"
+          className="form-input"
           placeholder="请描述退款详情，有助于我们更快处理..."
           value={description}
           onInput={(e: any) => setDescription(e.detail.value)}
@@ -140,30 +136,24 @@ export default function RefundPage() {
         />
       </View>
 
-      <View style={{ padding: '0 12px', marginBottom: 12 }}>
-        <View style={{ padding: '12px', background: '#fffbe6', borderRadius: 8, fontSize: 12, color: '#ad6800' }}>
+      <View style={{ margin: '0 var(--space-4) var(--space-3)' }}>
+        <View style={{ padding: '12px', background: '#FFF3E2', borderRadius: 8, fontSize: 12, color: '#C25E1E' }}>
           <Text><Image src={bulbIcon} className="icon-inline" mode="aspectFit" /> 提交售后申请后，我们将在1-3个工作日内审核处理。审核通过后退款将原路返回。</Text>
         </View>
       </View>
 
-      <View style={{ padding: '0 12px' }}>
-        <Button
-          className="btn btn-primary"
-          onClick={handleSubmit}
-          disabled={submitting}
-          style={{ opacity: submitting ? 0.7 : 1 }}
-        >
-          {submitting ? '提交中...' : '提交申请'}
-        </Button>
-      </View>
+      <Button
+        className="btn btn-primary"
+        style={{ width: 'calc(100% - var(--space-8))', margin: '0 var(--space-4)' }}
+        onClick={handleSubmit}
+        disabled={submitting}
+      >
+        {submitting ? '提交中...' : '提交申请'}
+      </Button>
 
       {/* Toast */}
       {toast && (
-        <View style={{
-          position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
-          borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
-        }}>
+        <View className="toast-inline">
           <Text>{toast}</Text>
         </View>
       )}

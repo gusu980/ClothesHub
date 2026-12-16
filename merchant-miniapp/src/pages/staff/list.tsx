@@ -40,23 +40,23 @@ export default function StaffPage() {
   }
 
   return (
-    <View>
+    <View className="mp-page">
       <PageHeader title="员工管理" subtitle={`${staff.length} 名员工`} fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
-      {error && <View className="card" style={{ color: '#ff4d4f', fontSize: 13, marginBottom: 12 }}>{error}</View>}
+      {error && <View className="error-card mb-3">{error}</View>}
 
-      {loading ? <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View> : (
+      {loading ? <View className="loading-container"><Text>加载中...</Text></View> : (
         <>
           {staff.map(s => (
             <View key={s.id} className="card flex-between">
               <View>
-                <Text style={{ fontSize: 14, fontWeight: '500' }}>{s.name}</Text>
-                <Text style={{ fontSize: 11, color: '#999' }}>{s.phone} · {roleMap[s.role] || s.role}</Text>
+                <Text className="list-item-title">{s.name}</Text>
+                <Text className="list-item-meta">{s.phone} · {roleMap[s.role] || s.role}</Text>
               </View>
-              <Text className={`tag ${s.status === 1 ? 'tag-green' : 'tag-gray'}`}>{s.status === 1 ? '在职' : '离职'}</Text>
+              <Text className={`tag ${s.status === 1 ? 'tag-success' : 'tag-neutral'}`}>{s.status === 1 ? '在职' : '离职'}</Text>
             </View>
           ))}
-          {staff.length === 0 && <View className="empty"><Image className="icon" src={staffIcon} mode="aspectFit" /><Text>暂无员工</Text></View>}
+          {staff.length === 0 && <View className="empty"><View className="icon"><Image className="icon-img" src={staffIcon} mode="aspectFit" /></View><Text>暂无员工</Text></View>}
         </>
       )}
     </View>

@@ -3,15 +3,13 @@ import { useState } from 'react';
 import Taro from '@tarojs/taro';
 import { productService } from '../../services/product.service';
 import type { IProduct } from '../../types/shared';
+import ProductImage from '../../components/ProductImage';
 import { getNavBarPaddingTop } from '../../utils/safeArea';
 import './index.scss';
 import arrowIcon from '../../assets/icons/arrow-left.svg';
 import searchIcon from '../../assets/icons/search.svg';
-import clockIcon from '../../assets/icons/clock.svg';
 import closeIcon from '../../assets/icons/close.svg';
 import fireIcon from '../../assets/icons/fire.svg';
-import sparkleIcon from '../../assets/icons/sparkle.svg';
-import boxIcon from '../../assets/icons/box.svg';
 
 const HOT_KEYWORDS = ['连衣裙', 'T恤', '牛仔裤', '外套', '童装', '衬衫', '半身裙'];
 
@@ -77,7 +75,7 @@ export default function SearchPage() {
   };
 
   return (
-    <View className="page" style={{ background: '#F8F8F8' }}>
+    <View className="page">
       {/* ===== 第1行：导航栏（返回 + 居中标题 + 胶囊区留白） ===== */}
       <View
         className="search-nav-row"
@@ -89,7 +87,7 @@ export default function SearchPage() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#FFFFFF',
+          background: 'var(--color-surface)',
           position: 'sticky',
           top: 0,
           zIndex: 100,
@@ -107,7 +105,7 @@ export default function SearchPage() {
             flexShrink: 0,
           }}
         >
-          <Image src={arrowIcon} style={{ width: '20PX', height: '20PX' }} mode="aspectFit" />
+          <Image src={arrowIcon} style={{ width: 20, height: 20 }} mode="aspectFit" />
         </View>
 
         {/* 居中标题 */}
@@ -118,19 +116,19 @@ export default function SearchPage() {
             transform: 'translateX(-50%)',
             display: 'flex',
             alignItems: 'center',
-            gap: '6PX',
+            gap: 6,
           }}
         >
           <Image
             src={searchIcon}
-            style={{ width: '18PX', height: '18PX', opacity: 0.6 }}
+            style={{ width: 18, height: 18, opacity: 0.6 }}
             mode="aspectFit"
           />
           <Text
             style={{
-              fontSize: '17PX',
+              fontSize: 17,
               fontWeight: 600,
-              color: '#1A1A1A',
+              color: 'var(--color-text)',
               letterSpacing: '1PX',
             }}
           >
@@ -143,31 +141,31 @@ export default function SearchPage() {
       <View
         style={{
           padding: '10PX 16PX 14PX',
-          background: '#FFFFFF',
-          borderBottom: '1PX solid #F0F0F0',
+          background: 'var(--color-surface)',
+          borderBottom: '1PX solid var(--color-border-subtle)',
         }}
       >
         <View
           style={{
-            height: '38PX',
-            borderRadius: '19PX',
-            background: '#F2F3F5',
+            height: 38,
+            borderRadius: 19,
+            background: 'var(--color-bg)',
             display: 'flex',
             alignItems: 'center',
-            paddingLeft: '16PX',
-            paddingRight: '16PX',
-            gap: '8PX',
+            paddingLeft: 16,
+            paddingRight: 16,
+            gap: 8,
           }}
         >
           <Image
             src={searchIcon}
-            style={{ width: '16PX', height: '16PX', opacity: 0.35, flexShrink: 0 }}
+            style={{ width: 16, height: 16, opacity: 0.35, flexShrink: 0 }}
             mode="aspectFit"
           />
           <Input
             className="search-input"
             placeholder="搜索商品、品牌、款式..."
-            placeholderStyle={{ color: '#BFBFBF', fontSize: '14PX' }}
+            placeholderStyle={{ color: 'var(--color-text-muted)', fontSize: '14PX' }}
             value={keyword}
             onInput={(e: any) => setKeyword(e.detail.value)}
             onConfirm={() => handleSearch(keyword)}
@@ -182,24 +180,22 @@ export default function SearchPage() {
       {searched ? (
         /* 搜索结果 */
         loading ? (
-          <View className="empty-state">
-            <Image src={clockIcon} className="icon-img" mode="aspectFit" />
-            <Text>搜索中...</Text>
+          <View className="loading-state">
+            <View className="loading-spinner" />
+            <Text className="loading-text">搜索中...</Text>
           </View>
         ) : results.length === 0 ? (
           <View className="empty-state">
-            <Image src={searchIcon} className="icon-img" mode="aspectFit" />
-            <Text>未找到相关商品</Text>
+            <View className="empty-state-icon"><Image src={searchIcon} className="empty-state-img" mode="aspectFit" /></View>
+            <Text className="empty-state-title">未找到相关商品</Text>
+            <Text className="empty-state-desc">换个关键词试试吧</Text>
           </View>
         ) : (
           <View className="product-grid" style={{ padding: 'var(--space-4)' }}>
             {results.map((p) => (
               <View key={p.id} className="product-card" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + p.id })}>
                 <View className="product-card-img">
-                  {p.tryonEnabled
-                    ? <Image src={sparkleIcon} className="icon-img" mode="aspectFit" />
-                    : <Image src={boxIcon} className="icon-img" mode="aspectFit" />
-                  }
+                  <ProductImage src={p.mainImage} categoryId={p.categoryId} categoryName={p.category?.name} />
                   {p.soldCount > 200 && <View className="product-card-badge"><Text>热销</Text></View>}
                 </View>
                 <View className="product-card-info">
@@ -219,13 +215,13 @@ export default function SearchPage() {
         <>
           {/* 搜索历史 */}
           {history.length > 0 && (
-            <View style={{ marginTop: '16PX', padding: '0 var(--space-4)' }}>
+            <View style={{ marginTop: 16, padding: '0 var(--space-4)' }}>
               <View className="section-header">
-                <View className="section-title">
-                  <Image src={clockIcon} style={{ width: '16PX', height: '16PX' }} mode="aspectFit" />
-                  <Text>搜索历史</Text>
+                <View className="flex-row gap-2">
+                  <Image src={searchIcon} style={{ width: 16, height: 16 }} mode="aspectFit" />
+                  <Text className="section-title">搜索历史</Text>
                 </View>
-                <Text className="section-action" onClick={handleClearHistory}>清空</Text>
+                <Text className="section-more" onClick={handleClearHistory}>清空</Text>
               </View>
 
               <View className="tag-list">
@@ -236,7 +232,7 @@ export default function SearchPage() {
                       className="tag-close"
                       onClick={(e: any) => { e.stopPropagation(); handleRemoveHistoryItem(kw); }}
                     >
-                      <Image src={closeIcon} style={{ width: '12PX', height: '12PX' }} mode="aspectFit" />
+                      <Image src={closeIcon} style={{ width: 12, height: 12 }} mode="aspectFit" />
                     </View>
                   </View>
                 ))}
@@ -245,11 +241,11 @@ export default function SearchPage() {
           )}
 
           {/* 热门搜索 */}
-          <View style={{ marginTop: '24PX', padding: '0 var(--space-4)' }}>
+          <View style={{ marginTop: 24, padding: '0 var(--space-4)' }}>
             <View className="section-header">
-              <View className="section-title">
-                <Image src={fireIcon} style={{ width: '16PX', height: '16PX' }} mode="aspectFit" />
-                <Text>热门搜索</Text>
+              <View className="flex-row gap-2">
+                <Image src={fireIcon} style={{ width: 16, height: 16 }} mode="aspectFit" />
+                <Text className="section-title">热门搜索</Text>
               </View>
             </View>
 

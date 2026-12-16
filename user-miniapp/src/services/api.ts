@@ -18,6 +18,36 @@ const BASE_URL = USER_API_BASE;
  */
 let isRedirectingToLogin = false;
 
+/** tabBar 页面不能用 redirectTo（微信会失败），必须 reLaunch */
+const TAB_BAR_PAGES = [
+  'pages/home/index',
+  'pages/product/list',
+  'pages/cart/index',
+  'pages/profile/index',
+];
+
+function redirectToLogin(): void {
+  if (isRedirectingToLogin) return;
+  isRedirectingToLogin = true;
+  Taro.removeStorageSync('user_token');
+  Taro.removeStorageSync('user_info');
+  const reset = () => {
+    isRedirectingToLogin = false;
+  };
+  try {
+    const pages = Taro.getCurrentPages();
+    const route = pages.length ? pages[pages.length - 1]?.route : '';
+    if (route && TAB_BAR_PAGES.includes(route)) {
+      // 当前在 tabBar 页：redirectTo 会失败，改用 reLaunch
+      Taro.reLaunch({ url: '/pages/login/index', complete: reset });
+      return;
+    }
+  } catch {
+    // getCurrentPages 异常时走下面的 redirect 兜底
+  }
+  Taro.redirectTo({ url: '/pages/login/index', complete: reset });
+}
+
 /** 将 params 对象序列化为 URL query string */
 function appendParams(url: string, params?: Record<string, any>): string {
   if (!params) return url;
@@ -33,19 +63,6 @@ function request<R>(method: string, path: string, data?: any, config?: any): Pro
   return new Promise((resolve, reject) => {
     const token = Taro.getStorageSync('user_token') as string;
 
-    /** 401：令牌失效 → 清缓存并跳登录（并发 401 只跳一次，跳转完成后复位标志） */
-    const handleUnauthorized = () => {
-      if (isRedirectingToLogin) return;
-      isRedirectingToLogin = true;
-      Taro.removeStorageSync('user_token');
-      Taro.removeStorageSync('user_info');
-      Taro.redirectTo({
-        url: '/pages/login/index',
-        complete: () => {
-          isRedirectingToLogin = false;
-        },
-      });
-    };
 
     Taro.request({
       url,
@@ -59,7 +76,7 @@ function request<R>(method: string, path: string, data?: any, config?: any): Pro
       success: (res) => {
         // HTTP 层 401（令牌过期/无效）——业务 code 可能是 0，必须先判状态码
         if (res.statusCode === 401) {
-          handleUnauthorized();
+          redirectToLogin();
           reject(new Error('登录已过期，请重新登录'));
           return;
         }

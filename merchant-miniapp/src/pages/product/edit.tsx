@@ -136,7 +136,7 @@ export default function ProductEditPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader
         title={isEdit ? '编辑商品' : '新建商品'}
         fallbackUrl="/pages/product/list"
@@ -146,11 +146,11 @@ export default function ProductEditPage() {
       {error && <View className="error-card" style={{ marginBottom: 24 }}><Text>{error}</Text></View>}
 
       <View className="card">
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">商品名称 *</Text>
           <Input className="input" value={name} onInput={e => setName(e.detail.value)} placeholder="请输入商品名称" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">分类 *</Text>
           <Picker
             mode="selector"
@@ -162,36 +162,36 @@ export default function ProductEditPage() {
               setCategoryId(categories[idx]?.id || 0)
             }}
           >
-            <View className="input picker-input">
+            <View className="input input-picker">
               <Text>{categoryIndex > 0 ? categories[categoryIndex]?.name : '请选择分类'}</Text>
             </View>
           </Picker>
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">售价 *</Text>
           <Input className="input" type="digit" value={price || ''} onInput={e => setPrice(Number(e.detail.value))} placeholder="销售价格" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">原价</Text>
           <Input className="input" type="digit" value={originalPrice || ''} onInput={e => setOriginalPrice(Number(e.detail.value))} placeholder="划线价（选填）" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">成本价</Text>
           <Input className="input" type="digit" value={costPrice || ''} onInput={e => setCostPrice(Number(e.detail.value))} placeholder="成本价（选填）" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">主图URL</Text>
           <Input className="input" value={mainImage} onInput={e => setMainImage(e.detail.value)} placeholder="商品主图链接" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">图片列表（每行一个URL）</Text>
-          <Textarea className="input textarea-input" value={images} onInput={e => setImages(e.detail.value)} placeholder="图片链接，每行一个" />
+          <Textarea className="input textarea" value={images} onInput={e => setImages(e.detail.value)} placeholder="图片链接，每行一个" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">描述</Text>
-          <Textarea className="input textarea-input" value={description} onInput={e => setDescription(e.detail.value)} placeholder="商品描述" />
+          <Textarea className="input textarea" value={description} onInput={e => setDescription(e.detail.value)} placeholder="商品描述" />
         </View>
-        <View className="form-item">
+        <View className="form-group">
           <Text className="form-label">在线试衣</Text>
           <Picker
             mode="selector"
@@ -203,12 +203,12 @@ export default function ProductEditPage() {
               setTryonEnabled(idx)
             }}
           >
-            <View className="input picker-input">
+            <View className="input input-picker">
               <Text>{tryonIndex === 1 ? '开启' : '关闭'}</Text>
             </View>
           </Picker>
         </View>
-        {isEdit && <View className="form-item">
+        {isEdit && <View className="form-group">
           <Text className="form-label">状态</Text>
           <Picker
             mode="selector"
@@ -220,7 +220,7 @@ export default function ProductEditPage() {
               setStatus(idx === 0 ? 1 : 0)
             }}
           >
-            <View className="input picker-input">
+            <View className="input input-picker">
               <Text>{status === 1 ? '上架' : '下架'}</Text>
             </View>
           </Picker>
@@ -230,22 +230,22 @@ export default function ProductEditPage() {
       <View className="card">
         <View className="flex-between" style={{ marginBottom: 20 }}>
           <Text className="card-title">SKU 规格</Text>
-          <Button className="btn btn-small btn-primary" onClick={addSku}>+ 添加SKU</Button>
+          <Button className="btn btn-sm btn-primary" onClick={addSku}>+ 添加SKU</Button>
         </View>
         {skus.map((sku, i) => (
-          <View key={i} style={{ padding: '16px 0', borderBottom: '1px solid #f0f0f5' }}>
+          <View key={i} style={{ padding: '16px 0', borderBottom: '1px solid var(--border-subtle)' }}>
             <View style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
               <Input className="input" style={{ flex: 1, minWidth: 100 }} placeholder="颜色" value={sku.color} onInput={e => updateSku(i, 'color', e.detail.value)} />
               <Input className="input" style={{ flex: 1, minWidth: 100 }} placeholder="尺码" value={sku.size} onInput={e => updateSku(i, 'size', e.detail.value)} />
               <Input className="input" style={{ width: 100 }} type="digit" placeholder="价格" value={sku.price || ''} onInput={e => updateSku(i, 'price', Number(e.detail.value))} />
               <Input className="input" style={{ width: 100 }} type="number" placeholder="库存" value={sku.stock || ''} onInput={e => updateSku(i, 'stock', Number(e.detail.value))} />
-              {skus.length > 1 && <Button className="btn btn-small btn-danger" onClick={() => removeSku(i)}>删除</Button>}
+              {skus.length > 1 && <Button className="btn btn-sm btn-danger" onClick={() => removeSku(i)}>删除</Button>}
             </View>
           </View>
         ))}
       </View>
 
-      <Button className="btn btn-primary" style={{ width: '100%', marginTop: 24, height: 48 }} onClick={handleSubmit} disabled={saving}>
+      <Button className="btn btn-primary btn-block" style={{ height: 48 }} onClick={handleSubmit} disabled={saving}>
         {saving ? '保存中...' : (isEdit ? '保存修改' : '创建商品')}
       </Button>
     </View>

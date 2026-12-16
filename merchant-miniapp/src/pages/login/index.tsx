@@ -14,7 +14,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const { login, token } = useMerchantStore()
+  const { login, token, init } = useMerchantStore()
+
+  // 挂载时从 storage 重新同步登录态：
+  // 401 登出（reLaunch）不会重建 JS 上下文，store 里的 token 可能仍是旧值，
+  // 不同步会导致本页 return null 白屏并被弹回 dashboard 造成死循环
+  useEffect(() => {
+    init()
+  }, [init])
 
   useEffect(() => {
     if (token) {

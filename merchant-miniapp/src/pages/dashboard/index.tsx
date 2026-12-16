@@ -81,8 +81,8 @@ export default function DashboardPage() {
 
   if (error) {
     return (
-      <View className="dashboard-container">
-      <PageHeader title={user?.tenantName || '我的店铺'} showBack={false} />
+      <View className="mp-page">
+        <PageHeader title={user?.tenantName || '我的店铺'} showBack={false} />
         <View className="error-card">
           <Text>{error}</Text>
         </View>
@@ -94,7 +94,9 @@ export default function DashboardPage() {
   const revenue = Number(d.totalRevenue) || 0
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
+      <PageHeader title={user?.tenantName || '我的店铺'} showBack={false} />
+
       {/* 欢迎横幅 */}
       <View className="welcome-banner">
         <Text className="welcome-title">{user?.tenantName || '我的店铺'}</Text>

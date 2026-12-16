@@ -164,7 +164,7 @@ export default function PosPage() {
     const res = await Taro.showModal({
       title: '确认退款',
       content: '确认退款该订单？此操作不可撤销',
-      confirmColor: '#ff4d4f',
+      confirmColor: '#FF4D6D',
     })
     if (!res.confirm) return
     try {
@@ -177,12 +177,12 @@ export default function PosPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       <PageHeader title="扫号码牌收银" fallbackUrl="/pages/dashboard/index" fallbackIsTab />
 
       <View className="flex-row" style={{ marginBottom: 20, flexWrap: 'wrap' }}>
         {[{ k: 'scan', l: '扫码' }, { k: 'cart', l: `购物车(${cart.length})` }, { k: 'history', l: '记录' }].map(t => (
-          <Text key={t.k} className={`tag ${tab === t.k ? 'tag-blue' : 'tag-gray'}`} onClick={() => setTab(t.k as any)}>{t.l}</Text>
+          <Text key={t.k} className={`tag ${tab === t.k ? 'tag-info' : 'tag-neutral'}`} onClick={() => setTab(t.k as any)}>{t.l}</Text>
         ))}
       </View>
 
@@ -191,32 +191,32 @@ export default function PosPage() {
       {tab === 'scan' && (
         <>
           <View className="card">
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">扫描/输入号码牌编码</Text>
               <View className="flex-row">
                 <Input className="input" style={{ flex: 1 }} value={scanInput} onInput={e => setScanInput(e.detail.value)} placeholder="输入或扫描号码牌编码" />
                 <Button className="btn btn-primary" onClick={handleScan} disabled={scanLoading}>{scanLoading ? '查询中...' : '查询'}</Button>
                 {/* 摄像头扫码（无摄像头或取消时仍可手输） */}
-                <Button className="btn btn-default" style={{ marginLeft: 8 }} onClick={handleScanCode} disabled={scanLoading}>扫码</Button>
+                <Button className="btn btn-secondary" style={{ marginLeft: 8 }} onClick={handleScanCode} disabled={scanLoading}>扫码</Button>
               </View>
             </View>
           </View>
           {scanResult && scanResult.plate.status === 0 && (
             <View className="card">
-              <Text style={{ fontSize: 16, marginBottom: 8, fontWeight: '600', color: '#1a1a2e' }}>{scanResult.product.name}</Text>
+              <Text className="list-item-title" style={{ display: 'block', marginBottom: 8 }}>{scanResult.product.name}</Text>
               {scanResult.product.skus?.find(s => s.id === scanResult.plate.skuId) && (
-                <Text style={{ fontSize: 13, color: '#666' }}>颜色：{scanResult.product.skus.find(s => s.id === scanResult.plate.skuId)?.color} · 尺码：{scanResult.product.skus.find(s => s.id === scanResult.plate.skuId)?.size}</Text>
+                <Text className="list-item-desc">颜色：{scanResult.product.skus.find(s => s.id === scanResult.plate.skuId)?.color} · 尺码：{scanResult.product.skus.find(s => s.id === scanResult.plate.skuId)?.size}</Text>
               )}
-              <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>编码：{scanResult.plate.plateCode}</Text>
+              <Text className="list-item-meta">编码：{scanResult.plate.plateCode}</Text>
               <View className="flex-row" style={{ marginTop: 16 }}>
                 <Button className="btn btn-primary" onClick={handleAddToCart}>加入购物车</Button>
-                <Button className="btn btn-default" onClick={() => setScanResult(null)}>取消</Button>
+                <Button className="btn btn-secondary" onClick={() => setScanResult(null)}>取消</Button>
               </View>
             </View>
           )}
           {scanResult && scanResult.plate.status !== 0 && (
             <View className="card">
-              <Text style={{ color: '#ff4d4f', fontSize: 14 }}>该号码牌状态异常：{['可用', '已售', '已退'][scanResult.plate.status]}</Text>
+              <Text className="text-danger">{`该号码牌状态异常：${['可用', '已售', '已退'][scanResult.plate.status]}`}</Text>
             </View>
           )}
         </>
@@ -226,33 +226,31 @@ export default function PosPage() {
         <>
           {cart.length === 0 ? (
             <View className="empty">
-              <Image className="icon" src={cartIcon} mode="aspectFit" />
+              <View className="icon"><Image className="icon-img" src={cartIcon} mode="aspectFit" /></View>
               <Text>购物车为空</Text>
-              <Text style={{ fontSize: 12, marginTop: 8 }}>请先扫描号码牌添加商品</Text>
+              <Text className="list-item-meta">请先扫描号码牌添加商品</Text>
             </View>
           ) : (
             <>
               {cart.map((item, i) => (
-                <View key={i} className="card" style={{ marginBottom: 12 }}>
-                  <View className="flex-between">
-                    <View>
-                      <Text style={{ fontSize: 15, fontWeight: '500', color: '#1a1a2e' }}>{item.productName}</Text>
-                      <Text style={{ fontSize: 12, color: '#999', marginTop: 4 }}>{item.skuColor}/{item.skuSize} ×{item.quantity}</Text>
-                    </View>
-                    <View style={{ textAlign: 'right' }}>
-                      <Text style={{ fontSize: 16, color: '#ff4d4f', fontWeight: '600' }}>¥{item.price * item.quantity}</Text>
-                      <Button className="btn btn-small btn-danger" style={{ marginTop: 8 }} onClick={() => removeFromCart(i)}>移除</Button>
-                    </View>
+                <View key={i} className="card flex-between">
+                  <View>
+                    <Text className="list-item-title" style={{ display: 'block' }}>{item.productName}</Text>
+                    <Text className="list-item-meta">{item.skuColor}/{item.skuSize} ×{item.quantity}</Text>
+                  </View>
+                  <View style={{ textAlign: 'right' }}>
+                    <Text className="data-row-value price" style={{ fontSize: 16, display: 'block' }}>¥{item.price * item.quantity}</Text>
+                    <Button className="btn btn-sm btn-danger" style={{ marginTop: 8 }} onClick={() => removeFromCart(i)}>移除</Button>
                   </View>
                 </View>
               ))}
               <View className="card">
                 <View className="flex-between">
-                  <Text style={{ fontSize: 18, fontWeight: '700', color: '#1a1a2e' }}>合计</Text>
-                  <Text style={{ fontSize: 20, fontWeight: '700', color: '#ff4d4f' }}>¥{cartTotal}</Text>
+                  <Text style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>合计</Text>
+                  <Text style={{ fontSize: 22, fontWeight: 700, color: 'var(--danger)' }}>¥{cartTotal}</Text>
                 </View>
               </View>
-              <Button className="btn btn-primary" style={{ width: '100%', height: 48 }} onClick={() => setShowPayModal(true)}>结算收银</Button>
+              <Button className="btn btn-primary btn-block" style={{ height: 48 }} onClick={() => setShowPayModal(true)}>结算收银</Button>
             </>
           )}
         </>
@@ -265,24 +263,26 @@ export default function PosPage() {
           ) : (
             <>
               {orders.map(o => (
-                <View key={o.id} className="card" style={{ marginBottom: 12 }}>
+                <View key={o.id} className="card">
                   <View className="flex-between">
-                    <Text style={{ fontSize: 13, color: '#999' }}>{o.orderNo}</Text>
-                    <Text className={`tag ${o.payStatus === 1 ? 'tag-green' : o.payStatus === 2 ? 'tag-red' : 'tag-gray'}`}>
+                    <Text className="list-item-meta" style={{ marginTop: 0 }}>{o.orderNo}</Text>
+                    <Text className={`tag ${o.payStatus === 1 ? 'tag-success' : o.payStatus === 2 ? 'tag-danger' : 'tag-neutral'}`}>
                       {o.payStatus === 1 ? '已支付' : o.payStatus === 2 ? '已退款' : '待支付'}
                     </Text>
                   </View>
                   {o.items?.map((it, i) => (
-                    <Text key={i} style={{ fontSize: 13, color: '#1a1a2e', marginTop: 6 }}>{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
+                    <View key={i} className="data-row">
+                      <Text className="data-row-label">{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
+                    </View>
                   ))}
-                  <View className="flex-between" style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #f0f0f5' }}>
-                    <Text style={{ fontSize: 16, fontWeight: '600', color: '#1a1a2e' }}>¥{o.finalAmount}</Text>
-                    <Text style={{ fontSize: 12, color: '#999' }}>{o.payMethod}</Text>
+                  <View className="flex-between" style={{ marginTop: 12 }}>
+                    <Text style={{ fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>¥{o.finalAmount}</Text>
+                    <Text className="list-item-meta" style={{ marginTop: 0 }}>{o.payMethod}</Text>
                   </View>
-                  {o.payStatus === 1 && <Button className="btn btn-small btn-danger" style={{ marginTop: 12 }} onClick={() => handleRefund(o.id)}>退款</Button>}
+                  {o.payStatus === 1 && <Button className="btn btn-sm btn-danger" style={{ marginTop: 12 }} onClick={() => handleRefund(o.id)}>退款</Button>}
                 </View>
               ))}
-              {orders.length === 0 && <View className="empty"><Image className="icon" src={orderIcon} mode="aspectFit" /><Text>暂无收银记录</Text></View>}
+              {orders.length === 0 && <View className="empty"><View className="icon"><Image className="icon-img" src={orderIcon} mode="aspectFit" /></View><Text>暂无收银记录</Text></View>}
             </>
           )}
         </>
@@ -291,10 +291,10 @@ export default function PosPage() {
       {showPayModal && (
         <View className="modal-overlay" onClick={() => setShowPayModal(false)}>
           <View className="modal-sheet" onClick={e => e.stopPropagation()}>
-            <Text style={{ fontSize: 18, marginBottom: 24, textAlign: 'center', fontWeight: '600', color: '#1a1a2e' }}>收银结算</Text>
-            <Text style={{ textAlign: 'center', fontSize: 36, fontWeight: '700', color: '#ff4d4f', marginBottom: 24 }}>¥{cartTotal - discount}</Text>
+            <Text className="modal-title">收银结算</Text>
+            <Text style={{ textAlign: 'center', fontSize: 32, fontWeight: 700, color: 'var(--danger)', marginBottom: 24, display: 'block' }}>¥{cartTotal - discount}</Text>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">支付方式</Text>
               <Picker
                 mode="selector"
@@ -306,20 +306,20 @@ export default function PosPage() {
                   setPayMethod(['cash', 'wechat', 'alipay'][idx])
                 }}
               >
-                <View className="input picker-input">
+                <View className="input input-picker">
                   <Text>{['现金', '微信支付', '支付宝'][payMethodIndex]}</Text>
                 </View>
               </Picker>
             </View>
 
-            <View className="form-item">
+            <View className="form-group">
               <Text className="form-label">优惠金额</Text>
               <Input className="input" type="digit" value={discount || ''} onInput={e => setDiscount(Number(e.detail.value))} placeholder="抹零/折扣金额" />
             </View>
 
             {error && <View className="error-card" style={{ marginBottom: 16 }}><Text>{error}</Text></View>}
 
-            <Button className="btn btn-primary" style={{ width: '100%', marginTop: 8, height: 48 }} onClick={handleCheckout} disabled={checkingOut}>
+            <Button className="btn btn-primary btn-block" style={{ height: 48 }} onClick={handleCheckout} disabled={checkingOut}>
               {checkingOut ? '结算中...' : `确认收款 ¥${cartTotal - discount}`}
             </Button>
           </View>

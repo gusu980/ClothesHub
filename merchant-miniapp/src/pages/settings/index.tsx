@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { View, Text, Button, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { useMerchantStore } from '../../store/merchantStore'
@@ -10,6 +11,8 @@ import adIcon from '../../assets/icons/ad.svg'
 import activityIcon from '../../assets/icons/activity.svg'
 import staffIcon from '../../assets/icons/staff.svg'
 import avatarIcon from '../../assets/icons/avatar.svg'
+import tagIcon from '../../assets/icons/tag.svg'
+import chevronRightIcon from '../../assets/icons/chevron-right.svg'
 import PageHeader from '../../components/PageHeader';
 
 const subMenus = [
@@ -17,6 +20,7 @@ const subMenus = [
   { label: '库存管理', icon: inventoryIcon, path: '/pages/inventory/list' },
   { label: '订单管理', icon: orderIcon, path: '/pages/order/list' },
   { label: '扫码收银', icon: posIcon, path: '/pages/pos/scan' },
+  { label: '号码牌管理', icon: tagIcon, path: '/pages/plate/list' },
   { label: '供应商管理', icon: supplierIcon, path: '/pages/supplier/list' },
   { label: '广告位管理', icon: adIcon, path: '/pages/ad/list' },
   { label: '活动推送', icon: activityIcon, path: '/pages/activity/list' },
@@ -24,7 +28,13 @@ const subMenus = [
 ]
 
 export default function SettingsPage() {
-  const { user, logout } = useMerchantStore()
+  const { user, logout, init } = useMerchantStore()
+
+  // 挂载时从 storage 重新同步登录态（store 初始值只在模块加载时读一次，
+  // 401 登出等外部清缓存场景下 store 可能与实际不一致）
+  useEffect(() => {
+    init()
+  }, [init])
 
   const handleNavigate = (path: string) => {
     const tabBarPages = [
@@ -54,16 +64,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <View className="dashboard-container">
+    <View className="mp-page">
       {/* 页面标题 */}
       <PageHeader title="我的" showBack={false} />
 
       {/* 用户信息卡片 */}
-      <View className="card text-center" style={{ padding: '32px 20px' }}>
+      <View className="card profile-card">
         <Image className="profile-avatar" src={avatarIcon} mode="aspectFit" />
-        <Text className="list-item-title" style={{ fontSize: 18, marginBottom: 4 }}>
-          {user?.name}
-        </Text>
+        <Text className="profile-name">{user?.name}</Text>
         <Text className="list-item-desc">
           {user?.tenantName} · {user?.role === 'owner' ? '店长' : user?.role}
         </Text>
@@ -85,7 +93,7 @@ export default function SettingsPage() {
                 <Image className="menu-icon" src={m.icon} mode="aspectFit" />
                 <Text className="list-item-title">{m.label}</Text>
               </View>
-              <Text style={{ color: 'var(--gray-400)', fontSize: 20 }}>›</Text>
+              <Image className="chevron" src={chevronRightIcon} mode="aspectFit" />
             </View>
           </View>
         ))}
@@ -98,20 +106,20 @@ export default function SettingsPage() {
             <Text className="list-item-title">店铺信息</Text>
             <View className="flex-row">
               <Text className="list-item-desc">{user?.tenantName}</Text>
-              <Text style={{ color: 'var(--gray-400)', fontSize: 18 }}>›</Text>
+              <Image className="chevron" src={chevronRightIcon} mode="aspectFit" />
             </View>
           </View>
         </View>
         <View className="list-item">
           <View className="flex-between">
             <Text className="list-item-title">收款账号设置</Text>
-            <Text style={{ color: 'var(--gray-400)', fontSize: 18 }}>›</Text>
+            <Image className="chevron" src={chevronRightIcon} mode="aspectFit" />
           </View>
         </View>
         <View className="list-item">
           <View className="flex-between">
             <Text className="list-item-title">号码牌打印设置</Text>
-            <Text style={{ color: 'var(--gray-400)', fontSize: 18 }}>›</Text>
+            <Image className="chevron" src={chevronRightIcon} mode="aspectFit" />
           </View>
         </View>
       </View>
@@ -124,7 +132,7 @@ export default function SettingsPage() {
       </View>
 
       {/* 版本信息 */}
-      <Text className="text-center text-muted mt-6" style={{ fontSize: 12, display: 'block' }}>
+      <Text className="text-center text-muted mt-6 version-text">
         ClothesHub 商家端 v1.0
       </Text>
     </View>

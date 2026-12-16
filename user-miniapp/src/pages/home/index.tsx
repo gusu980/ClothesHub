@@ -7,6 +7,7 @@ import type { IProduct, IHomeData } from '../../types/shared'
 import { navigateSmart, switchToTab } from '../../utils/tabNav'
 import { animalForCategory, sampleClothesForCategory } from '../../utils/categoryAssets'
 import ProductImage from '../../components/ProductImage'
+import chevronIcon from '../../assets/icons/chevron-right.svg'
 import { useShare } from '../../utils/share'
 import searchIcon from '../../assets/icons/search.svg'
 import { getNavBarPaddingTop, getNavBarRightPadding } from '../../utils/safeArea'
@@ -155,7 +156,10 @@ export default function HomePage() {
                 <Text className="section-title">热销爆款</Text>
                 <Text className="tag tag-primary">HOT</Text>
               </View>
-              <Text className="section-more" onClick={() => switchToTab('/pages/product/list')}>查看全部 ›</Text>
+              <View className="flex-row gap-1" onClick={() => switchToTab('/pages/product/list')}>
+                <Text className="section-more">查看全部</Text>
+                <Image src={chevronIcon} className="chevron" mode="aspectFit" />
+              </View>
             </View>
             <View className="product-grid">
               {hotProducts.map((p) => renderProductCard(p))}

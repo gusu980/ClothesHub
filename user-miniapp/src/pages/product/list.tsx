@@ -150,7 +150,7 @@ export default function ProductListPage() {
                   padding: '6px 14px', borderRadius: 8, fontSize: 13,
                   background: categoryId === 0 ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
                   color: categoryId === 0 ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                  border: categoryId === 0 ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                  border: categoryId === 0 ? '2px solid var(--color-primary)' : '2px solid var(--color-border)',
                   fontWeight: categoryId === 0 ? 600 : 400,
                 }}
               >
@@ -164,7 +164,7 @@ export default function ProductListPage() {
                     padding: '6px 14px', borderRadius: 8, fontSize: 13,
                     background: categoryId === c.id ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
                     color: categoryId === c.id ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                    border: categoryId === c.id ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                    border: categoryId === c.id ? '2px solid var(--color-primary)' : '2px solid var(--color-border)',
                     fontWeight: categoryId === c.id ? 600 : 400,
                   }}
                 >
@@ -184,7 +184,7 @@ export default function ProductListPage() {
                     padding: '6px 14px', borderRadius: 8, fontSize: 13,
                     background: priceRange === i ? 'var(--color-primary-subtle)' : 'var(--color-bg)',
                     color: priceRange === i ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-                    border: priceRange === i ? '1.5px solid var(--color-primary)' : '1.5px solid var(--color-border)',
+                    border: priceRange === i ? '2px solid var(--color-primary)' : '2px solid var(--color-border)',
                     fontWeight: priceRange === i ? 600 : 400,
                   }}
                 >

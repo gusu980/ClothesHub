@@ -4,7 +4,7 @@ import { useRouter } from '@tarojs/taro'
 import { safeBack } from '../../utils/nav';
 import { orderService } from '../../services/order.service'
 import type { IOrder } from '../../types/shared'
-import searchIcon from '../../assets/icons/search.svg'
+import emptyBoxIcon from '../../assets/icons/empty-box.svg'
 import PageHeader from '../../components/PageHeader';
 import { useShare } from '../../utils/share';
 
@@ -42,14 +42,15 @@ export default function OrderDetailPage() {
   }
 
   if (loading) {
-    return <View style={{ textAlign: 'center', padding: 40, color: '#999' }}>加载中...</View>
+    return <View className="loading-container"><Text>加载中...</Text></View>
   }
 
   if (error || !order) {
     return (
       <View className="empty">
-        <Image className="icon" src={searchIcon} mode="aspectFit" /><Text>{error || '订单不存在'}</Text>
-        <Button className="btn btn-default" style={{ marginTop: 12 }} onClick={() => safeBack('/pages/dashboard/index')}>返回</Button>
+        <View className="icon"><Image className="icon-img" src={emptyBoxIcon} mode="aspectFit" /></View>
+        <Text>{error || '订单不存在'}</Text>
+        <Button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={() => safeBack('/pages/dashboard/index')}>返回</Button>
       </View>
     )
   }
@@ -57,40 +58,40 @@ export default function OrderDetailPage() {
   const o = order
 
   return (
-    <View>
+    <View className="mp-page">
       <PageHeader title="订单详情" fallbackUrl="/pages/order/list" fallbackIsTab />
       <View className="card">
         <View className="flex-between">
-          <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>{o.orderNo}</Text>
-          <Text className="tag tag-blue">{statusMap[o.status] || o.status}</Text>
+          <Text className="list-item-title">{o.orderNo}</Text>
+          <Text className="tag tag-info">{statusMap[o.status] || o.status}</Text>
         </View>
       </View>
       <View className="card">
         <View className="card-header">
-          <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>商品信息</Text>
+          <Text className="card-title">商品信息</Text>
         </View>
         {o.items && o.items.map((it, i) => (
-          <View key={i} className="flex-between" style={{ padding: '8px 0', borderBottom: '1px solid #f5f5f5' }}>
-            <Text style={{ fontSize: 13 }}>{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
-            <Text style={{ fontSize: 13, color: '#ff4d4f' }}>¥{it.unitPrice}</Text>
+          <View key={i} className="data-row">
+            <Text className="data-row-label">{it.productName} · {it.skuColor}/{it.skuSize} ×{it.quantity}</Text>
+            <Text className="data-row-value price">¥{it.unitPrice}</Text>
           </View>
         ))}
         <View className="flex-between" style={{ marginTop: 12, fontSize: 15 }}>
           <Text>实付金额</Text>
-          <Text style={{ color: '#ff4d4f', fontWeight: '700' }}>¥{o.finalAmount}</Text>
+          <Text style={{ color: 'var(--danger)', fontWeight: 700 }}>¥{o.finalAmount}</Text>
         </View>
       </View>
       {o.addressSnapshot && (
         <View className="card">
           <View className="card-header">
-            <Text style={{ fontSize: 15, color: '#333', fontWeight: 'bold' }}>收货信息</Text>
+            <Text className="card-title">收货信息</Text>
           </View>
-          <Text style={{ fontSize: 13 }}>{o.addressSnapshot.name} · {o.addressSnapshot.phone}</Text>
-          <Text style={{ fontSize: 13, color: '#999', marginTop: 4 }}>{o.addressSnapshot.province}{o.addressSnapshot.city}{o.addressSnapshot.district}{o.addressSnapshot.detail}</Text>
+          <Text className="list-item-desc">{o.addressSnapshot.name} · {o.addressSnapshot.phone}</Text>
+          <Text className="list-item-meta">{o.addressSnapshot.province}{o.addressSnapshot.city}{o.addressSnapshot.district}{o.addressSnapshot.detail}</Text>
         </View>
       )}
       <View className="card">
-        <Text style={{ fontSize: 12, color: '#999' }}>下单时间：{o.createdAt ? new Date(o.createdAt).toLocaleString() : '-'}</Text>
+        <Text className="list-item-meta">下单时间：{o.createdAt ? new Date(o.createdAt).toLocaleString() : '-'}</Text>
       </View>
     </View>
   )

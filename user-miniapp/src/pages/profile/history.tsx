@@ -3,6 +3,7 @@ import Taro from '@tarojs/taro';
 import { useEffect, useState } from 'react';
 import { getBrowseHistory, clearBrowseHistory, type IBrowseRecord } from '../../utils/browseHistory';
 import boxIcon from '../../assets/icons/box.svg';
+import chevronIcon from '../../assets/icons/chevron-right.svg';
 import PageHeader from '../../components/PageHeader';
 
 /**
@@ -35,7 +36,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <View>
+    <View className="page">
       <PageHeader
         title="浏览足迹"
         fallbackUrl="/pages/profile/index"
@@ -43,9 +44,9 @@ export default function HistoryPage() {
       />
 
       {history.length > 0 && (
-        <View className="flex-between" style={{ padding: '8px 16px' }}>
-          <Text style={{ fontSize: 12, color: '#9A8C7E' }}>共 {history.length} 条</Text>
-          <Button className="btn-ghost-text" style={{ padding: '4px 8px' }} onClick={handleClear}>
+        <View className="flex-between" style={{ padding: '8px var(--space-4)' }}>
+          <Text style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>共 {history.length} 条</Text>
+          <Button className="btn btn-ghost" onClick={handleClear}>
             清空
           </Button>
         </View>
@@ -53,25 +54,25 @@ export default function HistoryPage() {
 
       {history.map((h, i) => (
         <View key={`${h.productId}-${i}`} className="card flex-row" onClick={() => Taro.navigateTo({ url: '/pages/product/detail?id=' + h.productId })}>
-          <View style={{ width: 70, height: 70, background: '#FBF6EC', border: '2px solid #16130F', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          <View style={{ width: 70, height: 70, background: 'var(--color-bg)', border: '2px solid var(--ink)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
             <Image src={h.image || boxIcon} style={{ width: 56, height: 56 }} mode="aspectFit" />
           </View>
           <View style={{ flex: 1, marginLeft: 10, overflow: 'hidden' }}>
             <View style={{ fontSize: 13 }}><Text numberOfLines={1}>{h.name}</Text></View>
-            <View style={{ fontSize: 11, color: '#9A8C7E', marginTop: 4 }}>
+            <View style={{ fontSize: 11, color: 'var(--color-text-muted)', marginTop: 4 }}>
               <Text>{h.price != null ? `¥${h.price} · ` : ''}{h.viewedAt}</Text>
             </View>
           </View>
-          <Text style={{ color: '#c4b8a8' }}>›</Text>
+          <Image src={chevronIcon} className="chevron" mode="aspectFit" />
         </View>
       ))}
 
       {history.length === 0 && (
-        <View className="empty">
-          <View className="icon"><Image src={boxIcon} className="icon-img" mode="aspectFit" /></View>
-          <Text>还没有浏览记录</Text>
-          <Text style={{ fontSize: 12, color: '#9A8C7E', marginTop: 6 }}>去首页逛逛吧</Text>
-          <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>去逛逛</Button>
+        <View className="empty-state">
+          <View className="empty-state-icon"><Image src={boxIcon} className="empty-state-img" mode="aspectFit" /></View>
+          <Text className="empty-state-title">还没有浏览记录</Text>
+          <Text className="empty-state-desc">去首页逛逛吧</Text>
+          <Button className="btn btn-outline btn-sm" style={{ marginTop: 16 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>去逛逛</Button>
         </View>
       )}
     </View>

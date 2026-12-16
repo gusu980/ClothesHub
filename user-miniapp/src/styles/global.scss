@@ -119,6 +119,9 @@ page {
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
   --duration-normal: 250ms;
+
+  /* page 元素本身铺奶油纸底色（防白底露出；变量已在上方定义） */
+  background: var(--color-bg);
 }
 
 /* ==================== Page Containers ==================== */
@@ -128,46 +131,18 @@ page {
   min-height: 100vh;
   background: var(--color-bg);
   /*
-   * 浮动药丸 tabBar：
-   * - 药丸高度: 56px
+   * 浮动药丸 tabBar 底部预留（统一标准）：
+   * - 药丸高度: 56PX
    * - 药丸底边到屏幕底: env(safe-area-inset-bottom)
-   * - 内容到药丸的呼吸间距: 16px
-   * 总计 ≈ 72px + safe-area
+   * - 内容到药丸的呼吸间距: 24px
+   * 总计 = 80PX + safe-area
    *
    * 用大写 PX 阻止 Taro px→rpx 转换
    */
-  padding-bottom: calc(72PX + env(safe-area-inset-bottom));
+  padding-bottom: calc(80PX + env(safe-area-inset-bottom));
 }
 
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /*
-   * 关键修复：Taro 构建会把 px 自动转成 rpx（1rpx ≈ 0.5px @375pt屏幕）
-   * 所以必须写大写 PX 阻止转换，或直接写正确物理值的 2 倍（rpx）。
-   *
-   * 状态栏高度：iPhone 14/15 约 47-54px（Dynamic Island 更高）
-   * 导航栏内容区：标准 44px
-   * 总计：padding-top(状态栏) + min-height(导航栏) ≈ 96-100px
-   */
-  padding-top: var(--sbh, env(safe-area-inset-top));
-  min-height: 88PX;
-  /* 白色背景 + 硬偏移阴影，跟米黄页面背景区分 */
-  background: var(--color-surface);
-  box-shadow: 4PX 4PX 0 var(--ink);
-  border-bottom: var(--border-neo-sm);
-  position: sticky;
-  top: 0;
-  z-index: 50;
-}
-
-.page-header-title {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  color: var(--color-text);
-  letter-spacing: -0.01em;
-}
+/* （.page-header / .page-header-title 已删除：实际页面统一使用 PageHeader 组件，见 components/PageHeader.scss） */
 
 /* ==================== Search Bar（首页顶部导航区） ==================== */
 .search-bar {
@@ -240,6 +215,15 @@ page {
   color: var(--color-text-muted);
   font-weight: var(--weight-normal);
   margin-left: var(--space-2);
+}
+
+/* 卡片内小节标题：15px semibold（糖果风卡片语言统一） */
+.card-section-title {
+  display: block;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
 }
 
 .section-more {
@@ -495,12 +479,14 @@ page {
 }
 
 /* ==================== Cards ==================== */
+/* 糖果新粗野风：2px 墨边 + 硬偏移阴影，与 .product-card/.profile-card 一致 */
 .card {
   background: var(--color-surface);
+  border: var(--border-neo-sm);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   margin: 0 var(--space-4) var(--space-3);
-  box-shadow: var(--shadow-xs);
+  box-shadow: var(--shadow-neo-sm);
 }
 
 .card-flush {
@@ -547,13 +533,13 @@ page {
 .btn-secondary {
   background: var(--color-bg);
   color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
+  border: var(--border-neo-sm);
 }
 
 .btn-outline {
   background: transparent;
   color: var(--color-primary);
-  border: 1.5px solid var(--color-primary);
+  border: 2px solid var(--color-primary);
 }
 
 .btn-ghost {
@@ -571,7 +557,7 @@ page {
 .btn-danger {
   background: transparent;
   color: var(--color-danger);
-  border: 1.5px solid var(--color-danger);
+  border: 2px solid var(--color-danger);
 }
 
 .btn-sm {
@@ -660,6 +646,90 @@ page {
   background: transparent;
   color: var(--color-text-muted);
   border: 1px solid var(--color-border);
+}
+
+/* ==================== Status Tag（订单状态，数据驱动语义色） ==================== */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  border: var(--border-neo-sm);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  box-shadow: var(--shadow-neo-sm);
+}
+
+/* 待处理：warning 语义（浅底深字） */
+.status-tag-warning {
+  background: #FFEFE2;
+  color: #C25E1E;
+}
+
+/* 进行中：info 语义 */
+.status-tag-info {
+  background: #E4F1FF;
+  color: #1D7BD6;
+}
+
+/* 已完成/成功：success 语义 */
+.status-tag-success {
+  background: #DFF6EE;
+  color: #128A67;
+}
+
+/* 已取消/已退款：中性灰 */
+.status-tag-muted {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+/* 退款中/异常：danger 语义 */
+.status-tag-danger {
+  background: var(--color-primary-subtle);
+  color: var(--color-primary-dark);
+}
+
+/* ==================== Modal（糖果风弹层：白底 + 墨边 + 硬阴影） ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(22, 19, 15, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 999;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 430px;
+  background: var(--color-surface);
+  border: var(--border-neo-sm);
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-neo);
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+/* ==================== Toast（轻提示，居中浮层） ==================== */
+.toast-inline {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-size: var(--text-base);
+  z-index: 999;
+  white-space: nowrap;
 }
 
 /* ==================== Toast ==================== */
@@ -769,6 +839,15 @@ page {
   width: 44px;
   height: 44px;
   display: block;
+}
+
+/* 行内右向箭头（chevron-right.svg）：16px 弱化色 */
+.chevron {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex-shrink: 0;
+  opacity: 0.55;
 }
 
 /* 行内语义图标：与文字基线并排 */

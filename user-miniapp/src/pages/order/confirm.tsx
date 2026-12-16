@@ -8,8 +8,8 @@ import { orderService } from '../../services/order.service';
 import type { ICartItem, IAddress, IUserCoupon } from '../../types/shared';
 import { UserCouponStatus } from '../../types/shared';
 import { subscribeOrderDelivery } from '../../utils/subscribe';
-import clockIcon from '../../assets/icons/clock.svg';
 import cartIcon from '../../assets/icons/cart.svg';
+import chevronIcon from '../../assets/icons/chevron-right.svg';
 import PageHeader from '../../components/PageHeader';
 
 export default function OrderConfirmPage() {
@@ -136,15 +136,26 @@ export default function OrderConfirmPage() {
   };
 
   if (loading) {
-    return <View className="empty"><View className="icon"><Image src={clockIcon} className="icon-img" mode="aspectFit" /></View><Text>加载中...</Text></View>;
+    return (
+      <View className="page">
+        <PageHeader title="确认订单" fallbackUrl="/pages/cart/index" fallbackIsTab />
+        <View className="loading-state">
+          <View className="loading-spinner" />
+          <Text className="loading-text">加载中...</Text>
+        </View>
+      </View>
+    );
   }
 
   if (selectedItems.length === 0) {
     return (
-      <View className="empty">
-        <View className="icon"><Image src={cartIcon} className="icon-img" mode="aspectFit" /></View>
-        <Text>购物车为空</Text>
-        <Button className="btn btn-outline btn-small" style={{ marginTop: 12 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>返回</Button>
+      <View className="page">
+        <PageHeader title="确认订单" fallbackUrl="/pages/cart/index" fallbackIsTab />
+        <View className="empty-state">
+          <View className="empty-state-icon"><Image src={cartIcon} className="empty-state-img" mode="aspectFit" /></View>
+          <Text className="empty-state-title">购物车为空</Text>
+          <Button className="btn btn-outline btn-sm" style={{ marginTop: 16 }} onClick={() => Taro.switchTab({ url: '/pages/home/index' })}>返回</Button>
+        </View>
       </View>
     );
   }
@@ -152,46 +163,46 @@ export default function OrderConfirmPage() {
   const selectedAddress = addresses.find(a => a.id === addrId);
 
   return (
-    <View>
+    <View className="page">
       <PageHeader title="确认订单" fallbackUrl="/pages/cart/index" fallbackIsTab />
 
       <View className="card" onClick={() => Taro.navigateTo({ url: '/pages/profile/address' })}>
         <View className="flex-between">
-          <Text style={{ fontSize: 14, fontWeight: 700 }}>收货地址</Text>
-          <Text style={{ color: '#ccc' }}>›</Text>
+          <Text className="card-section-title" style={{ marginBottom: 0 }}>收货地址</Text>
+          <Image src={chevronIcon} className="chevron" mode="aspectFit" />
         </View>
         {selectedAddress ? (
           <View>
             <View style={{ fontSize: 13 }}><Text>{selectedAddress.name} {selectedAddress.phone}</Text></View>
-            <View style={{ fontSize: 12, color: '#999' }}><Text>{selectedAddress.province}{selectedAddress.city}{selectedAddress.district} {selectedAddress.detail}</Text></View>
+            <View style={{ fontSize: 12, color: 'var(--color-text-muted)' }}><Text>{selectedAddress.province}{selectedAddress.city}{selectedAddress.district} {selectedAddress.detail}</Text></View>
           </View>
         ) : (
-          <View style={{ fontSize: 13, color: '#999' }}><Text>请选择收货地址</Text></View>
+          <View style={{ fontSize: 13, color: 'var(--color-text-muted)' }}><Text>请选择收货地址</Text></View>
         )}
       </View>
 
       <View className="card">
-        <Text style={{ fontSize: 14, marginBottom: 8, fontWeight: 700 }}>商品信息</Text>
+        <Text className="card-section-title">商品信息</Text>
         {selectedItems.map(i => (
-          <View key={i.id} className="flex-between" style={{ padding: '6px 0', borderBottom: '1px solid #f5f5f5' }}>
+          <View key={i.id} className="flex-between" style={{ padding: '6px 0', borderBottom: '1px solid var(--color-border-subtle)' }}>
             <Text style={{ fontSize: 13 }}>{i.product?.name || '商品'}</Text>
-            <Text style={{ fontSize: 12, color: '#999' }}>{i.sku?.color || ''}/{i.sku?.size || ''} ×{i.quantity}</Text>
-            <Text style={{ fontSize: 13, color: '#ff4d8f' }}>¥{((i.sku?.price || 0) * i.quantity).toFixed(2)}</Text>
+            <Text style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>{i.sku?.color || ''}/{i.sku?.size || ''} ×{i.quantity}</Text>
+            <Text style={{ fontSize: 13, color: 'var(--color-primary)' }}>¥{((i.sku?.price || 0) * i.quantity).toFixed(2)}</Text>
           </View>
         ))}
       </View>
 
       <View className="card" onClick={() => setShowCouponPicker(true)}>
         <View className="flex-between">
-          <Text style={{ fontSize: 14, fontWeight: 700 }}>优惠券</Text>
-          <Text style={{ color: '#ccc' }}>›</Text>
+          <Text className="card-section-title" style={{ marginBottom: 0 }}>优惠券</Text>
+          <Image src={chevronIcon} className="chevron" mode="aspectFit" />
         </View>
         {selectedCoupon ? (
-          <Text className="tag tag-pink">优惠¥{discount}</Text>
+          <Text className="tag tag-primary">优惠¥{discount}</Text>
         ) : usableCoupons.length > 0 ? (
-          <Text style={{ fontSize: 12, color: '#ff4d8f' }}>{usableCoupons.length} 张可用</Text>
+          <Text style={{ fontSize: 12, color: 'var(--color-primary)' }}>{usableCoupons.length} 张可用</Text>
         ) : (
-          <Text style={{ fontSize: 12, color: '#999' }}>暂无可用优惠券</Text>
+          <Text style={{ fontSize: 12, color: 'var(--color-text-muted)' }}>暂无可用优惠券</Text>
         )}
       </View>
 
@@ -201,7 +212,7 @@ export default function OrderConfirmPage() {
           <View className="modal-sheet" onClick={(e: any) => e.stopPropagation()}>
             <Text style={{ fontSize: 16, fontWeight: 600, marginBottom: 16 }}>选择优惠券</Text>
             <View
-              style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', fontSize: 13 }}
+              style={{ padding: '10px 0', borderBottom: '1px solid var(--color-border-subtle)', fontSize: 13 }}
               onClick={() => { setCouponId(undefined); setShowCouponPicker(false); }}
             >
               <Text>不使用优惠券</Text>
@@ -209,25 +220,25 @@ export default function OrderConfirmPage() {
             {usableCoupons.map(c => (
               <View
                 key={c.id}
-                style={{ padding: '10px 0', borderBottom: '1px solid #f5f5f5', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                style={{ padding: '10px 0', borderBottom: '1px solid var(--color-border-subtle)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
                 onClick={() => { setCouponId(c.id); setShowCouponPicker(false); }}
               >
                 <View>
                   <View style={{ fontSize: 13 }}><Text>{c.coupon?.name || '优惠券'}</Text></View>
-                  <View style={{ fontSize: 11, color: '#999' }}><Text>满{c.coupon?.minAmount || 0}元可用</Text></View>
+                  <View style={{ fontSize: 11, color: 'var(--color-text-muted)' }}><Text>满{c.coupon?.minAmount || 0}元可用</Text></View>
                 </View>
-                <Text style={{ fontSize: 16, fontWeight: 700, color: '#ff4d8f' }}>
+                <Text style={{ fontSize: 16, fontWeight: 700, color: 'var(--color-primary)' }}>
                   {c.coupon?.type === 'percent' ? `${c.coupon?.value}折` : `¥${c.coupon?.value || 0}`}
                 </Text>
               </View>
             ))}
             {usableCoupons.length === 0 && (
-              <View style={{ padding: '16px 0', textAlign: 'center', fontSize: 12, color: '#999' }}>
+              <View style={{ padding: '16px 0', textAlign: 'center', fontSize: 12, color: 'var(--color-text-muted)' }}>
                 <Text>暂无满足门槛的可用优惠券</Text>
               </View>
             )}
             <View style={{ marginTop: 12 }}>
-              <Button className="btn btn-outline btn-small" style={{ width: '100%' }} onClick={() => setShowCouponPicker(false)}>关闭</Button>
+              <Button className="btn btn-outline btn-sm" style={{ width: '100%' }} onClick={() => setShowCouponPicker(false)}>关闭</Button>
             </View>
           </View>
         </View>
@@ -235,27 +246,21 @@ export default function OrderConfirmPage() {
 
       <View className="card">
         <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>商品总额</Text><Text>¥{total.toFixed(2)}</Text></View>
-        <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>优惠</Text><Text style={{ color: '#ff4d8f' }}>-¥{discount.toFixed(2)}</Text></View>
+        <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>优惠</Text><Text style={{ color: 'var(--color-primary)' }}>-¥{discount.toFixed(2)}</Text></View>
         <View className="flex-between" style={{ marginBottom: 4 }}><Text style={{ fontSize: 13 }}>运费</Text><Text>免运费</Text></View>
-        <View className="flex-between" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #f0f0f0' }}>
+        <View className="flex-between" style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--color-border-subtle)' }}>
           <Text style={{ fontSize: 16, fontWeight: 600 }}>实付</Text>
-          <Text style={{ fontSize: 20, fontWeight: 700, color: '#ff4d8f' }}>¥{(total - discount).toFixed(2)}</Text>
+          <Text style={{ fontSize: 22, fontWeight: 700, color: 'var(--color-primary)' }}>¥{(total - discount).toFixed(2)}</Text>
         </View>
       </View>
 
-      <View style={{ padding: '0 12px' }}>
-        <Button className="btn btn-primary" onClick={handleSubmit} disabled={submitting}>
-          {submitting ? '提交中...' : '提交订单'}
-        </Button>
-      </View>
+      <Button className="btn btn-primary" style={{ width: 'calc(100% - var(--space-8))', margin: '0 var(--space-4)' }} onClick={handleSubmit} disabled={submitting}>
+        {submitting ? '提交中...' : '提交订单'}
+      </Button>
 
       {/* Toast */}
       {toast && (
-        <View style={{
-          position: 'fixed', top: '40%', left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(0,0,0,0.75)', color: '#fff', padding: '10px 24px',
-          borderRadius: 8, fontSize: 14, zIndex: 999, whiteSpace: 'nowrap',
-        }}>
+        <View className="toast-inline">
           <Text>{toast}</Text>
         </View>
       )}
