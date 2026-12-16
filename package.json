@@ -28,7 +28,7 @@
     "@babel/preset-react": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
     "@tarojs/taro-loader": "^3.6.5",
-    "webpack": "^5.91.0"
+    "webpack": "5.91.0"
   },
   "overrides": {
     "react": "^18.3.1",
@@ -36,12 +36,13 @@
     "deepmerge-ts": "^8.0.2",
     "effect": "^3.22.6",
     "qs": "^6.17.2",
-    "minimatch": "^10.2.6"
+    "minimatch": "^10.2.6",
+    "webpack": "5.91.0"
   },
   "dependencies": {
-    "@tarojs/cli": "3.6.40",
-    "@tarojs/components": "3.2.16",
-    "@tarojs/plugin-platform-h5": "3.6.7",
+    "@tarojs/cli": "^4.2.1",
+    "@tarojs/components": "^4.2.1",
+    "@tarojs/plugin-platform-h5": "^4.2.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }
