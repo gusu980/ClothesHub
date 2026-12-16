@@ -27,7 +27,7 @@
   "devDependencies": {
     "@babel/preset-react": "^7.29.7",
     "@babel/preset-typescript": "^7.29.7",
-    "@tarojs/taro-loader": "^3.6.5",
+    "@tarojs/taro-loader": "^4.2.1",
     "webpack": "5.91.0"
   },
   "overrides": {
@@ -36,8 +36,11 @@
     "deepmerge-ts": "^8.0.2",
     "effect": "^3.22.6",
     "qs": "^6.17.2",
-    "minimatch": "^10.2.6",
-    "webpack": "5.91.0"
+    "minimatch": "^11.0.8",
+    "webpack": "5.91.0",
+    "websocket-driver": "^0.8.3",
+    "zod": "^4.6.7",
+    "serialize-javascript": "^7.1.5"
   },
   "dependencies": {
     "@tarojs/cli": "^4.2.1",
