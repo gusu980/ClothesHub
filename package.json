@@ -32,7 +32,11 @@
   },
   "overrides": {
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "deepmerge-ts": "^8.0.2",
+    "effect": "^3.22.6",
+    "qs": "^6.17.2",
+    "minimatch": "^10.2.6"
   },
   "dependencies": {
     "@tarojs/cli": "3.6.40",
